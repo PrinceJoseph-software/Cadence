@@ -60,9 +60,10 @@ Drift is the ordinary least-squares slope of S^short over the last W = 4 message
 
 Five archetypes with centroids μ_k fitted as the class means of O_t on the seed calibration corpus
 (`lib/behavior-engine/calibration-corpus.ts`, `npm run calibrate`). Membership probabilities are a
-Gaussian soft assignment p_k ∝ exp(−‖S − μ_k‖² / 2σ²), σ = 0.25 (chosen by leave-one-out
-log-likelihood); the archetype is argmax p_k and its confidence is that p_k. Unlike the previous
-cosine similarity, a weak signal is not confidently assigned by direction alone.
+Gaussian soft assignment p_k ∝ exp(−‖S − μ_k‖² / 2σ²), σ = 1.15 (calibrated on the MELD development
+split so that confidences match how often the label is right; see VALIDATION.md); the archetype is
+argmax p_k and its confidence is that p_k. Because membership depends on distance, a weak signal is
+not confidently assigned by its direction alone.
 
 ## 4. Transition model and policy
 
@@ -89,3 +90,18 @@ kept for API compatibility but is not a probability of being right.
 
 A custom Sandbox equation, when supplied, replaces Q with a user-defined sum/product of terms; its
 `markov_utility` term is the Q above (including ρ).
+
+## 5. Learned emotion evidence
+
+Per word w and emotion e ∈ {anger, disgust, fear, joy, sadness, surprise, neutral}, trained on
+GoEmotions with Ekman grouping:
+λ̃(w,e) = log[(c_we+α)/(m_e+2α)] − log[(n_w−c_we+α)/(N−m_e+2α)] multiplied by n_w/(n_w+κ),
+α = 0.5, κ = 20. Message logits z_e = log π_e + n^−0.25 Σ_w λ̃(w,e) (negated words ×0.25);
+p = softmax(z). Emotion valence/arousal = Σ_e p_e·(v_e, a_e) with circumplex coordinates in
+`lib/behavior-engine/emotion.ts`.
+
+Valence fed into the state vector: v = (h·v_lex + 0.5·n_e·v_emo)/(h + 0.5·n_e), h = lexicon hits,
+n_e = words with emotion evidence.
+
+Policy: Q(s,a) gains ζ·Σ_e q_e·A[e][a] with q_e ∝ p_e/π_e (base-rate corrected), ζ = 0.2 and the
+affinity table A in `lib/behavior-engine/signals.ts`.

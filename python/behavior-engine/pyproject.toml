@@ -5,7 +5,7 @@ build-backend = "setuptools.build_meta"
 [project]
 name = "behavior-engine"
 version = "0.2.0"
-description = "Computational behavioral analysis, dynamical 5D state-vector modeling, and Markov reaction-policy engine."
+description = "Python port of the Cadence conversation engine: mood, emotion and reply suggestions for chat conversations."
 readme = "README.md"
 license = { text = "Apache-2.0" }
 requires-python = ">=3.11"

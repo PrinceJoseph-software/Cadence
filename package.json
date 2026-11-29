@@ -1,6 +1,16 @@
 {
   "name": "cadence",
-  "version": "0.2.0",
+  "version": "0.3.0",
+  "description": "Read the mood of any chat and know how to reply: open-source conversation analysis that runs in your browser.",
+  "author": "PrinceJoseph-software (https://github.com/PrinceJoseph-software)",
+  "homepage": "https://github.com/PrinceJoseph-software/Cadence#readme",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/PrinceJoseph-software/Cadence.git"
+  },
+  "bugs": {
+    "url": "https://github.com/PrinceJoseph-software/Cadence/issues"
+  },
   "private": true,
   "scripts": {
     "dev": "next dev",
@@ -18,7 +28,6 @@
   },
   "dependencies": {
     "@types/d3": "^7.4.3",
-    "autoprefixer": "^10.4.21",
     "d3": "^7.9.2",
     "d3-transition": "^3.0.2",
     "lucide-react": "^0.553.0",

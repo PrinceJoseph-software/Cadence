@@ -1,4 +1,5 @@
 import { applyCompletions } from './i18n-completions';
+import { LANDING_COPY } from './i18n-landing-copy';
 import type { LanguageCode } from './types';
 
 export type PreviewScenarioId = 'escalation' | 'negotiation' | 'async';
@@ -169,26 +170,18 @@ const EN_LANDING: LandingLocalePack = {
     openWorkbench: 'Open Workbench',
   },
   hero: {
-    eyebrow: 'Conversational Dynamics · Markov Policy Engine',
+    eyebrow: LANDING_COPY.en.eyebrow,
     headline: 'Read the trajectory of a conversation, not just its last line.',
-    subheadline:
-      'Cadence measures emotional shifts, response-timing gaps, and linguistic alignment across multi-turn threads—returning both clear reply guidance and inspectable Markov decision math for humans and AI agents.',
+    subheadline: LANDING_COPY.en.subheadline,
     ctaPrimary: 'Open Workbench',
     ctaSecondary: 'Why Cadence was built',
     languageLabel: 'Language',
-    features: [
-      'Simple & Advanced Modes',
-      '5D State Vectors',
-      'Formula Sandbox',
-      'D3 Markov Graph',
-      '10 Global Languages',
-      'REST API',
-    ],
+    features: LANDING_COPY.en.features,
   },
   why: {
     eyebrow: '01 · Why Cadence Was Built',
-    heading: 'Built to replace guesswork and black-box sentiment scores with legible dynamics.',
-    body: 'Most messaging tools either reduce a complex exchange to a static positive/negative label or ask an opaque language model to improvise advice. Neither shows why tension is rising, whether a silence is normal or withdrawn, or how a single rule changes the next move.',
+    heading: LANDING_COPY.en.whyHeading,
+    body: LANDING_COPY.en.whyBody,
     card1Title: 'Trajectory Over Snapshots',
     card1Body:
       'A short "Sure, later" after a 3-hour gap means something different than the same words sent in 30 seconds. Dual-EMA smoothing compares each turn against that person’s own rolling baseline.',
@@ -201,14 +194,13 @@ const EN_LANDING: LandingLocalePack = {
   },
   useCases: {
     eyebrow: '02 · What Cadence Can Be Used For',
-    heading: 'Built for AI agent builders, live conversations, and behavioral modeling.',
+    heading: LANDING_COPY.en.useCasesHeading,
     c1Eyebrow: '01 · AI DEVELOPMENT & AGENT GUARDRAILS',
     c1Badge: 'REST API',
-    c1Title: 'Give conversational agents deterministic situational awareness before they generate a word.',
-    c1BodyBefore: 'Call',
-    c1BodyMid: 'or',
-    c1BodyAfter:
-      'inside your customer-support bot, AI copilot, or multi-agent orchestrator. Pass a message thread or WhatsApp export and receive structured state archetypes, confidence scores, shift alerts, and explicit behavioral constraints.',
+    c1Title: LANDING_COPY.en.c1Title,
+    c1BodyBefore: LANDING_COPY.en.c1Before,
+    c1BodyMid: LANDING_COPY.en.c1Mid,
+    c1BodyAfter: LANDING_COPY.en.c1BodyAfter,
     c1P1Title: 'Pre-Reply Guardrails',
     c1P1Body: 'Catch rising arousal or falling trust before an LLM replies defensively.',
     c1P2Title: 'Deterministic Scoring',
@@ -234,7 +226,7 @@ const EN_LANDING: LandingLocalePack = {
   },
   howItWorks: {
     eyebrow: '03 · How Cadence Works',
-    heading: 'From raw text and timestamps to a calibrated next move.',
+    heading: LANDING_COPY.en.howHeading,
     stepPrefix: 'STEP',
     s1Title: 'Extract Turn Signals',
     s1Body:
@@ -251,7 +243,7 @@ const EN_LANDING: LandingLocalePack = {
   },
   devApi: {
     eyebrow: '04 · API & Formula Sandbox',
-    heading: 'Pull real-time behavioral telemetry straight into your stack.',
+    heading: LANDING_COPY.en.apiHeading,
     bodyBefore: 'Test endpoints in the built-in API Playground, inspect the full Python and mathematical specification inside the workbench, or copy a cURL call to run against',
     bodyMid: 'and',
     bodyAfter: '.',
@@ -268,12 +260,12 @@ const EN_LANDING: LandingLocalePack = {
     responseOneLiner: 'Acknowledge the deadline pressure first and give one owned timestamp.',
   },
   closing: {
-    heading: 'Start in Simple or Advanced mode — switch anytime.',
-    body: 'Explore preloaded conversation threads, paste your own chat history, customize rules in the Formula Sandbox, or test the REST API across 10 languages.',
-    cta: 'Enter Cadence Workbench',
+    heading: LANDING_COPY.en.closingHeading,
+    body: LANDING_COPY.en.closingBody,
+    cta: LANDING_COPY.en.closingCta,
   },
   footer: {
-    tagline: 'Conversational dynamics, Markov transition modeling, and reply intelligence.',
+    tagline: LANDING_COPY.en.tagline,
   },
   preview: {
     simpleLabel: 'Simple',
@@ -873,3 +865,26 @@ export const LANDING_I18N: Record<LanguageCode, LandingLocalePack> = {
 
 // Fill strings that would otherwise fall back to English (see i18n-completions.ts).
 Object.assign(LANDING_I18N, applyCompletions('LANDING', LANDING_I18N));
+
+// The plain-language main lines (i18n-landing-copy.ts) take precedence in every language.
+for (const lang of Object.keys(LANDING_I18N) as LanguageCode[]) {
+  const c = LANDING_COPY[lang];
+  const pack = LANDING_I18N[lang];
+  LANDING_I18N[lang] = {
+    ...pack,
+    hero: { ...pack.hero, eyebrow: c.eyebrow, subheadline: c.subheadline, features: c.features },
+    why: { ...pack.why, heading: c.whyHeading, body: c.whyBody },
+    useCases: {
+      ...pack.useCases,
+      heading: c.useCasesHeading,
+      c1Title: c.c1Title,
+      c1BodyBefore: c.c1Before,
+      c1BodyMid: c.c1Mid,
+      c1BodyAfter: c.c1BodyAfter,
+    },
+    howItWorks: { ...pack.howItWorks, heading: c.howHeading },
+    devApi: { ...pack.devApi, heading: c.apiHeading },
+    closing: { heading: c.closingHeading, body: c.closingBody, cta: c.closingCta },
+    footer: { tagline: c.tagline },
+  };
+}

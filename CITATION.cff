@@ -6,7 +6,7 @@ authors:
   - name: "PrinceJoseph-software"
 repository-code: "https://github.com/PrinceJoseph-software/Cadence"
 license: Apache-2.0
-version: "0.2.0"
+version: "0.3.0"
 date-released: "2026-11-29"
 keywords:
   - conversation analysis

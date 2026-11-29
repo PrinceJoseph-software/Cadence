@@ -1,4 +1,4 @@
-# BehaviorEngine (Python reference implementation)
+# Cadence engine for Python
 
 Python port of the Cadence conversation engine. It turns a two-person chat into 5-dimensional state
 vectors (valence, arousal, engagement, directness, trust), separates a short-term mood from a
@@ -6,9 +6,10 @@ long-term baseline with two exponential moving averages, assigns one of five arc
 distance to calibrated centroids, and ranks six reply strategies by one-step expected reward under
 an action-conditioned Markov model.
 
-> **Status: heuristic, not validated.** Lexicons, weights, priors and rewards are hand-designed;
-> the archetype centroids are a seed calibration on 46 hand-labelled messages. Outputs are
-> conversation aids, not psychological measurements. See `docs/MATH_SPEC.md`.
+> **Status: partly validated.** Valence and the learned emotion evidence were tested on public,
+> human-labelled conversations (MELD and ESConv); priors, rewards and archetype centroids are still
+> mostly hand-designed. Outputs are conversation aids, not psychological measurements. See
+> `docs/MATH_SPEC.md` and the main repository's `docs/VALIDATION.md`.
 
 ## Parity with the TypeScript engine
 

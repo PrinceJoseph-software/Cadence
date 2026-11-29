@@ -851,7 +851,6 @@ export function MarkovTransitionGraph({
         </div>
       </div>
 
-      {/* D3 Interactive SVG Canvas */}
       <div className="relative bg-[#FAFBFD] border border-[#E4E7EC] rounded-xl overflow-hidden">
         <div className="flex flex-wrap items-center justify-between gap-2 px-4 py-2 border-b border-[#EEF2F6] bg-white/70 text-[11px] text-slate-600">
           <div className="flex items-center gap-2">
@@ -908,7 +907,7 @@ export function MarkovTransitionGraph({
           </div>
         )}
 
-        {/* Compact Hover / Selection Readout Footer */}
+        {/* Hover readout */}
         <div className="px-4 py-2 border-t border-[#EEF2F6] bg-white/80 flex flex-wrap items-center justify-between gap-2 text-[11px] text-slate-600">
           {hoveredEdge ? (
             <div className="flex items-center gap-2 font-mono tabular-nums text-slate-900">

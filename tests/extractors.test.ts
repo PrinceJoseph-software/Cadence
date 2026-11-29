@@ -15,7 +15,7 @@ function semantic(text: string) {
 }
 
 describe('tokenize', () => {
-  it('is deterministic for CJK text across repeated calls (MATH-01)', () => {
+  it('is deterministic for CJK text across repeated calls', () => {
     const inputs = ['我很开心', '我很开心 我很开心', '谢谢你的帮助', 'ありがとう、本当に助かります'];
     for (const s of inputs) {
       const first = tokenize(s);
@@ -30,7 +30,7 @@ describe('tokenize', () => {
   });
 });
 
-describe('arousal (MATH-03)', () => {
+describe('arousal', () => {
   it('does not depend on sentence-initial capitalisation', () => {
     expect(semantic('Yes').arousalRaw).toBeCloseTo(semantic('yes').arousalRaw, 10);
     expect(semantic('Fine, I will do it.').arousalRaw).toBeCloseTo(semantic('fine, i will do it.').arousalRaw, 10);
@@ -54,7 +54,7 @@ describe('valence', () => {
     expect(semantic('That kind of complicates things').valenceRaw).toBeLessThanOrEqual(0.05);
   });
 
-  it('applies the terse-reply rule (MATH-07)', () => {
+  it('applies the terse-reply rule', () => {
     for (const t of ['k', 'fine', 'ok', 'whatever', 'sure.']) {
       expect(semantic(t).lexiconValence).toBeCloseTo(-0.35, 10);
       expect(semantic(t).valenceRaw).toBeLessThan(0);
@@ -67,7 +67,7 @@ describe('valence', () => {
   });
 });
 
-describe('hedging (MATH-06)', () => {
+describe('hedging', () => {
   it('counts each hedge once and matches phrases on tokens', () => {
     expect(countHedges(tokenize('vielleicht'))).toBe(1);
     expect(countHedges(tokenize('lo haré un poco tarde'))).toBe(1.5);
@@ -76,7 +76,7 @@ describe('hedging (MATH-06)', () => {
   });
 });
 
-describe('language style matching (MATH-05)', () => {
+describe('language style matching', () => {
   it('is 1 for identical texts and symmetric', () => {
     const a = msg('self', 0, 'I think we should go to the park because it is warm.');
     const b = msg('other', 3, 'I think we should go to the park because it is warm.');
@@ -88,7 +88,7 @@ describe('language style matching (MATH-05)', () => {
   });
 });
 
-describe('temporal features (MATH-09)', () => {
+describe('temporal features', () => {
   it('scores slow responses against prior response latencies', () => {
     const history = [
       msg('self', 0, 'hi'),

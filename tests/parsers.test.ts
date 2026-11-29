@@ -7,7 +7,7 @@ import {
 
 const ts = (raw: string, opts = {}) => parseWhatsAppExport(raw, 'Alex', 'work', opts).map((e) => e.timestamp);
 
-describe('WhatsApp parser (BE-09)', () => {
+describe('WhatsApp parser', () => {
   it('detects day-first exports from any unambiguous line', () => {
     const raw = '05/11/2026, 14:03 - Sam: hello\n25/11/2026, 14:05 - Alex: hi';
     expect(detectWhatsAppDateOrder(raw)).toBe('DMY');
@@ -59,7 +59,7 @@ describe('WhatsApp parser (BE-09)', () => {
   });
 });
 
-describe('JSON parser (BE-10)', () => {
+describe('JSON parser', () => {
   it('keeps order for invalid or missing dates instead of using "now"', () => {
     const events = parseJsonChatExport(
       '[{"from":"Sam","text":"a","date":"2026-01-01T10:00:00Z"},{"from":"Sam","text":"b","date":"yesterday"},{"from":"Alex","text":"c"}]',
@@ -85,7 +85,7 @@ describe('JSON parser (BE-10)', () => {
   });
 });
 
-describe('group chats (BE-06)', () => {
+describe('group chats', () => {
   const raw = [
     '11/14/26, 09:00 - Sam: morning all',
     '11/14/26, 09:01 - Alex: hi',

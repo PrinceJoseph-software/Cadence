@@ -133,7 +133,7 @@ export function PlainModeView({
 
   return (
     <div className="space-y-5">
-      {/* Primary Editorial Insight Sheet */}
+      {/* Summary */}
       <div className="bg-white border border-[#E4E7EC] rounded-xl p-6 sm:p-7">
         <div className="flex flex-wrap items-center justify-between gap-3 pb-4 border-b border-[#E4E7EC]">
           <div className="flex items-center gap-2 text-xs text-slate-600">
@@ -166,7 +166,7 @@ export function PlainModeView({
 
         <p className="mt-3 text-xs text-slate-600 max-w-3xl">{trust.heuristicNotice}</p>
 
-        {/* 3-Column Status Strip with Hairline Vertical Dividers */}
+        {/* Current vibe, direction, compared to normal */}
         <div data-tour="read" className="grid grid-cols-1 sm:grid-cols-3 divide-y sm:divide-y-0 sm:divide-x divide-[#E4E7EC] mt-6 pt-5 border-t border-[#E4E7EC]">
           <div className="pb-4 sm:pb-0 sm:pe-6">
             <div className="text-xs text-slate-600 inline-flex items-center gap-1.5">
@@ -198,7 +198,7 @@ export function PlainModeView({
         </div>
       </div>
 
-      {/* Split Workspace: Reply Guidance + Signal Breakdown */}
+      {/* Recommendation and signals */}
       <div className="grid grid-cols-1 xl:grid-cols-12 gap-5 items-stretch">
         <div data-tour="move" className="xl:col-span-7 bg-white border border-[#E4E7EC] rounded-xl p-6 sm:p-7 flex flex-col justify-between space-y-6">
           <div className="space-y-5">
@@ -300,7 +300,7 @@ export function PlainModeView({
           </div>
         </div>
 
-        {/* Right 5 Columns: Signal Meters */}
+        {/* Signals */}
         <div data-tour="signals" className="xl:col-span-5 bg-white border border-[#E4E7EC] rounded-xl p-6 sm:p-7 flex flex-col justify-between space-y-6">
           <div>
             <div className="pb-4 border-b border-[#E4E7EC]">

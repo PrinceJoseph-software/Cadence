@@ -324,14 +324,12 @@ function BehaviorWorkbenchInner() {
 
   return (
     <div dir={isRtl ? 'rtl' : 'ltr'} className="min-h-screen flex flex-col bg-[#F6F7F9] text-slate-950">
-      {/* Top Bar Contract: 3 zones separated by gap-8 */}
+      {/* Header */}
       <header className="bg-white border-b border-[#E4E7EC] px-6 lg:px-8 h-14 flex items-center justify-between gap-8 sticky top-0 z-30">
-        {/* Zone 1: Single-element Brand Lockup */}
         <Link href={localePath(language, '/')} className="whitespace-nowrap shrink-0">
           <CadenceLogo size="md" />
         </Link>
 
-        {/* Zone 2: 5 single-line text nav links */}
         <nav className="hidden md:flex items-center gap-7 text-[13px] font-medium h-full">
           {ADAPTIVE_NAV_ITEMS.map((item) => {
             const active = activeView === item.id;
@@ -367,7 +365,6 @@ function BehaviorWorkbenchInner() {
           </button>
         </nav>
 
-        {/* Zone 3: 1 primary action */}
         <div className="flex items-center shrink-0">
           <button
             type="button"
@@ -381,7 +378,7 @@ function BehaviorWorkbenchInner() {
         </div>
       </header>
 
-      {/* Mobile Navigation Bar (visible < md) */}
+      {/* Mobile navigation */}
       <nav aria-label={g.navGroup} className="md:hidden bg-white border-b border-[#E4E7EC] px-4 py-2 flex items-center gap-5 overflow-x-auto text-xs font-medium">
         {ADAPTIVE_NAV_ITEMS.map((item) => (
           <button
@@ -407,13 +404,12 @@ function BehaviorWorkbenchInner() {
         </button>
       </nav>
 
-      {/* Workspace Control Toolbar */}
+      {/* Toolbar */}
       <section
         aria-label={t.toolbar.threadTechnical}
         className="bg-white/80 backdrop-blur-xs border-b border-[#E4E7EC] px-6 lg:px-8 py-2.5 flex flex-wrap items-center justify-between gap-4"
       >
         <div className="flex flex-wrap items-center gap-4">
-          {/* Scenario Selector */}
           <div className="flex items-center gap-2">
             <label htmlFor="scenario-select" className="text-xs font-medium text-slate-600">
               {isSimple ? t.toolbar.threadSimplified : t.toolbar.threadTechnical}
@@ -475,7 +471,7 @@ function BehaviorWorkbenchInner() {
             {g.exportCcf}
           </button>
 
-          {/* Strict Context Tag Switcher */}
+          {/* Conversation type */}
           <div data-tour="context" className="flex items-center gap-0.5 p-1 bg-[#F1F3F6] rounded-lg">
             {CONTEXT_IDS.map((ctxId) => (
               <button
@@ -493,7 +489,7 @@ function BehaviorWorkbenchInner() {
             ))}
           </div>
 
-          {/* Policy Goal Selector */}
+          {/* Goal */}
           <div className="flex items-center gap-2">
             <label htmlFor="goal-select" className="text-xs font-medium text-slate-600">
               {isSimple ? t.toolbar.goalSimplified : t.toolbar.goalTechnical}
@@ -529,7 +525,6 @@ function BehaviorWorkbenchInner() {
           id="workbench-display-settings"
           className={`${showMobileSettings ? 'flex' : 'hidden'} md:flex flex-wrap items-center gap-3`}
         >
-          {/* Language Switcher */}
           <div className="flex items-center gap-1.5">
             <Globe className="w-3.5 h-3.5 text-slate-600 shrink-0" aria-hidden="true" />
             <select
@@ -546,7 +541,7 @@ function BehaviorWorkbenchInner() {
             </select>
           </div>
 
-          {/* Persistent Complexity Mode Switcher (Simple vs. Advanced) */}
+          {/* Simple / Advanced */}
           <div className="flex items-center gap-1.5">
             <div
               data-tour="mode"
@@ -610,7 +605,7 @@ function BehaviorWorkbenchInner() {
         </div>
       </section>
 
-      {/* Collapsible Markov & EMA Calibration Strip (hidden in Simple mode) */}
+      {/* Smoothing and prior sliders (Advanced only) */}
       {isAdvanced && showTuning && (
         <div className="bg-[#F1F3F6] border-b border-[#E4E7EC] px-6 lg:px-8 py-3.5 grid grid-cols-2 md:grid-cols-4 gap-6 text-xs">
           <div>
@@ -686,7 +681,6 @@ function BehaviorWorkbenchInner() {
         </div>
       )}
 
-      {/* Main Content Stage */}
       <main className="flex-1 px-6 lg:px-8 py-6 max-w-[1520px] w-full mx-auto">
         <h1 className="sr-only">{g.workbenchHeading}</h1>
         {activeView === 'workbench' && (
@@ -694,7 +688,7 @@ function BehaviorWorkbenchInner() {
             key="workbench"
             className={`${hasSwitchedView ? 'view-enter ' : ''}grid grid-cols-1 lg:grid-cols-12 gap-6 items-start`}
           >
-            {/* Left Column: Conversational Telemetry Stream & Live Simulator */}
+            {/* Left: the conversation and the message composer */}
             <aside data-tour="stream" className="lg:col-span-4 bg-white border border-[#E4E7EC] rounded-xl flex flex-col overflow-hidden">
               <div className="px-5 py-4 border-b border-[#E4E7EC] flex items-center justify-between">
                 <div>
@@ -710,7 +704,6 @@ function BehaviorWorkbenchInner() {
                 </div>
               </div>
 
-              {/* Message Feed */}
               <div
                 className="divide-y divide-[#F1F3F6] max-h-[520px] overflow-y-auto focus-visible:outline-2 focus-visible:outline-blue-600"
                 tabIndex={0}
@@ -795,7 +788,7 @@ function BehaviorWorkbenchInner() {
                 )}
               </div>
 
-              {/* Live Message Ingestion Simulator */}
+              {/* Add a message */}
               <form
                 data-tour="composer"
                 onSubmit={handleComposerSubmit}
@@ -831,7 +824,7 @@ function BehaviorWorkbenchInner() {
                   </div>
                 </div>
 
-                {/* Quick Behavioral Probe Utterances */}
+                {/* Example messages */}
                 <div className="flex flex-wrap gap-1.5">
                   {t.quickProbes.map((preset) => (
                     <button
@@ -894,7 +887,7 @@ function BehaviorWorkbenchInner() {
               </form>
             </aside>
 
-            {/* Right Viewport: Simple Mode OR Full Advanced Telemetry */}
+            {/* Right: Simple view, or the full Advanced breakdown */}
             <section className="lg:col-span-8 space-y-5">
               {isSimple ? (
                 <PlainModeView
@@ -914,7 +907,7 @@ function BehaviorWorkbenchInner() {
                 </div>
               ) : (
                 <>
-                  {/* 4-Column Telemetry Strip (single elevation, hairline dividers) */}
+                  {/* Summary numbers */}
                   <div className="bg-white border border-[#E4E7EC] rounded-xl grid grid-cols-2 xl:grid-cols-4 divide-y xl:divide-y-0 xl:divide-x divide-[#E4E7EC]">
                     <div className="p-5">
                       <div className="text-xs font-medium text-slate-600">
@@ -979,7 +972,7 @@ function BehaviorWorkbenchInner() {
                     </div>
                   </div>
 
-                  {/* Primary Split Stage: 5D Radar & Reaction Policy */}
+                  {/* Radar chart and recommendation */}
                   <div className="grid grid-cols-1 xl:grid-cols-12 gap-5 items-stretch">
                     <div className="xl:col-span-6 bg-white border border-[#E4E7EC] rounded-xl p-6">
                       <RadarChart5D
@@ -999,12 +992,12 @@ function BehaviorWorkbenchInner() {
                     </div>
                   </div>
 
-                  {/* Time-Series Trajectory */}
+                  {/* Mood over time */}
                   <div className="bg-white border border-[#E4E7EC] rounded-xl p-6">
                     <DriftTrajectoryChart snapshots={result.snapshots} />
                   </div>
 
-                  {/* 9-Category LIWC LSM Breakdown */}
+                  {/* Style matching by word category */}
                   <div className="bg-white border border-[#E4E7EC] rounded-xl p-6">
                     <LsmMatrix snapshot={latest} />
                   </div>

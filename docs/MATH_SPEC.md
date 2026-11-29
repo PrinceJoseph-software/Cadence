@@ -60,9 +60,10 @@ Drift is the ordinary least-squares slope of S^short over the last W = 4 message
 
 Five archetypes with centroids μ_k fitted as the class means of O_t on the seed calibration corpus
 (`lib/behavior-engine/calibration-corpus.ts`, `npm run calibrate`). Membership probabilities are a
-Gaussian soft assignment p_k ∝ exp(−‖S − μ_k‖² / 2σ²), σ = 0.25 (chosen by leave-one-out
-log-likelihood); the archetype is argmax p_k and its confidence is that p_k. Unlike the previous
-cosine similarity, a weak signal is not confidently assigned by direction alone.
+Gaussian soft assignment p_k ∝ exp(−‖S − μ_k‖² / 2σ²), σ = 1.15 (calibrated on the MELD development
+split so that confidences match how often the label is right; see VALIDATION.md); the archetype is
+argmax p_k and its confidence is that p_k. Because membership depends on distance, a weak signal is
+not confidently assigned by its direction alone.
 
 ## 4. Transition model and policy
 
@@ -90,7 +91,7 @@ kept for API compatibility but is not a probability of being right.
 A custom Sandbox equation, when supplied, replaces Q with a user-defined sum/product of terms; its
 `markov_utility` term is the Q above (including ρ).
 
-## 5. Learned emotion evidence (round 2)
+## 5. Learned emotion evidence
 
 Per word w and emotion e ∈ {anger, disgust, fear, joy, sadness, surprise, neutral}, trained on
 GoEmotions with Ekman grouping:

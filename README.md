@@ -268,17 +268,20 @@ Invalid fields are rejected with `400` and a message naming the field. Full cont
 
 ## Deploy
 
-**Vercel:** import the repository; no configuration is needed. If you use a custom domain, set
-`NEXT_PUBLIC_SITE_URL` (for example `https://cadence.example`) so canonical links, the sitemap and
-share images use it; otherwise Vercel's production domain is used. Set `CADENCE_API_KEYS` if the API
-should not be public, and use Vercel's firewall rate limiting (serverless instances do not share
-the in-memory limiter). The Hobby plan is for non-commercial use.
+**Vercel** (about five minutes, nothing to configure): import the repository at vercel.com/new and
+click Deploy. Every push to `main` then goes to production, and every branch gets a preview URL. On
+a custom domain, set `NEXT_PUBLIC_SITE_URL`. To keep the API private, set `CADENCE_API_KEYS`. The
+free Hobby plan is for non-commercial use.
 
-**Docker** (Next.js standalone output, non-root, with a health check):
+**Docker:**
 
 ```bash
-docker build -t cadence . && docker run -p 3000:3000 cadence
+docker build --build-arg NEXT_PUBLIC_SITE_URL=https://cadence.example -t cadence .
+docker run -p 3000:3000 cadence
 ```
+
+Step-by-step instructions (environment variables, custom domain, protecting the API, Google Search
+Console, troubleshooting) are in **[docs/DEPLOY.md](docs/DEPLOY.md)**.
 
 ## Python reference implementation
 
@@ -306,7 +309,17 @@ cd python/behavior-engine && pip install -e ".[dev]" && pytest
 | `scripts/` | Model builders (`build-emotion-model.ts`, `build-vader-lexicon.ts`), Python generator, validation harness |
 | `schemas/` | JSON Schema for the Cadence Conversation Format |
 | `tests/` | Vitest suites |
-| `docs/` | Maths spec, validation, conversation format, privacy, OpenAPI, audit status |
+| `docs/` | Maths spec, validation, conversation format, privacy, OpenAPI |
+
+## Known limitations
+
+- Cadence is a conversation aid, not a validated psychological instrument. The accuracy above is
+  English only; other languages use smaller word lists and no learned emotion model.
+- Advice is ranked with expert-set rewards and priors; the evidence that following it helps is
+  observational.
+- The API's built-in rate limiter is per server instance. On serverless hosts, add the platform's
+  rate limiting as well (see [docs/DEPLOY.md](docs/DEPLOY.md)).
+- The content security policy allows inline scripts and styles, which Next.js needs without nonces.
 
 ## Contributing
 

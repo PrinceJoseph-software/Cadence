@@ -18,7 +18,7 @@ function req(body: unknown, headers: Record<string, string> = {}) {
   });
 }
 
-describe('API validation (SEC-02 / BE-02)', () => {
+describe('API validation', () => {
   it('returns a recommendation for a valid payload', async () => {
     const res = await recommend(req({ messages: MESSAGES, goal: 'de_escalate' }));
     expect(res.status).toBe(200);
@@ -61,7 +61,7 @@ describe('API validation (SEC-02 / BE-02)', () => {
   });
 });
 
-describe('API limits (SEC-01)', () => {
+describe('API limits', () => {
   it('rejects oversized bodies and message counts', async () => {
     const many = Array.from({ length: 1001 }, () => ({ sender: 'other', text: 'hi' }));
     expect((await analyze(req({ messages: many }))).status).toBe(400);
@@ -96,7 +96,7 @@ describe('API limits (SEC-01)', () => {
   });
 });
 
-describe('health (BE-08)', () => {
+describe('health', () => {
   it('runs an engine self-test', async () => {
     const res = await health(new NextRequest('http://localhost/api/v1/health'));
     expect(res.status).toBe(200);

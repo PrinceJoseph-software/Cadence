@@ -619,7 +619,7 @@ export function FormulaSandboxView({
 
   return (
     <div className="space-y-5">
-      {/* Top Bar: Preset Library Dropdown + Simulation Toggle + Apply Actions */}
+      {/* Toolbar */}
       <div className="bg-white border border-[#E4E7EC] rounded-xl p-6 space-y-4">
         <div className="flex flex-wrap items-start justify-between gap-4">
           <div>
@@ -865,7 +865,7 @@ export function FormulaSandboxView({
         )}
       </div>
 
-      {/* Expandable What-If Behavioral Simulation Panel (when Simulation Toggle is ON) */}
+      {/* What-if simulation */}
       {simulationEnabled && (
         <div className="bg-white border border-[#E4E7EC] rounded-xl p-6 space-y-5">
           <div className="flex flex-wrap items-center justify-between gap-3 pb-4 border-b border-[#E4E7EC]">
@@ -1024,9 +1024,9 @@ export function FormulaSandboxView({
         </div>
       )}
 
-      {/* Main 12-Column Builder Stage */}
+      {/* Equation builder */}
       <div className="grid grid-cols-1 xl:grid-cols-12 gap-5 items-start">
-        {/* Left 4 Columns: Draggable Variable Palette */}
+        {/* Variables */}
         <aside className="xl:col-span-4 bg-white border border-[#E4E7EC] rounded-xl p-5 space-y-4">
           <div>
             <h2 className="font-display text-sm font-semibold text-slate-950">
@@ -1133,7 +1133,7 @@ export function FormulaSandboxView({
           </div>
         </aside>
 
-        {/* Right 8 Columns: Interactive Equation Canvas */}
+        {/* Equation */}
         <section className="xl:col-span-8 space-y-5">
           <div className="bg-white border border-[#E4E7EC] rounded-xl p-6 space-y-4">
             <div className="flex flex-wrap items-center justify-between gap-3">
@@ -1380,7 +1380,7 @@ export function FormulaSandboxView({
                             </div>
                           </div>
 
-                          {/* Live Term Telemetry Readout */}
+                          {/* Term values */}
                           <div className="flex flex-wrap items-center justify-between gap-2 text-[11px] text-slate-600 pt-1">
                             <span>
                               {simulationEnabled
@@ -1438,7 +1438,7 @@ export function FormulaSandboxView({
         </section>
       </div>
 
-      {/* Row 2: Real-Time D3.js Markov Transition Graph + Live 6-Strategy Comparison */}
+      {/* Transition graph and strategy comparison */}
       <div className="grid grid-cols-1 xl:grid-cols-12 gap-5 items-stretch">
         <div className="xl:col-span-7">
           <MarkovTransitionGraph

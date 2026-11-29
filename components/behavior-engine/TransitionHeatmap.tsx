@@ -221,7 +221,7 @@ export function TransitionHeatmap({ result }: TransitionHeatmapProps) {
         </div>
       </div>
 
-      {/* Per-Message Full Telemetry Table */}
+      {/* Per-message table */}
       <div className="bg-white border border-[#E4E7EC] rounded-xl p-6">
         <div className="pb-4 border-b border-[#E4E7EC]">
           <h2 className="font-display text-base font-semibold tracking-[-0.01em] text-slate-950">

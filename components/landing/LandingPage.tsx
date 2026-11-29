@@ -77,14 +77,12 @@ export function LandingPage() {
       dir={isRtl ? 'rtl' : 'ltr'}
       className="min-h-screen flex flex-col bg-[#F6F7F9] text-slate-950"
     >
-      {/* Top Bar Contract: 3 zones separated by gap-8 */}
+      {/* Header */}
       <header className="bg-white/95 backdrop-blur-xs border-b border-[#E4E7EC] px-6 lg:px-10 h-14 flex items-center justify-between gap-8 sticky top-0 z-30">
-        {/* Zone 1: Single-element Brand Lockup */}
         <Link href={localePath(language, '/')} className="whitespace-nowrap shrink-0" dir="ltr">
           <CadenceLogo size="md" />
         </Link>
 
-        {/* Zone 2: 4 single-line nav links */}
         <nav className="hidden md:flex items-center gap-7 text-[13px] font-medium text-slate-600">
           <a
             href="#why-cadence"
@@ -112,7 +110,6 @@ export function LandingPage() {
           </a>
         </nav>
 
-        {/* Zone 3: install + primary action */}
         <div className="flex items-center gap-3 shrink-0">
           <InstallButton className="hidden sm:inline-flex" />
           <Link
@@ -125,7 +122,7 @@ export function LandingPage() {
         </div>
       </header>
 
-      {/* Mobile Nav Strip */}
+      {/* Mobile navigation */}
       <div className="md:hidden bg-white border-b border-[#E4E7EC] px-6 py-2.5 flex items-center gap-5 overflow-x-auto text-xs font-medium text-slate-600">
         <a href="#why-cadence" className="whitespace-nowrap shrink-0 hover:text-slate-950">
           {l.nav.whyCadence}
@@ -142,7 +139,7 @@ export function LandingPage() {
       </div>
 
       <main className="flex-1">
-        {/* Hero Section: Proposition + Interactive Dual-Mode Signal Preview */}
+        {/* Hero */}
         <section className="max-w-7xl mx-auto px-6 lg:px-10 pt-10 pb-16 lg:pt-16 lg:pb-24">
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-12 items-start">
             <div className="lg:col-span-6 lg:pt-2">
@@ -213,7 +210,7 @@ export function LandingPage() {
 
         <FormatsSection />
 
-        {/* Section 01: Why Cadence Was Built */}
+        {/* Why */}
         <section
           id="why-cadence"
           className="bg-white border-y border-[#E4E7EC] py-16 lg:py-24"
@@ -267,7 +264,7 @@ export function LandingPage() {
           </div>
         </section>
 
-        {/* Section 02: What Cadence Can Be Used For (Asymmetric Bento Grid) */}
+        {/* Use cases */}
         <section id="use-cases" className="max-w-7xl mx-auto px-6 lg:px-10 py-16 lg:py-24">
           <div className="max-w-2xl">
             <p className="text-[11px] font-mono uppercase tracking-[0.14em] text-slate-600">
@@ -279,7 +276,6 @@ export function LandingPage() {
           </div>
 
           <div className="mt-10 grid grid-cols-1 lg:grid-cols-12 gap-6">
-            {/* Marquee Card 1: AI Development */}
             <div className="lg:col-span-7 bg-white border border-[#E4E7EC] rounded-2xl p-7 flex flex-col justify-between">
               <div>
                 <div className="flex items-center justify-between gap-4 text-xs font-mono text-slate-600">
@@ -319,7 +315,6 @@ export function LandingPage() {
               </div>
             </div>
 
-            {/* Card 2: Live Conversation & Human Communication */}
             <div className="lg:col-span-5 bg-white border border-[#E4E7EC] rounded-2xl p-7 flex flex-col justify-between">
               <div>
                 <div className="text-xs font-mono text-slate-600">
@@ -348,7 +343,6 @@ export function LandingPage() {
               </div>
             </div>
 
-            {/* Card 3: Formula Sandbox & D3 Markov Graph */}
             <div className="lg:col-span-5 bg-white border border-[#E4E7EC] rounded-2xl p-7 flex flex-col justify-between">
               <div>
                 <div className="text-xs font-mono text-slate-600">
@@ -369,7 +363,6 @@ export function LandingPage() {
               </div>
             </div>
 
-            {/* Marquee Card 4: Multilingual & Portable Configs */}
             <div className="lg:col-span-7 bg-white border border-[#E4E7EC] rounded-2xl p-7 flex flex-col justify-between">
               <div>
                 <div className="flex items-center justify-between gap-4 text-xs font-mono text-slate-600">
@@ -412,7 +405,7 @@ export function LandingPage() {
           </div>
         </section>
 
-        {/* Section 03: How It Works (4-stage pipeline) */}
+        {/* How it works */}
         <section
           id="how-it-works"
           className="bg-white border-y border-[#E4E7EC] py-16 lg:py-20"
@@ -473,7 +466,7 @@ export function LandingPage() {
 
         <AccuracySection />
 
-        {/* Section 04: Developer API & Equation Sandbox */}
+        {/* API */}
         <section id="developer-api" className="max-w-7xl mx-auto px-6 lg:px-10 py-16 lg:py-24">
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
             <div className="lg:col-span-5">
@@ -565,14 +558,14 @@ export function LandingPage() {
           </div>
         </section>
 
-        {/* Brand Mark & Construction Spec */}
+        {/* Logo */}
         <section className="max-w-7xl mx-auto px-6 lg:px-10 pb-16">
           <BrandIdentityShowcase />
         </section>
 
         <PrivacyAndNoteSection />
 
-        {/* Closing Conversion Band */}
+        {/* Closing call to action */}
         <section className="max-w-7xl mx-auto px-6 lg:px-10 pb-20">
           <div className="bg-white border border-[#E4E7EC] rounded-2xl px-7 py-10 sm:px-10 sm:py-12 flex flex-col md:flex-row md:items-center justify-between gap-6">
             <div className="max-w-xl">
@@ -594,7 +587,7 @@ export function LandingPage() {
         </section>
       </main>
 
-      {/* Quiet Footer */}
+      {/* Footer */}
       <footer className="bg-white border-t border-[#E4E7EC] py-10">
         <div className="max-w-7xl mx-auto px-6 lg:px-10 flex flex-col sm:flex-row sm:items-center justify-between gap-6">
           <div>

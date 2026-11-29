@@ -70,7 +70,6 @@ export function LiveSignalPreview() {
 
   return (
     <div className="bg-white border border-[#E4E7EC] rounded-2xl shadow-sm overflow-hidden">
-      {/* Header Row */}
       <div className="px-5 py-3.5 border-b border-[#E4E7EC] flex flex-wrap items-center justify-between gap-3 bg-[#FAFBFC]">
         <div className="flex items-center gap-4 overflow-x-auto">
           {pText.scenarios.map((item) => {
@@ -92,7 +91,7 @@ export function LiveSignalPreview() {
           })}
         </div>
 
-        {/* Complexity Mode Switch */}
+        {/* Simple / Advanced */}
         <div
           role="group"
           aria-label="Complexity mode"
@@ -123,7 +122,7 @@ export function LiveSignalPreview() {
         </div>
       </div>
 
-      {/* Incoming Turn Strip */}
+      {/* Incoming message */}
       <div className="px-5 py-4 border-b border-[#E4E7EC]">
         <div className="flex items-center justify-between gap-3 text-[11px] font-mono tabular-nums text-slate-600 mb-1.5">
           <span className="uppercase tracking-wider">{active.contextTag}</span>
@@ -137,7 +136,6 @@ export function LiveSignalPreview() {
         </p>
       </div>
 
-      {/* Mode-Adaptive Output */}
       <div key={`${active.id}-${isSimple ? 'simple' : 'advanced'}-${language}`} className="view-enter p-5 space-y-4">
         {isSimple ? (
           <>
@@ -224,7 +222,7 @@ export function LiveSignalPreview() {
               </div>
             </div>
 
-            {/* 5D State Bars */}
+            {/* State bars */}
             <div className="space-y-2">
               <div className="flex items-center justify-between text-[11px] text-slate-600">
                 <span className="uppercase tracking-wider font-medium">
@@ -254,7 +252,6 @@ export function LiveSignalPreview() {
               </div>
             </div>
 
-            {/* Equation Readout */}
             <div className="pt-2 border-t border-[#F1F3F6] flex flex-wrap items-center justify-between gap-2 text-xs">
               <span className="text-slate-600 font-medium">{pText.activeUtilityTerm}</span>
               <code dir="ltr" className="font-mono tabular-nums text-slate-900 bg-[#F6F7F9] px-2.5 py-1 rounded-md">

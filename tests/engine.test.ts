@@ -12,7 +12,7 @@ import { BASE_CONFIG, inUnitRange, msg } from './helpers';
 
 const preset = (id: string) => PRESET_SCENARIOS.find((p) => p.id === id)!;
 
-describe('classifier (MATH-04)', () => {
+describe('classifier', () => {
   it('maps each centroid to its own archetype', async () => {
     const { ARCHETYPE_META } = await import('@/lib/behavior-engine/engine');
     for (const id of ARCHETYPE_IDS) expect(classifyArchetype(ARCHETYPE_META[id].centroid).archetype).toBe(id);
@@ -35,7 +35,7 @@ describe('classifier (MATH-04)', () => {
 });
 
 describe('engine robustness', () => {
-  it('is deterministic, including CJK input (MATH-01)', () => {
+  it('is deterministic, including CJK input', () => {
     const m = [msg('other', 0, '我很开心', { context: 'casual' })];
     const runs = Array.from({ length: 4 }, () =>
       runBehaviorEngine(m, 'casual', { ...BASE_CONFIG, language: 'zh' }).recommendation!.topAction
@@ -43,7 +43,7 @@ describe('engine robustness', () => {
     expect(new Set(runs).size).toBe(1);
   });
 
-  it('never produces NaN from invalid timestamps and reports them (BE-01)', () => {
+  it('never produces NaN from invalid timestamps and reports them', () => {
     const r = runBehaviorEngine(
       [
         msg('self', 0, 'Can you send the report?'),
@@ -61,7 +61,7 @@ describe('engine robustness', () => {
     expect(r.warnings.length).toBe(1);
   });
 
-  it('keeps every state in [-1, 1] even with out-of-range config (SEC-02)', () => {
+  it('keeps every state in [-1, 1] even with out-of-range config', () => {
     const r = runBehaviorEngine(preset('work_escalation').messages, 'work', {
       ...BASE_CONFIG,
       alphaShort: 5,
@@ -87,7 +87,7 @@ describe('engine robustness', () => {
     expect(r.recommendation!.empiricalShare).toBeLessThan(1);
   });
 
-  it('does not credit transitions without a reply to any action (MATH-14)', () => {
+  it('does not credit transitions without a reply to any action', () => {
     const r = runBehaviorEngine(
       [msg('other', 0, 'hello'), msg('other', 1, 'are you there?'), msg('other', 2, 'ping')],
       'work',
@@ -101,7 +101,7 @@ describe('engine robustness', () => {
     expect(r.transitions.unattributedTransitions).toBe(2);
   });
 
-  it('runs in linear time (SEC-01)', () => {
+  it('runs in linear time', () => {
     const big = Array.from({ length: 1000 }, (_, i) =>
       msg(i % 2 ? 'self' : 'other', i, 'Thanks for the update, I think we should maybe review the plan tomorrow?')
     );
@@ -111,7 +111,7 @@ describe('engine robustness', () => {
   });
 });
 
-describe('golden scenarios (VAL-01)', () => {
+describe('golden scenarios', () => {
   it('detects the escalation in the flagship preset and recommends de-escalation', () => {
     const r = runBehaviorEngine(preset('work_escalation').messages, 'work', { ...BASE_CONFIG, goal: 'de_escalate' });
     expect(r.latestSnapshot!.archetype).toBe('volatile_high_arousal');
@@ -149,14 +149,14 @@ describe('golden scenarios (VAL-01)', () => {
     expect(correct / total).toBeGreaterThanOrEqual(0.8);
   });
 
-  it('keeps the summary coherent with the detected state (UX-01)', () => {
+  it('keeps the summary coherent with the detected state', () => {
     const r = runBehaviorEngine(preset('work_escalation').messages, 'work', { ...BASE_CONFIG, goal: 'de_escalate' });
     expect(r.recommendation!.plainOneLiner.toLowerCase()).not.toContain('matter-of-fact');
   });
 });
 
 describe('policy equation', () => {
-  it('reports per-term contributions that sum to the total score (MATH-18)', async () => {
+  it('reports per-term contributions that sum to the total score', async () => {
     const { evaluatePolicyEquation } = await import('@/lib/behavior-engine/policy-sandbox');
     const r = runBehaviorEngine(preset('work_escalation').messages, 'work', BASE_CONFIG);
     const terms = [
@@ -171,7 +171,7 @@ describe('policy equation', () => {
     }
   });
 
-  it('does not report an equation that is not applied (MATH-19)', () => {
+  it('does not report an equation that is not applied', () => {
     const r = runBehaviorEngine(preset('work_escalation').messages, 'work', BASE_CONFIG);
     expect(r.customPolicyActive).toBe(false);
     expect(r.effectivePolicyTerms).toEqual([]);

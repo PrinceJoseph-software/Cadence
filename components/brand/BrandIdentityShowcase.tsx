@@ -51,7 +51,6 @@ export function BrandIdentityShowcase() {
   return (
     <div className="bg-white border border-[#E4E7EC] rounded-2xl overflow-hidden">
       <div className="grid grid-cols-1 lg:grid-cols-12">
-        {/* Left Interactive Logo Stage */}
         <div
           className={`lg:col-span-7 p-8 sm:p-10 flex flex-col justify-between min-h-[300px] transition-colors duration-200 ${
             isDarkStage
@@ -117,7 +116,6 @@ export function BrandIdentityShowcase() {
             )}
           </div>
 
-          {/* Center Specimen */}
           <div className="my-10 flex flex-wrap items-center justify-center gap-8 sm:gap-12" dir="ltr">
             {stageMode === 'badge' ? (
               <div className="flex items-center gap-8">
@@ -145,7 +143,6 @@ export function BrandIdentityShowcase() {
             )}
           </div>
 
-          {/* Specimen Footer */}
           <div className="flex flex-wrap items-center justify-between gap-4 pt-4 border-t border-current/10">
             <div
               dir="ltr"
@@ -195,7 +192,6 @@ export function BrandIdentityShowcase() {
           </div>
         </div>
 
-        {/* Right Geometry Spec */}
         <div className="lg:col-span-5 p-8 sm:p-10 flex flex-col justify-between">
           <div>
             <p className="text-[11px] font-mono uppercase tracking-[0.14em] text-slate-600">

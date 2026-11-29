@@ -139,7 +139,7 @@ export function FormulaLabView({ config, result, onChangeConfig }: FormulaLabVie
 
   return (
     <div className="space-y-5">
-      {/* Sub-navigation between Visual Equation Sandbox and Scoring Weights */}
+      {/* Tabs */}
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div className="flex items-center gap-0.5 p-1 bg-[#E8ECF1] rounded-lg w-fit">
           <button
@@ -177,7 +177,6 @@ export function FormulaLabView({ config, result, onChangeConfig }: FormulaLabVie
         />
       ) : (
         <>
-          {/* Header & Live Preview Strip */}
           <div className="bg-white border border-[#E4E7EC] rounded-xl p-6 flex flex-wrap items-center justify-between gap-4">
             <div>
               <h1 className="font-display text-base font-semibold tracking-[-0.01em] text-slate-950 inline-flex items-center gap-2">
@@ -216,7 +215,6 @@ export function FormulaLabView({ config, result, onChangeConfig }: FormulaLabVie
             </div>
           </div>
 
-          {/* Live Output Bar */}
           {latest && result.recommendation && (
             <div className="bg-white border border-[#E4E7EC] rounded-xl grid grid-cols-1 md:grid-cols-3 divide-y md:divide-y-0 md:divide-x divide-[#E4E7EC] text-xs">
               <div className="p-5">
@@ -258,7 +256,6 @@ export function FormulaLabView({ config, result, onChangeConfig }: FormulaLabVie
             </div>
           )}
 
-          {/* Formula Parameter Grid */}
           <div className="grid grid-cols-1 lg:grid-cols-2 gap-5">
             {/* 1. Valence & Directness */}
             <div className="bg-white border border-[#E4E7EC] rounded-xl p-6 space-y-3">

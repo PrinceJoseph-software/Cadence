@@ -184,7 +184,7 @@ export function ApiPlaygroundView({
         </a>
       </div>
 
-      {/* Live Endpoint Reference */}
+      {/* Endpoints */}
       <div className="bg-white border border-[#E4E7EC] rounded-xl grid grid-cols-1 md:grid-cols-3 divide-y md:divide-y-0 md:divide-x divide-[#E4E7EC] text-xs">
         <div className="p-5">
           <div dir="ltr" className="font-mono font-semibold text-blue-700">GET /api/v1/health</div>
@@ -206,7 +206,7 @@ export function ApiPlaygroundView({
         </div>
       </div>
 
-      {/* Interactive Request Builder & Snippets */}
+      {/* Request builder */}
       <div className="grid grid-cols-1 xl:grid-cols-12 gap-5">
         <div className="xl:col-span-6 bg-white border border-[#E4E7EC] rounded-xl p-6 space-y-4">
           <div className="flex flex-wrap items-center justify-between gap-3 pb-4 border-b border-[#E4E7EC]">
@@ -310,7 +310,7 @@ uvicorn behavior_engine.interfaces.api:app --reload --port 8000`}
           </div>
         </div>
 
-        {/* Live Response Viewer */}
+        {/* Response */}
         <div className="xl:col-span-6 bg-white border border-[#E4E7EC] rounded-xl p-6 flex flex-col">
           <div className="flex items-center justify-between gap-3 pb-4 border-b border-[#E4E7EC]">
             <div>
