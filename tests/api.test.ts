@@ -121,3 +121,37 @@ describe('auth and client identification hardening', () => {
     delete process.env.CADENCE_TRUSTED_PROXY_HOPS;
   });
 });
+
+describe('universal import and group endpoints', () => {
+  const EXPORT = '[2024-01-05 21:15] Sam: are we still on?\n[2024-01-05 21:17] Alex: yes!\n[2024-01-05 21:18] Kim: count me in\n[2024-01-05 21:20] Sam: great, see you all';
+
+  it('POST /api/v1/import detects the format and returns roles', async () => {
+    const { POST } = await import('@/app/api/v1/import/route');
+    const res = await POST(req({ export: EXPORT, selfName: 'Alex' }));
+    expect(res.status).toBe(200);
+    const json = await res.json();
+    expect(json.format).toBe('timestamped-text');
+    expect(json.messages.filter((m: { sender: string }) => m.sender === 'self')).toHaveLength(1);
+  });
+
+  it('/recommend accepts an export directly', async () => {
+    const res = await recommend(req({ export: EXPORT, selfName: 'Alex', focus: 'Sam' }));
+    expect(res.status).toBe(200);
+  });
+
+  it('POST /api/v1/group returns per-person analysis', async () => {
+    const { POST } = await import('@/app/api/v1/group/route');
+    const res = await POST(req({ export: EXPORT, selfName: 'Alex', context: 'casual' }));
+    expect(res.status).toBe(200);
+    const json = await res.json();
+    expect(json.participants).toHaveLength(3);
+    expect(json.timeline).toHaveLength(4);
+  });
+
+  it('rejects unknown formats with a helpful message', async () => {
+    const { POST } = await import('@/app/api/v1/import/route');
+    const res = await POST(req({ export: 'just prose' }));
+    expect(res.status).toBe(400);
+    expect((await res.json()).error).toMatch(/Cadence Conversation Format/);
+  });
+});

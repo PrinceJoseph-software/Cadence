@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { isValidLanguageCode } from '@/lib/behavior-engine/i18n';
+import { importConversation, toEvents } from '@/lib/behavior-engine/importers';
 import { parseWhatsAppExport } from '@/lib/behavior-engine/parsers';
 import { sanitizePolicyTerms } from '@/lib/behavior-engine/policy-sandbox';
 import type {
@@ -232,8 +233,28 @@ export function parseEngineRequest(body: unknown, idPrefix: string): ParsedEngin
   }
 
   let events: MessageEvent[] = [];
+  if (typeof body.export === 'string' && body.export.trim().length > 0) {
+    if (body.export.length > API_LIMITS.maxWhatsappChars) {
+      throw new ApiError(413, `"export" exceeds ${API_LIMITS.maxWhatsappChars} characters.`);
+    }
+    for (const k of ['format', 'selfName', 'focus'] as const) {
+      if (body[k] !== undefined && typeof body[k] !== 'string') throw new ApiError(400, `"${k}" must be a string.`);
+    }
+    try {
+      const conv = importConversation(body.export, { format: body.format as string | undefined });
+      events = toEvents(conv, {
+        selfName: body.selfName as string | undefined,
+        focus: body.focus as string | undefined,
+        context,
+      }).events;
+    } catch (err) {
+      throw new ApiError(400, err instanceof Error ? err.message : 'Could not parse the export.');
+    }
+  }
   const whatsappText = optionalString(body, 'whatsappText', API_LIMITS.maxWhatsappChars);
-  if (whatsappText !== undefined && whatsappText.trim().length > 0) {
+  if (events.length > 0) {
+    // already parsed from `export`
+  } else if (whatsappText !== undefined && whatsappText.trim().length > 0) {
     const selfName = optionalString(body, 'selfName', API_LIMITS.maxNameChars) ?? 'You';
     const dateOrder = body.dateOrder;
     if (dateOrder !== undefined && !['auto', 'DMY', 'MDY', 'YMD'].includes(dateOrder as string)) {

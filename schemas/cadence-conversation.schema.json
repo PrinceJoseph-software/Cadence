@@ -1,0 +1,44 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://cadence.dev/schemas/cadence-conversation.schema.json",
+  "title": "Cadence Conversation Format v1",
+  "description": "An open, app-neutral interchange format for chat conversations (one-to-one or group).",
+  "type": "object",
+  "required": ["format", "version", "messages"],
+  "properties": {
+    "format": { "const": "cadence.conversation" },
+    "version": { "const": 1 },
+    "title": { "type": "string" },
+    "source": { "type": "string", "description": "Where the conversation came from, e.g. \"discord\" or \"my-app\"." },
+    "participants": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["id"],
+        "properties": {
+          "id": { "type": "string" },
+          "name": { "type": "string" },
+          "isSelf": { "type": "boolean", "description": "true for the person using Cadence." }
+        }
+      }
+    },
+    "messages": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["from", "text"],
+        "properties": {
+          "from": { "type": "string", "description": "A participant id (or a display name when participants is omitted)." },
+          "text": { "type": "string" },
+          "timestamp": {
+            "oneOf": [{ "type": "string", "format": "date-time" }, { "type": "number", "description": "Unix seconds or milliseconds." }]
+          },
+          "strategy": {
+            "enum": ["validate_empathize", "direct_clarify", "mirror_pace", "strategic_space", "deescalate_anchor", "playful_reframe"],
+            "description": "Optional: the reply strategy the sender used (only meaningful on the user's own messages)."
+          }
+        }
+      }
+    }
+  }
+}
