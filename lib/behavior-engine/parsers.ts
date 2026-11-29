@@ -2,8 +2,9 @@ import type { ContextType, MessageEvent } from './types';
 
 // Handles both iOS: [11/14/26, 9:42:10 AM] Name: Message
 // and Android: 11/14/26, 09:42 - Name: Message
+// (optionally preceded by the U+200E mark some exports add, and with U+202F before AM/PM)
 const WHATSAPP_LINE_REGEX =
-  /^(?:\[?(\d{1,4}[\/.-]\d{1,2}[\/.-]\d{2,4}),?\s+(\d{1,2}:\d{2}(?::\d{2})?(?:\s?[APap][Mm])?)\]?(?:\s*-\s*|\s+))([^:]+?):\s(.*)$/;
+  /^‎?(?:\[?(\d{1,4}[/.-]\d{1,2}[/.-]\d{2,4}),?\s+(\d{1,2}[:.]\d{2}(?:[:.]\d{2})?(?:\s?[APap]\.?\s?[Mm]\.?)?)\]?(?:\s*-\s*|\s+))([^:]+?):\s(.*)$/;
 
 const SYSTEM_PHRASES = [
   'messages and calls are end-to-end encrypted',
@@ -12,39 +13,87 @@ const SYSTEM_PHRASES = [
   'changed the subject',
   '<media omitted>',
   'image omitted',
+  'video omitted',
+  'audio omitted',
+  'sticker omitted',
+  'this message was deleted',
 ];
 
-function parseDateTime(datePart: string, timePart: string): string {
-  const cleanDate = datePart.replace(/\./g, '/').replace(/-/g, '/');
-  const parts = cleanDate.split('/').map((p) => parseInt(p, 10));
-  let year = parts[2] ?? 2026;
+export type DateOrder = 'DMY' | 'MDY' | 'YMD';
+
+export interface WhatsAppParseOptions {
+  /** 'auto' (default) inspects the whole file: a first field > 12 ⇒ DMY, a second field > 12 ⇒ MDY,
+   *  a 4-digit first field ⇒ YMD. Ambiguous files fall back to DMY when '.' is the separator, else MDY. */
+  dateOrder?: DateOrder | 'auto';
+}
+
+function splitDate(datePart: string): { parts: number[]; sep: string; firstLen: number } {
+  const sep = datePart.includes('.') ? '.' : datePart.includes('-') ? '-' : '/';
+  const raw = datePart.split(/[/.-]/);
+  return { parts: raw.map((p) => parseInt(p, 10)), sep, firstLen: raw[0]?.length ?? 0 };
+}
+
+/** Infers the date field order used by a WhatsApp export from all of its message lines. */
+export function detectWhatsAppDateOrder(rawText: string): DateOrder {
+  let dmyEvidence = 0;
+  let mdyEvidence = 0;
+  let ymdEvidence = 0;
+  let dotSeparated = 0;
+  let total = 0;
+  for (const line of rawText.split(/\r?\n/)) {
+    const match = line.match(WHATSAPP_LINE_REGEX);
+    if (!match) continue;
+    const { parts, sep, firstLen } = splitDate(match[1]);
+    total += 1;
+    if (sep === '.') dotSeparated += 1;
+    if (firstLen === 4) ymdEvidence += 1;
+    else if (parts[0] > 12) dmyEvidence += 1;
+    else if (parts[1] > 12) mdyEvidence += 1;
+  }
+  if (ymdEvidence > 0 && ymdEvidence >= dmyEvidence + mdyEvidence) return 'YMD';
+  if (dmyEvidence > mdyEvidence) return 'DMY';
+  if (mdyEvidence > dmyEvidence) return 'MDY';
+  return total > 0 && dotSeparated / total > 0.5 ? 'DMY' : 'MDY';
+}
+
+/**
+ * Converts a WhatsApp date + time to an ISO timestamp. The export carries no time zone, so the
+ * wall-clock time is stored as UTC: results do not depend on the server's or browser's time zone,
+ * and gaps between messages are preserved (except across DST changes). Returns null if invalid.
+ */
+export function parseWhatsAppDateTime(
+  datePart: string,
+  timePart: string,
+  order: DateOrder
+): string | null {
+  const { parts } = splitDate(datePart);
+  if (parts.length !== 3 || parts.some((p) => !Number.isFinite(p))) return null;
+  let year: number;
+  let month: number;
+  let day: number;
+  if (order === 'YMD') [year, month, day] = parts;
+  else if (order === 'DMY') [day, month, year] = parts;
+  else [month, day, year] = parts;
   if (year < 100) year += 2000;
-  let month = parts[0] ?? 1;
-  let day = parts[1] ?? 1;
 
-  // Handle DD/MM/YYYY when first component > 12
-  if (parts[0] > 12) {
-    day = parts[0];
-    month = parts[1];
-  } else if (parts[0] > 31) {
-    year = parts[0];
-    month = parts[1];
-    day = parts[2] ?? 1;
+  const timeMatch = timePart
+    .trim()
+    .match(/^(\d{1,2})[:.](\d{2})(?:[:.](\d{2}))?\s*([APap])?\.?\s?[Mm]?\.?$/);
+  if (!timeMatch) return null;
+  let hours = parseInt(timeMatch[1], 10);
+  const minutes = parseInt(timeMatch[2], 10);
+  const seconds = timeMatch[3] ? parseInt(timeMatch[3], 10) : 0;
+  const ampm = timeMatch[4]?.toUpperCase();
+  if (ampm === 'P' && hours < 12) hours += 12;
+  if (ampm === 'A' && hours === 12) hours = 0;
+
+  if (month < 1 || month > 12 || day < 1 || day > 31 || hours > 23 || minutes > 59 || seconds > 59) {
+    return null;
   }
-
-  const timeMatch = timePart.trim().match(/^(\d{1,2}):(\d{2})(?::(\d{2}))?\s*([APap][Mm])?$/);
-  let hours = timeMatch ? parseInt(timeMatch[1], 10) : 12;
-  const minutes = timeMatch ? parseInt(timeMatch[2], 10) : 0;
-  const seconds = timeMatch && timeMatch[3] ? parseInt(timeMatch[3], 10) : 0;
-  const ampm = timeMatch?.[4]?.toUpperCase();
-
-  if (ampm === 'PM' && hours < 12) hours += 12;
-  if (ampm === 'AM' && hours === 12) hours = 0;
-
-  const d = new Date(year, Math.max(0, month - 1), Math.max(1, day), hours, minutes, seconds);
-  if (Number.isNaN(d.getTime())) {
-    return new Date().toISOString();
-  }
+  const ms = Date.UTC(year, month - 1, day, hours, minutes, seconds);
+  const d = new Date(ms);
+  // Reject roll-overs such as 31/02.
+  if (d.getUTCMonth() !== month - 1 || d.getUTCDate() !== day) return null;
   return d.toISOString();
 }
 
@@ -67,11 +116,18 @@ export function detectParticipantsFromWhatsApp(rawText: string): string[] {
 export function parseWhatsAppExport(
   rawText: string,
   selfName: string,
-  context: ContextType
+  context: ContextType,
+  options: WhatsAppParseOptions = {}
 ): MessageEvent[] {
+  const order: DateOrder =
+    !options.dateOrder || options.dateOrder === 'auto'
+      ? detectWhatsAppDateOrder(rawText)
+      : options.dateOrder;
   const lines = rawText.split(/\r?\n/);
   const events: MessageEvent[] = [];
   const normalizedSelf = selfName.trim().toLowerCase();
+  let lastTimestamp: string | null = null;
+  let lastWasSystem = false;
 
   for (let i = 0; i < lines.length; i++) {
     const line = lines[i];
@@ -80,19 +136,25 @@ export function parseWhatsAppExport(
       const [, datePart, timePart, rawSender, body] = match;
       const cleanBody = body.trim();
       if (SYSTEM_PHRASES.some((s) => cleanBody.toLowerCase().includes(s))) {
+        lastWasSystem = true;
         continue;
       }
+      lastWasSystem = false;
       const senderName = rawSender.trim();
       const isSelf = senderName.toLowerCase() === normalizedSelf;
+      // An unparseable date keeps the message in place (previous timestamp) instead of "now".
+      const timestamp: string =
+        parseWhatsAppDateTime(datePart, timePart, order) ?? lastTimestamp ?? new Date(0).toISOString();
+      lastTimestamp = timestamp;
       events.push({
         id: `wa_${events.length + 1}`,
         sender: isSelf ? 'self' : 'other',
         senderName,
-        timestamp: parseDateTime(datePart, timePart),
+        timestamp,
         text: cleanBody,
         context,
       });
-    } else if (events.length > 0 && line.trim().length > 0) {
+    } else if (events.length > 0 && !lastWasSystem && line.trim().length > 0) {
       // Multi-line message continuation
       events[events.length - 1].text += `\n${line.trim()}`;
     }
@@ -109,11 +171,13 @@ export function parseJsonChatExport(
   const parsed = JSON.parse(rawJson) as
     | Array<Record<string, unknown>>
     | { messages?: Array<Record<string, unknown>> };
-  const items = Array.isArray(parsed) ? parsed : parsed.messages ?? [];
+  const items = Array.isArray(parsed) ? parsed : Array.isArray(parsed?.messages) ? parsed.messages : [];
   const normalizedSelf = selfName.trim().toLowerCase();
   const events: MessageEvent[] = [];
+  let lastTimestamp: string | null = null;
 
   for (const item of items) {
+    if (!item || typeof item !== 'object') continue;
     const rawText =
       typeof item.text === 'string'
         ? item.text
@@ -133,11 +197,19 @@ export function parseJsonChatExport(
         'Participant'
     ).trim();
 
-    const tsRaw = String(item.date ?? item.timestamp ?? item.created_at ?? new Date().toISOString());
-    const tsDate = new Date(tsRaw);
-    const timestamp = Number.isNaN(tsDate.getTime()) ? new Date().toISOString() : tsDate.toISOString();
+    // Telegram exports use `date` (ISO) and/or `date_unixtime` (seconds).
+    const unix = Number(item.date_unixtime);
+    const tsRaw = item.date ?? item.timestamp ?? item.created_at;
+    let tsDate = Number.isFinite(unix) && unix > 0 ? new Date(unix * 1000) : new Date(String(tsRaw ?? ''));
+    if (tsRaw === undefined && !(Number.isFinite(unix) && unix > 0)) tsDate = new Date(NaN);
 
     if (!rawText.trim()) continue;
+
+    // Missing or invalid dates keep the message in order (previous timestamp) instead of "now".
+    const timestamp: string = Number.isNaN(tsDate.getTime())
+      ? (lastTimestamp ?? new Date(0).toISOString())
+      : tsDate.toISOString();
+    lastTimestamp = timestamp;
 
     events.push({
       id: `json_${events.length + 1}`,

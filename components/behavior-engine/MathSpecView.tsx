@@ -73,8 +73,10 @@ export function MathSpecView({ result }: MathSpecViewProps) {
               <div className="font-semibold text-slate-950 mb-1">Valence (v_t) & Arousal (a_t)</div>
               <p className="leading-relaxed">
                 Valence applies negation-scope inversion (-0.75x) and intensifier scaling (1.35x) compressed via{' '}
-                <code className="font-mono">tanh(Σ s_i / √(n + 0.5))</code>. Arousal combines exclamation density,
-                uppercase variance ratio, semantic urgency intensity, and 10-minute burstiness.
+                <code className="font-mono">tanh(Σ s_i / √(n + 0.5))</code>. Arousal is{' '}
+                <code className="font-mono">clip(−0.2 + 2·r)</code>, where r weights a saturating exclamation score, the
+                share of words written in all caps (acronyms and sentence-initial capitals excluded), urgency words and
+                10-minute burstiness.
               </p>
             </div>
             <div className="pt-4 md:pt-0 md:pl-6">
@@ -82,7 +84,7 @@ export function MathSpecView({ result }: MathSpecViewProps) {
               <p className="leading-relaxed">
                 Engagement blends Effort Asymmetry{' '}
                 <code className="font-mono">tanh(1.4 · (L_t / L_base - 1))</code>, question reciprocity, and
-                inverse log-latency z-score <code className="font-mono">-z_Δt / 2.2</code>. Directness penalizes
+                inverse log-latency z-score <code className="font-mono">-z_Δt / 2.2</code> (replies only; bursts score 0). Directness penalizes
                 hedging phrases and tokens while rewarding imperative/declarative clarity.
               </p>
             </div>
@@ -90,10 +92,10 @@ export function MathSpecView({ result }: MathSpecViewProps) {
 
           <div className="bg-[#F6F7F9] rounded-lg p-4 font-mono text-xs text-slate-900">
             <div>
-              LSM_k(u₁, u₂) = 1 - |f₁,k - f₂,k| / (f₁,k + f₂,k + ε), &nbsp;&nbsp; LSM = (1/9) Σ_&#123;k=1..9&#125; LSM_k
+              LSM_k(u₁, u₂) = 1 - |f₁,k - f₂,k| / (f₁,k + f₂,k + ε), &nbsp;&nbsp; LSM = mean of LSM_k over categories either speaker uses
             </div>
             <div className="text-slate-600 mt-1">
-              τ_t = clip(0.58 · (2·LSM - 1) + 0.27 · (2·openness - 0.4) + 0.15 · v_t, -1, 1)
+              τ_t = clip((0.58 · (2·LSM - 1) + 0.27 · (2·openness - 0.4) + 0.15 · v_t) / Σw, -1, 1)
             </div>
           </div>
         </section>
@@ -113,7 +115,7 @@ export function MathSpecView({ result }: MathSpecViewProps) {
             <div>S_t^base  = α_base  · O_t + (1 - α_base)  · S_(t-1)^base</div>
             <div>Δ_anomaly = S_t^short - S_t^base</div>
             <div>
-              dS/dt = Σ_&#123;i=0..W-1&#125; (i - ī)(S_(t-W+1+i)^short - S̄) / Σ (i - ī)² &nbsp;&nbsp;(W = {result.config.driftWindow})
+              ΔS/turn = Σ_&#123;i=0..W-1&#125; (i - ī)(S_(t-W+1+i)^short - S̄) / Σ (i - ī)² &nbsp;&nbsp;(W = {result.config.driftWindow}, per message, not per unit time)
             </div>
             {latest && (
               <div className="pt-2 border-t border-[#E4E7EC] text-blue-700 tabular-nums">
@@ -129,8 +131,9 @@ export function MathSpecView({ result }: MathSpecViewProps) {
             03. Archetype Centroids & Laplace-Smoothed Markov Transitions
           </h2>
           <p className="text-sm text-slate-700 leading-relaxed">
-            Continuous states <code className="font-mono">S_t^short</code> map to 5 behavioral archetypes via maximum
-            cosine similarity against fixed unit-scaled centroids, and transitions update with Laplace smoothing (λ ={' '}
+            Continuous states <code className="font-mono">S_t^short</code> map to 5 behavioral archetypes by distance to centroids
+            calibrated on a small hand-labelled seed corpus, with membership p_k ∝ exp(−‖S − μ_k‖² / 2σ²), σ = 0.25.
+            Transitions combine built-in prior pseudo-counts N₀, observed counts N and Laplace smoothing (λ ={' '}
             {result.config.laplaceLambda.toFixed(2)}):
           </p>
           <div className="bg-[#F6F7F9] rounded-lg p-4 font-mono text-xs text-slate-900">
@@ -173,14 +176,20 @@ export function MathSpecView({ result }: MathSpecViewProps) {
         {/* Section 4 */}
         <section className="pt-7 space-y-3 border-t border-[#E4E7EC] mt-7">
           <h2 className="font-display text-lg font-semibold tracking-[-0.01em] text-slate-950">
-            04. Optimal Reaction Policy π(S_t)
+            04. Reaction Policy π(S_t) (one-step expected reward)
           </h2>
           <div className="bg-[#F6F7F9] rounded-lg p-4 font-mono text-xs text-slate-900">
-            Q(s, a) = Σ_&#123;s&apos; ∈ S&#125; P(s&apos; | s, a) · R(s&apos;), &nbsp;&nbsp;&nbsp; a* = argmax_&#123;a ∈ A&#125; Q(s, a)
+            Q(s, a) = Σ_&#123;s&apos; ∈ S&#125; P(s&apos; | s, a) · R(s&apos;) + ρ(s, a), &nbsp;&nbsp;&nbsp; a* = argmax_&#123;a ∈ A&#125; Q(s, a)
+            <div className="text-slate-600 mt-1.5 font-sans">
+              ρ: +0.14 give-space (withdrawn, z &gt; 1) · +0.14 de-escalate (arousal rising, valence &lt; −0.2) · +0.12
+              clarify (goal = clarity, arousal &lt; 0.4) · −0.20 playful (volatile or trust &lt; −0.35)
+            </div>
             {result.recommendation && (
               <div className="mt-2 pt-2 border-t border-[#E4E7EC] text-blue-700">
                 Active Policy Output: a* = {result.recommendation.topAction} · Q(s, a*) ={' '}
-                {result.recommendation.expectedUtility.toFixed(3)} · Goal = {result.config.goal}
+                {result.recommendation.expectedUtility.toFixed(3)} · margin = +
+                {result.recommendation.preferenceMargin.toFixed(3)} · learned share ={' '}
+                {(result.recommendation.empiricalShare * 100).toFixed(0)}% · Goal = {result.config.goal}
               </div>
             )}
           </div>

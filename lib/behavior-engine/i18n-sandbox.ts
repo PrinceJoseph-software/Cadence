@@ -482,7 +482,7 @@ const EN_BUNDLE: LocalizedSandboxBundle = {
       trustOpenLabel: 'Trust: Self-Disclosure Weight',
       trustOpenDesc: 'Weight of openness markers ("I feel", "honestly", "we") in τ_t.',
       alphaShortLabel: 'Fast Mood EMA (α_short)',
-      alphaShortDesc: 'Responsiveness of short-term mood filter (default 0.35).',
+      alphaShortDesc: 'Responsiveness of short-term mood filter (default 0.5).',
       alphaBaseLabel: 'Slow Baseline EMA (α_base)',
       alphaBaseDesc: 'Inertia of long-term baseline personality (default 0.05).',
       lambdaLabel: 'Laplace Smoothing (λ)',

@@ -158,6 +158,11 @@ export interface PolicyRecommendation {
   confidence: number;
   expectedUtility: number;
   rankedActions: ActionEvaluation[];
+  /** Share of the current state's transition model that comes from observed turns in this
+   *  conversation (0 = entirely built-in prior assumptions, 1 = entirely observed data). */
+  empiricalShare: number;
+  /** Utility gap between the recommended action and the runner-up (≥ 0). */
+  preferenceMargin: number;
   rules: BehavioralRules;
   diagnosticSummary: string;
   plainOneLiner: string;
@@ -176,9 +181,12 @@ export interface TransitionCell {
 export interface TransitionMatrixData {
   laplaceAlpha: number;
   totalObservedTransitions: number;
+  /** Transitions with no preceding reply from you; counted only in the aggregate matrix. */
+  unattributedTransitions: number;
   countsByAction: Record<ActionStrategyId, Record<ArchetypeId, Record<ArchetypeId, number>>>;
   probabilitiesByAction: Record<ActionStrategyId, Record<ArchetypeId, Record<ArchetypeId, number>>>;
   aggregateCounts: Record<ArchetypeId, Record<ArchetypeId, number>>;
+  /** Empirical-only (counts + λ); unlike probabilitiesByAction it excludes the built-in priors. */
   aggregateProbabilities: Record<ArchetypeId, Record<ArchetypeId, number>>;
 }
 
@@ -219,7 +227,7 @@ export type LanguageCode =
   | 'ar';
 
 export interface EngineConfig {
-  alphaShort: number;    // default 0.35
+  alphaShort: number;    // default 0.5
   alphaBase: number;     // default 0.05
   driftWindow: number;   // default 4
   laplaceLambda: number; // default 1.0
@@ -232,6 +240,8 @@ export interface EngineConfig {
 
 export interface EngineResult {
   config: EngineConfig;
+  /** Non-fatal data problems detected while running (e.g. invalid timestamps). */
+  warnings: string[];
   effectiveFormula: FormulaWeights;
   customPolicyActive: boolean;
   effectivePolicyTerms: PolicyEquationTerm[];

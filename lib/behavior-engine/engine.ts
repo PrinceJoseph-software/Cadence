@@ -1,23 +1,24 @@
 import {
+  computeEffortFeatures,
+  computeLinguisticFeatures,
+  computeTemporalFeatures,
+  createFeatureState,
   clamp,
   DEFAULT_FORMULA_WEIGHTS,
-  extractEffortFeatures,
-  extractLinguisticFeatures,
   extractSemanticFeatures,
-  extractTemporalFeatures,
+  observeMessage,
+  parseTimestampMs,
   tokenize,
 } from './extractors';
+import { classifyTrend, hasLatencySpike, hasMoodAnomaly } from './signals';
+import { normalizeEngineConfig } from './validation';
 import { UI_TRANSLATIONS, isValidLanguageCode } from './i18n';
 import {
   EXTRA_LOCALIZED_RULES,
   EXTRA_PLAIN_I18N,
   buildLocalizedDiagnosticSummary,
 } from './i18n-engine-extra';
-import {
-  NEGATIVE_LEXICON,
-  OPENNESS_MARKERS,
-  POSITIVE_LEXICON,
-} from './lexicons';
+import { OPENNESS_MARKERS } from './lexicons';
 import { DEFAULT_SANDBOX_TERMS, evaluatePolicyEquation } from './policy-sandbox';
 import type {
   ActionEvaluation,
@@ -45,6 +46,11 @@ export const ARCHETYPE_IDS: ArchetypeId[] = [
   'volatile_high_arousal',
 ];
 
+/**
+ * Archetype centroids are the per-class means of message observations O_t in the seed calibration
+ * corpus (lib/behavior-engine/calibration-corpus.ts, 46 hand-labelled messages), fitted with
+ * scripts/calibrate-archetypes.ts. This is a seed calibration, not a validated model.
+ */
 export const ARCHETYPE_META: Record<
   ArchetypeId,
   { label: string; shortLabel: string; centroid: StateVector5D; description: string }
@@ -52,31 +58,31 @@ export const ARCHETYPE_META: Record<
   receptive_warm: {
     label: 'Receptive / Warm',
     shortLabel: 'Receptive',
-    centroid: { valence: 0.75, arousal: 0.25, engagement: 0.7, directness: 0.45, trust: 0.8 },
+    centroid: { valence: 0.7, arousal: 0.14, engagement: 0.03, directness: 0.61, trust: 0.13 },
     description: 'High rapport, reciprocal effort, positive valence, and open linguistic alignment.',
   },
   analytical_neutral: {
     label: 'Analytical / Neutral',
     shortLabel: 'Analytical',
-    centroid: { valence: 0.1, arousal: -0.25, engagement: 0.45, directness: 0.75, trust: 0.25 },
+    centroid: { valence: 0.19, arousal: -0.18, engagement: -0.02, directness: 0.65, trust: -0.17 },
     description: 'Task-oriented, measured arousal, low hedging, and clear declarative structure.',
   },
   guarded_defensive: {
     label: 'Guarded / Defensive',
     shortLabel: 'Guarded',
-    centroid: { valence: -0.45, arousal: 0.2, engagement: -0.2, directness: -0.45, trust: -0.55 },
+    centroid: { valence: -0.18, arousal: -0.19, engagement: -0.02, directness: 0.11, trust: -0.04 },
     description: 'Increased hedging, declining LSM rapport, cautious phrasing, and mild negative valence.',
   },
   withdrawn_low_bandwidth: {
     label: 'Withdrawn / Low-Bandwidth',
     shortLabel: 'Withdrawn',
-    centroid: { valence: -0.35, arousal: -0.75, engagement: -0.8, directness: -0.35, trust: -0.35 },
+    centroid: { valence: -0.07, arousal: -0.43, engagement: -0.58, directness: 0.06, trust: -0.34 },
     description: 'High reply latency, terse token asymmetry, low arousal, and minimal question reciprocity.',
   },
   volatile_high_arousal: {
     label: 'Volatile / High-Arousal',
     shortLabel: 'Volatile',
-    centroid: { valence: -0.75, arousal: 0.85, engagement: 0.4, directness: 0.55, trust: -0.7 },
+    centroid: { valence: -0.51, arousal: 0.67, engagement: 0.16, directness: 0.59, trust: -0.12 },
     description: 'Rapid message burstiness, sharp negative polarity, elevated urgency, and low trust.',
   },
 };
@@ -159,7 +165,7 @@ export const REWARD_VECTORS: Record<PolicyGoal, Record<ArchetypeId, number>> = {
 
 // Domain-grounded structural prior transition tendencies P0(s' | s, a) as pseudo-counts
 // Represents baseline behavioral dynamics before empirical observations dominate.
-const PRIOR_DYNAMICS: Record<
+export const PRIOR_DYNAMICS: Record<
   ActionStrategyId,
   Record<ArchetypeId, Record<ArchetypeId, number>>
 > = {
@@ -216,79 +222,76 @@ function vectorNorm(v: StateVector5D): number {
   return Math.sqrt(arr.reduce((acc, x) => acc + x * x, 0));
 }
 
-function cosineSimilarity(a: StateVector5D, b: StateVector5D): number {
+/**
+ * Width of the Gaussian soft assignment used for archetype membership. Distances are Euclidean in
+ * the 5D [-1, 1] state space, so weak / near-neutral states are ambiguous (low confidence) instead
+ * of being confidently assigned by direction alone, as cosine similarity did.
+ */
+export const ARCHETYPE_SIGMA = 0.25;
+
+function squaredDistance(a: StateVector5D, b: StateVector5D): number {
   const va = toArray(a);
   const vb = toArray(b);
-  let dot = 0;
-  let na = 0;
-  let nb = 0;
+  let d2 = 0;
   for (let i = 0; i < va.length; i++) {
-    dot += va[i] * vb[i];
-    na += va[i] * va[i];
-    nb += vb[i] * vb[i];
+    const x = Number.isFinite(va[i]) ? va[i] : 0;
+    d2 += (x - vb[i]) ** 2;
   }
-  const denom = Math.sqrt(na) * Math.sqrt(nb);
-  if (denom < 1e-6) return 0;
-  return dot / denom;
+  return d2;
 }
 
+/**
+ * Nearest-centroid classification with Gaussian membership probabilities
+ * p_k ∝ exp(-‖S - μ_k‖² / (2σ²)). `similarities` holds these membership probabilities (sum = 1).
+ */
 export function classifyArchetype(state: StateVector5D): {
   archetype: ArchetypeId;
   confidence: number;
   similarities: Record<ArchetypeId, number>;
 } {
-  const similarities = {} as Record<ArchetypeId, number>;
-  let bestArchetype: ArchetypeId = 'analytical_neutral';
-  let bestSim = -Infinity;
-
-  for (const id of ARCHETYPE_IDS) {
-    const sim = cosineSimilarity(state, ARCHETYPE_META[id].centroid);
-    similarities[id] = sim;
-    if (sim > bestSim) {
-      bestSim = sim;
-      bestArchetype = id;
-    }
-  }
-
-  // Softmax over temperature-scaled cosine similarities for confidence in [0, 1]
-  const temp = 4.0;
-  const exps = ARCHETYPE_IDS.map((id) => Math.exp((similarities[id] - bestSim) * temp));
+  const logits = ARCHETYPE_IDS.map(
+    (id) => -squaredDistance(state, ARCHETYPE_META[id].centroid) / (2 * ARCHETYPE_SIGMA ** 2)
+  );
+  const maxLogit = Math.max(...logits);
+  const exps = logits.map((l) => Math.exp(l - maxLogit));
   const sumExp = exps.reduce((a, b) => a + b, 0);
-  const confidence = sumExp > 0 ? 1 / sumExp : 0.2;
 
-  return { archetype: bestArchetype, confidence, similarities };
+  const similarities = {} as Record<ArchetypeId, number>;
+  let bestIdx = 0;
+  ARCHETYPE_IDS.forEach((id, i) => {
+    similarities[id] = exps[i] / sumExp;
+    if (exps[i] > exps[bestIdx]) bestIdx = i;
+  });
+  const archetype = ARCHETYPE_IDS[bestIdx];
+  return { archetype, confidence: similarities[archetype], similarities };
 }
+
+/** Keyword cues used to infer which strategy *your* message used (feeds the Markov counts). */
+export const SELF_EMPATHY_PHRASES = ['understand', 'hear you', 'makes sense', 'fair point', 'appreciate', 'sorry'];
+export const SELF_PLAYFUL_PHRASES = ['haha', 'lol', 'lmao', 'fair enough', 'coffee', 'deal'];
+export const SELF_PLAYFUL_EMOJI_RE = /[\u{1F600}-\u{1F60F}]/u;
+export const SELF_CALM_PHRASES = [
+  'step back', 'same page', 'no rush', 'calm', 'together', 'align', 'pause', 'breathe', 'clarify calmly',
+];
+export const SELF_SPACE_PHRASES = ['no pressure', 'whenever you', 'take your time', 'ping me', 'no rush', 'later'];
 
 export function inferSelfActionStrategy(
   selfMsg: MessageEvent,
-  prevOtherSnapshot: StateSnapshot | null
+  prevOtherSnapshot: StateSnapshot | null,
+  precomputedTokens?: string[]
 ): ActionStrategyId {
   const lower = selfMsg.text.toLowerCase();
-  const tokens = tokenize(selfMsg.text);
+  const tokens = precomputedTokens ?? tokenize(selfMsg.text);
 
   const hasEmpathy =
     OPENNESS_MARKERS.some((m) => lower.includes(m)) ||
-    ['understand', 'hear you', 'makes sense', 'fair point', 'appreciate', 'sorry'].some((p) =>
-      lower.includes(p)
-    );
+    SELF_EMPATHY_PHRASES.some((p) => lower.includes(p));
   const hasPlayful =
-    ['haha', 'lol', 'lmao', 'fair enough', 'coffee', 'deal'].some((p) => lower.includes(p)) ||
-    /[\u{1F600}-\u{1F60F}\u{1F604}]/u.test(selfMsg.text);
-  const hasCalmAnchor = [
-    'step back',
-    'same page',
-    'no rush',
-    'calm',
-    'together',
-    'align',
-    'pause',
-    'breathe',
-    'clarify calmly',
-  ].some((p) => lower.includes(p));
+    SELF_PLAYFUL_PHRASES.some((p) => lower.includes(p)) || SELF_PLAYFUL_EMOJI_RE.test(selfMsg.text);
+  const hasCalmAnchor = SELF_CALM_PHRASES.some((p) => lower.includes(p));
   const hasSpace =
-    ['no pressure', 'whenever you', 'take your time', 'ping me', 'no rush', 'later'].some((p) =>
-      lower.includes(p)
-    ) || (tokens.length <= 10 && !selfMsg.text.includes('?'));
+    SELF_SPACE_PHRASES.some((p) => lower.includes(p)) ||
+    (tokens.length <= 10 && !selfMsg.text.includes('?'));
   const hasQuestion = selfMsg.text.includes('?');
 
   if (
@@ -752,96 +755,6 @@ function buildRulesForAction(
   return base;
 }
 
-function buildDiagnosticSummary(
-  snapshot: StateSnapshot,
-  goal: PolicyGoal
-): { summary: string; shiftAlerts: string[] } {
-  const { shortTerm, baseline, anomaly, driftVelocity, archetype, temporal, effort, linguistic } =
-    snapshot;
-  const shiftAlerts: string[] = [];
-
-  if (snapshot.anomalyNorm > 0.45) {
-    const axes: Array<[string, number]> = [
-      ['Valence', anomaly.valence],
-      ['Arousal', anomaly.arousal],
-      ['Engagement', anomaly.engagement],
-      ['Directness', anomaly.directness],
-      ['Trust/LSM', anomaly.trust],
-    ];
-    axes.sort((a, b) => Math.abs(b[1]) - Math.abs(a[1]));
-    const [topAxis, delta] = axes[0];
-    shiftAlerts.push(
-      `Significant mood anomaly (‖Δ‖=${snapshot.anomalyNorm.toFixed(2)}): ${topAxis} shifted ${
-        delta >= 0 ? '+' : ''
-      }${delta.toFixed(2)} vs. baseline.`
-    );
-  }
-
-  if (driftVelocity.valence < -0.08 && driftVelocity.arousal > 0.08) {
-    shiftAlerts.push(
-      `Escalation trajectory detected (dv/dt=${driftVelocity.valence.toFixed(
-        2
-      )}, da/dt=+${driftVelocity.arousal.toFixed(2)}): accelerating toward conflict.`
-    );
-  } else if (driftVelocity.engagement < -0.08) {
-    shiftAlerts.push(
-      `Withdrawal drift detected (de/dt=${driftVelocity.engagement.toFixed(
-        2
-      )}): declining effort and responsiveness.`
-    );
-  } else if (driftVelocity.valence > 0.08 && driftVelocity.trust > 0.06) {
-    shiftAlerts.push(
-      `Repair/warming trajectory (dv/dt=+${driftVelocity.valence.toFixed(
-        2
-      )}, dτ/dt=+${driftVelocity.trust.toFixed(2)}).`
-    );
-  }
-
-  if (temporal.latencyZScore > 1.1) {
-    shiftAlerts.push(
-      `Response latency spike (z=+${temporal.latencyZScore.toFixed(
-        2
-      )}σ above rolling baseline).`
-    );
-  }
-
-  if (effort.tokenAsymmetry < 0.55) {
-    shiftAlerts.push(
-      `Effort contraction (${effort.tokenAsymmetry.toFixed(
-        2
-      )}x rolling baseline token length).`
-    );
-  }
-
-  const statePhrase = ARCHETYPE_META[archetype].label;
-  const vTrend =
-    driftVelocity.valence > 0.05
-      ? 'warming'
-      : driftVelocity.valence < -0.05
-        ? 'cooling'
-        : 'steady';
-  const eTrend =
-    driftVelocity.engagement > 0.05
-      ? 'increasingly engaged'
-      : driftVelocity.engagement < -0.05
-        ? 'pulling back bandwidth'
-        : 'maintaining steady effort';
-
-  const summary = `Participant currently sits in ${statePhrase} (v=${shortTerm.valence.toFixed(
-    2
-  )}, a=${shortTerm.arousal.toFixed(2)}, e=${shortTerm.engagement.toFixed(
-    2
-  )}, d=${shortTerm.directness.toFixed(2)}, τ=${shortTerm.trust.toFixed(
-    2
-  )}) compared to long-term baseline (v=${baseline.valence.toFixed(
-    2
-  )}, τ=${baseline.trust.toFixed(2)}). Short-term trajectory is ${vTrend} and ${eTrend}, with Language Style Matching at ${(
-    linguistic.lsmScore * 100
-  ).toFixed(0)}%. Optimizing for "${goal.replace('_', ' ')}".`;
-
-  return { summary, shiftAlerts };
-}
-
 const PLAIN_I18N: Record<
   LanguageCode,
   {
@@ -1005,24 +918,16 @@ function buildPlainLanguageInsight(
   topAction: ActionStrategyId,
   language: LanguageCode = 'en'
 ): { plainOneLiner: string; plainTrendLabel: string; plainMoodLabel: string } {
-  const { archetype, driftVelocity, anomalyNorm, temporal } = snapshot;
+  const { archetype, driftVelocity } = snapshot;
   const loc = PLAIN_I18N[language];
 
-  let plainTrendLabel = loc.trends.steady;
-  if (driftVelocity.valence < -0.07 && driftVelocity.arousal > 0.07) {
-    plainTrendLabel = loc.trends.heating;
-  } else if (driftVelocity.engagement < -0.07) {
-    plainTrendLabel = loc.trends.pulling;
-  } else if (driftVelocity.valence > 0.06) {
-    plainTrendLabel = loc.trends.warming;
-  }
+  const plainTrendLabel = loc.trends[classifyTrend(driftVelocity)];
 
-  const shiftClause =
-    anomalyNorm > 0.45
-      ? loc.shifts.anomaly
-      : temporal.latencyZScore > 1.0
-        ? loc.shifts.slow
-        : loc.shifts.baseline;
+  const shiftClause = hasMoodAnomaly(snapshot)
+    ? loc.shifts.anomaly
+    : hasLatencySpike(snapshot)
+      ? loc.shifts.slow
+      : loc.shifts.baseline;
 
   const moodLabel = loc.moodMap[archetype];
   const plainOneLiner = `${shiftClause} ${loc.connector} ${moodLabel.toLowerCase()} — ${loc.actionAdvice[topAction]}`;
@@ -1037,21 +942,38 @@ function buildPlainLanguageInsight(
 export function runBehaviorEngine(
   messages: MessageEvent[],
   context: ContextType,
-  config: EngineConfig
+  rawConfig: EngineConfig
 ): EngineResult {
+  const config = normalizeEngineConfig(rawConfig);
   const lang: LanguageCode = isValidLanguageCode(config.language) ? config.language : 'en';
   const locStrings = UI_TRANSLATIONS[lang];
   const effectiveFormula: FormulaWeights = {
     ...DEFAULT_FORMULA_WEIGHTS,
     ...(config.formula ?? {}),
   };
+  const warnings: string[] = [];
 
-  const sorted = [...messages]
-    .filter((m) => m.context === context)
-    .sort((a, b) => new Date(a.timestamp).getTime() - new Date(b.timestamp).getTime());
+  // Normalise timestamps once. Invalid timestamps never reach the maths (they used to turn every
+  // later state into NaN): they inherit the previous valid timestamp in input order and are reported.
+  const inContext = messages.filter((m) => m && m.context === context && typeof m.text === 'string');
+  const parsedTimes = inContext.map((m) => parseTimestampMs(m.timestamp));
+  const firstValid = parsedTimes.find((t) => t !== null) ?? 0;
+  let carry: number = firstValid;
+  const indexed = inContext.map((m, idx) => {
+    const parsed = parsedTimes[idx];
+    if (parsed === null) {
+      warnings.push(`Message "${m.id}" has an invalid timestamp; it was placed after the previous message.`);
+      return { m, idx, ts: carry };
+    }
+    carry = parsed;
+    return { m, idx, ts: parsed };
+  });
+  indexed.sort((a, b) => a.ts - b.ts || a.idx - b.idx);
+  const sorted = indexed.map((x) => x.m);
 
   const snapshots: StateSnapshot[] = [];
   const shortHistory: StateVector5D[] = [];
+  const featureState = createFeatureState();
 
   let prevShort: StateVector5D | null = null;
   let prevBase: StateVector5D | null = null;
@@ -1070,21 +992,24 @@ export function runBehaviorEngine(
   let lastOtherSnapshot: StateSnapshot | null = null;
   let selfMessagesCount = 0;
   let totalObservedTransitions = 0;
+  let unattributedTransitions = 0;
 
-  for (let i = 0; i < sorted.length; i++) {
-    const msg = sorted[i];
-    const historySoFar = sorted.slice(0, i);
+  for (let i = 0; i < indexed.length; i++) {
+    const { m: msg, ts } = indexed[i];
+    const tokens = tokenize(msg.text);
 
     if (msg.sender === 'self') {
       selfMessagesCount += 1;
-      pendingSelfAction = inferSelfActionStrategy(msg, lastOtherSnapshot);
+      pendingSelfAction = inferSelfActionStrategy(msg, lastOtherSnapshot, tokens);
+      observeMessage(featureState, msg, ts, tokens);
       continue;
     }
 
-    const temporal = extractTemporalFeatures(msg, historySoFar);
-    const linguistic = extractLinguisticFeatures(msg, historySoFar);
-    const effort = extractEffortFeatures(msg, historySoFar);
-    const semantic = extractSemanticFeatures(msg, linguistic, temporal, effectiveFormula);
+    const temporal = computeTemporalFeatures(featureState, msg, ts);
+    const linguistic = computeLinguisticFeatures(featureState, tokens);
+    const effort = computeEffortFeatures(featureState, msg, tokens);
+    const semantic = extractSemanticFeatures(msg, linguistic, temporal, effectiveFormula, tokens);
+    observeMessage(featureState, msg, ts, tokens);
 
     // Construct 5D observation vector O_t in [-1, 1]^5
     const engWeightSum = Math.max(
@@ -1172,10 +1097,15 @@ export function runBehaviorEngine(
     };
 
     if (lastOtherSnapshot !== null) {
-      const actionUsed = pendingSelfAction ?? 'mirror_pace';
-      countsByAction[actionUsed][lastOtherSnapshot.archetype][archetype] += 1;
       aggregateCounts[lastOtherSnapshot.archetype][archetype] += 1;
       totalObservedTransitions += 1;
+      if (pendingSelfAction !== null) {
+        countsByAction[pendingSelfAction][lastOtherSnapshot.archetype][archetype] += 1;
+      } else {
+        // The other person wrote again without a reply from you: no action caused this transition,
+        // so it is not credited to any action-conditioned row (it only enters the aggregate matrix).
+        unattributedTransitions += 1;
+      }
     }
 
     snapshots.push(snapshot);
@@ -1221,6 +1151,7 @@ export function runBehaviorEngine(
   const transitions: TransitionMatrixData = {
     laplaceAlpha: lambda,
     totalObservedTransitions,
+    unattributedTransitions,
     countsByAction,
     probabilitiesByAction,
     aggregateCounts,
@@ -1303,12 +1234,23 @@ export function runBehaviorEngine(
       .sort((a, b) => b.expectedUtility - a.expectedUtility);
 
     const best = rankedActions[0];
+
+    // How much of the transition model for the current state comes from this conversation's own
+    // observations versus the built-in prior pseudo-counts + Laplace smoothing.
+    let observedMass = 0;
+    let pseudoMass = 0;
+    for (const a of ACTION_STRATEGIES) {
+      for (const sPrime of ARCHETYPE_IDS) {
+        observedMass += countsByAction[a][s][sPrime];
+        pseudoMass += PRIOR_DYNAMICS[a][s][sPrime] + lambda;
+      }
+    }
+    const empiricalShare = observedMass / (observedMass + pseudoMass);
     const { summary, shiftAlerts } = buildLocalizedDiagnosticSummary(
       latestSnapshot,
       config.goal,
       lang
     );
-    void buildDiagnosticSummary;
     const { plainOneLiner, plainTrendLabel, plainMoodLabel } = buildPlainLanguageInsight(
       latestSnapshot,
       best.action,
@@ -1324,6 +1266,9 @@ export function runBehaviorEngine(
       confidence: best.confidence,
       expectedUtility: best.expectedUtility,
       rankedActions,
+      preferenceMargin:
+        rankedActions.length > 1 ? best.expectedUtility - rankedActions[1].expectedUtility : 0,
+      empiricalShare,
       rules: buildRulesForAction(best.action, latestSnapshot, config.goal, lang),
       diagnosticSummary: summary,
       plainOneLiner,
@@ -1333,12 +1278,9 @@ export function runBehaviorEngine(
     };
   }
 
-  // Silence unused lint on lexicon imports if needed in helper checks
-  void POSITIVE_LEXICON;
-  void NEGATIVE_LEXICON;
-
   return {
     config,
+    warnings,
     effectiveFormula,
     customPolicyActive,
     effectivePolicyTerms,

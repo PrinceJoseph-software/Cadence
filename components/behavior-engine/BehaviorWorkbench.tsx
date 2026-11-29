@@ -76,7 +76,7 @@ function BehaviorWorkbenchInner() {
   const [hasCustomEdits, setHasCustomEdits] = useState<boolean>(false);
   const [context, setContext] = useState<ContextType>(initialScenario.context);
   const [config, setConfig] = useState<EngineConfig>({
-    alphaShort: 0.35,
+    alphaShort: 0.5,
     alphaBase: 0.05,
     driftWindow: 4,
     laplaceLambda: 1.0,

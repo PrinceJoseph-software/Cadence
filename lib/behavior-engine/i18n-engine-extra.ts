@@ -1,3 +1,4 @@
+import { classifyTrend, hasEffortContraction, hasLatencySpike as hasLatencySpikeSignal, hasMoodAnomaly } from './signals';
 import { UI_TRANSLATIONS } from './i18n';
 import type {
   ActionStrategyId,
@@ -558,12 +559,13 @@ export function buildLocalizedDiagnosticSummary(
   const dtStr = `+${driftVelocity.trust.toFixed(2)}`;
   const lsmPct = (linguistic.lsmScore * 100).toFixed(0);
 
-  const hasAnomaly = snapshot.anomalyNorm > 0.45;
-  const isEscalating = driftVelocity.valence < -0.08 && driftVelocity.arousal > 0.08;
-  const isWithdrawing = !isEscalating && driftVelocity.engagement < -0.08;
-  const isWarming = !isEscalating && !isWithdrawing && driftVelocity.valence > 0.08 && driftVelocity.trust > 0.06;
-  const hasLatencySpike = temporal.latencyZScore > 1.1;
-  const hasEffortDrop = effort.tokenAsymmetry < 0.55;
+  const hasAnomaly = hasMoodAnomaly(snapshot);
+  const trend = classifyTrend(driftVelocity);
+  const isEscalating = trend === 'heating';
+  const isWithdrawing = trend === 'pulling';
+  const isWarming = trend === 'warming';
+  const hasLatencySpike = hasLatencySpikeSignal(snapshot);
+  const hasEffortDrop = hasEffortContraction(snapshot);
 
   switch (language) {
     case 'es': {

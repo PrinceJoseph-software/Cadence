@@ -1,0 +1,207 @@
+[
+  {
+    "path": ".env.example",
+    "language": "text",
+    "summary": "Environment configuration for database, decay hyperparameters, and optional LLM classifier hook."
+  },
+  {
+    "path": ".gitignore",
+    "language": "text",
+    "summary": "Standard Python, SQLite, and virtual environment ignores."
+  },
+  {
+    "path": "pyproject.toml",
+    "language": "toml",
+    "summary": "PEP 621 project metadata, runtime dependencies, CLI entry point, and pytest configuration."
+  },
+  {
+    "path": "README.md",
+    "language": "markdown",
+    "summary": "Architecture overview, installation, CLI demo instructions, and API usage."
+  },
+  {
+    "path": "docs/MATH_SPEC.md",
+    "language": "markdown",
+    "summary": "Formal mathematical specification of the 5D state vector, LSM, dual-EMA drift, Markov transitions, and policy optimization."
+  },
+  {
+    "path": "migrations/001_init.sql",
+    "language": "sql",
+    "summary": "PostgreSQL / SQLite compatible schema with time-series indexing for state snapshots and transition matrices."
+  },
+  {
+    "path": "src/behavior_engine/__init__.py",
+    "language": "python",
+    "summary": "Package root exporting version and core orchestrator."
+  },
+  {
+    "path": "src/behavior_engine/config.py",
+    "language": "python",
+    "summary": "Environment configuration, EMA decay rates, drift window, and Laplace smoothing parameters."
+  },
+  {
+    "path": "src/behavior_engine/_constants.py",
+    "language": "python",
+    "summary": "Generated from the TypeScript engine: lexicons, weights, calibrated centroids, priors and rewards."
+  },
+  {
+    "path": "src/behavior_engine/models/__init__.py",
+    "language": "python",
+    "summary": "Models package exports."
+  },
+  {
+    "path": "src/behavior_engine/models/schemas.py",
+    "language": "python",
+    "summary": "Strict Pydantic v2 schemas for MessageEvent, 5D StateVector, StateSnapshot, and PolicyRecommendation."
+  },
+  {
+    "path": "src/behavior_engine/models/db_models.py",
+    "language": "python",
+    "summary": "SQLAlchemy 2.0 ORM models for Participants, Conversations, Messages, StateSnapshots, and TransitionMatrices."
+  },
+  {
+    "path": "src/behavior_engine/storage/__init__.py",
+    "language": "python",
+    "summary": "Storage repository exports."
+  },
+  {
+    "path": "src/behavior_engine/storage/repository.py",
+    "language": "python",
+    "summary": "SQLAlchemy persistence: composite message keys, latest-N window, snapshots, counts and erasure."
+  },
+  {
+    "path": "src/behavior_engine/ingestion/__init__.py",
+    "language": "python",
+    "summary": "Ingestion parsers package."
+  },
+  {
+    "path": "src/behavior_engine/ingestion/base.py",
+    "language": "python",
+    "summary": "Abstract parser interface for multi-platform conversational telemetry."
+  },
+  {
+    "path": "src/behavior_engine/ingestion/whatsapp.py",
+    "language": "python",
+    "summary": "WhatsApp .txt export parser handling iOS/Android timestamps, multi-line continuations, and system lines."
+  },
+  {
+    "path": "src/behavior_engine/ingestion/json_chat.py",
+    "language": "python",
+    "summary": "Generic JSON / Telegram / Discord chat export parser."
+  },
+  {
+    "path": "src/behavior_engine/ingestion/live_stream.py",
+    "language": "python",
+    "summary": "Real-time single-message ingestion handler with automatic UTC timestamping."
+  },
+  {
+    "path": "src/behavior_engine/extractors/__init__.py",
+    "language": "python",
+    "summary": "Feature extractors package exports."
+  },
+  {
+    "path": "src/behavior_engine/extractors/core.py",
+    "language": "python",
+    "summary": "Unicode/CJK tokenizer and incremental O(n) temporal, style-matching (LSM) and effort features."
+  },
+  {
+    "path": "src/behavior_engine/extractors/temporal.py",
+    "language": "python",
+    "summary": "Response latency (delta_t), log-latency z-score, initiation ratio, and burstiness."
+  },
+  {
+    "path": "src/behavior_engine/extractors/linguistic.py",
+    "language": "python",
+    "summary": "9-category LIWC Language Style Matching (LSM), pronoun ratios, and hedging detection."
+  },
+  {
+    "path": "src/behavior_engine/extractors/effort.py",
+    "language": "python",
+    "summary": "Token asymmetry, question reciprocity, and lexical Jaccard topic-shift detection."
+  },
+  {
+    "path": "src/behavior_engine/extractors/semantic.py",
+    "language": "python",
+    "summary": "Deterministic lexicon + negation-scope + optional LLM plugin hook for valence, arousal, directness, and trust."
+  },
+  {
+    "path": "src/behavior_engine/engine/__init__.py",
+    "language": "python",
+    "summary": "Engine mathematical core exports."
+  },
+  {
+    "path": "src/behavior_engine/engine/actions.py",
+    "language": "python",
+    "summary": "Keyword heuristic that infers which reply strategy your own message used."
+  },
+  {
+    "path": "src/behavior_engine/engine/state.py",
+    "language": "python",
+    "summary": "5D State Vector synthesis, [-1, 1] normalization, dual-EMA smoothing, and Behavioral Drift (dS/dt)."
+  },
+  {
+    "path": "src/behavior_engine/engine/transitions.py",
+    "language": "python",
+    "summary": "Distance-based archetype classification and prior + Laplace-smoothed transition model P(s' | s, a)."
+  },
+  {
+    "path": "src/behavior_engine/engine/profiler.py",
+    "language": "python",
+    "summary": "Long-term baseline personality vs. short-term mood anomaly and shift detector."
+  },
+  {
+    "path": "src/behavior_engine/engine/policy.py",
+    "language": "python",
+    "summary": "One-step expected reward Q(s, a) with documented regularisers, preference score and response rules."
+  },
+  {
+    "path": "src/behavior_engine/engine/pipeline.py",
+    "language": "python",
+    "summary": "End-to-end pipeline mirroring runBehaviorEngine(): features, dual-EMA, archetypes, transitions, policy."
+  },
+  {
+    "path": "src/behavior_engine/interfaces/__init__.py",
+    "language": "python",
+    "summary": "Interfaces package exports (FastAPI + Rich CLI)."
+  },
+  {
+    "path": "src/behavior_engine/interfaces/api.py",
+    "language": "python",
+    "summary": "FastAPI endpoints (/ingest, /analyze, /recommend, /profile, DELETE /participants) with optional API keys."
+  },
+  {
+    "path": "src/behavior_engine/interfaces/cli.py",
+    "language": "python",
+    "summary": "Rich terminal dashboard and WhatsApp log / live-conversation analyzer."
+  },
+  {
+    "path": "tests/test_extractors.py",
+    "language": "python",
+    "summary": "Unit tests verifying LSM symmetry, hedging penalty, and temporal z-score bounds."
+  },
+  {
+    "path": "tests/test_math_engine.py",
+    "language": "python",
+    "summary": "Unit tests verifying 5D vector bounds [-1, 1], EMA convergence, and Markov policy selection."
+  },
+  {
+    "path": "tests/test_parity.py",
+    "language": "python",
+    "summary": "Checks the Python port reproduces the TypeScript engine on every calibration conversation."
+  },
+  {
+    "path": "tests/test_api.py",
+    "language": "python",
+    "summary": "API tests: composite message keys, participant names, anger response, erasure, API keys."
+  },
+  {
+    "path": "tests/fixtures/parity_cases.json",
+    "language": "text",
+    "summary": "Generated TypeScript engine outputs used by the parity tests."
+  },
+  {
+    "path": "tests/test_ingestion.py",
+    "language": "python",
+    "summary": "Unit tests verifying WhatsApp multi-line parsing and JSON chat ingestion."
+  }
+]

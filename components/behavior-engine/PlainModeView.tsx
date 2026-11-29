@@ -5,6 +5,7 @@ import { ArrowUpRight, Check, Copy } from 'lucide-react';
 import { InfoTooltip } from '@/components/behavior-engine/InfoTooltip';
 import { useLanguage } from '@/components/behavior-engine/LanguageContext';
 import type { FullLocalePack } from '@/lib/behavior-engine/i18n-ui-full';
+import { TRUST_I18N, formatEvidence, preferenceStrength } from '@/lib/behavior-engine/i18n-trust';
 import type { EngineResult } from '@/lib/behavior-engine/types';
 
 interface PlainModeViewProps {
@@ -54,7 +55,8 @@ export function PlainModeView({
   onInsertReply,
   onSwitchToTechnical,
 }: PlainModeViewProps) {
-  const { t, full } = useLanguage();
+  const { t, full, language } = useLanguage();
+  const trust = TRUST_I18N[language];
   const [copied, setCopied] = useState(false);
 
   const latest = result.latestSnapshot;
@@ -161,6 +163,8 @@ export function PlainModeView({
           {rec.plainOneLiner}
         </p>
 
+        <p className="mt-3 text-xs text-slate-600 max-w-3xl">{trust.heuristicNotice}</p>
+
         {/* 3-Column Status Strip with Hairline Vertical Dividers */}
         <div className="grid grid-cols-1 sm:grid-cols-3 divide-y sm:divide-y-0 sm:divide-x divide-[#E4E7EC] mt-6 pt-5 border-t border-[#E4E7EC]">
           <div className="pb-4 sm:pb-0 sm:pe-6">
@@ -209,12 +213,23 @@ export function PlainModeView({
                 <h2 className="font-display text-xl font-bold tracking-[-0.015em] text-slate-950 mt-1">
                   {rec.topActionLabel}
                 </h2>
-              </div>
-              <div className="text-right font-mono tabular-nums shrink-0">
-                <div className="text-lg font-semibold text-blue-700">
-                  {Math.round(rec.confidence * 100)}%
+                <div className="text-xs text-slate-600 mt-1">
+                  {trust.evidenceLabel}: {formatEvidence(trust, rec.empiricalShare)}
                 </div>
-                <div className="text-[11px] text-slate-500">{t.plain.policyMatch}</div>
+              </div>
+              <div className="text-right shrink-0">
+                <div className="text-sm font-semibold text-blue-700">
+                  {
+                    {
+                      strong: trust.preferenceStrong,
+                      moderate: trust.preferenceModerate,
+                      weak: trust.preferenceWeak,
+                    }[preferenceStrength(rec.preferenceMargin)]
+                  }
+                </div>
+                <div className="mt-0.5 flex justify-end">
+                  <InfoTooltip text={trust.preferenceHint} label={trust.preferenceStrong} />
+                </div>
               </div>
             </div>
 

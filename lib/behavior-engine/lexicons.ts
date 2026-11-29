@@ -178,7 +178,7 @@ export const POSITIVE_LEXICON: Record<string, number> = {
   acuerdo: 0.55, confianza: 0.75, tranquilo: 0.5, amable: 0.65, increíble: 0.85,
   // FR
   merci: 0.7, génial: 0.8, parfait: 0.8, ravi: 0.75, heureux: 0.8,
-  bon: 0.55, clair: 0.55, mieux: 0.55, daccord: 0.55, confiance: 0.75, utile: 0.65,
+  bon: 0.55, clair: 0.55, mieux: 0.55, daccord: 0.55, "d'accord": 0.55, confiance: 0.75, utile: 0.65,
   calme: 0.5, agréable: 0.65, magnifique: 0.85,
   // DE
   danke: 0.7, wunderbar: 0.85, perfekt: 0.8, gut: 0.55, klar: 0.55, froh: 0.75,
@@ -189,7 +189,7 @@ export const POSITIVE_LEXICON: Record<string, number> = {
   bom: 0.55, melhor: 0.55, combinado: 0.55, calma: 0.5, útil: 0.65,
   // IT
   grazie: 0.7, ottimo: 0.8, perfetto: 0.8, bene: 0.55, chiaro: 0.55, felice: 0.8,
-  meglio: 0.55, fiducia: 0.75, utile_it: 0.65, gentile: 0.65, fantastico: 0.85, daccordo_it: 0.55,
+  meglio: 0.55, fiducia: 0.75, gentile: 0.65, fantastico: 0.85, "d'accordo": 0.55,
   // JA
   ありがとう: 0.75, 感謝: 0.8, 素晴らしい: 0.85, 良い: 0.6, いい: 0.55, 完璧: 0.8,
   嬉しい: 0.8, 助かり: 0.75, 安心: 0.7, 賛成: 0.55, スムーズ: 0.6,
@@ -220,10 +220,12 @@ export const NEGATIVE_LEXICON: Record<string, number> = {
   whatever: -0.6, fine: -0.25, k: -0.4, ok: -0.05, okay: -0.05,
   missed: -0.45, late: -0.4, delay: -0.45, delayed: -0.45, stuck: -0.5,
   overwhelmed: -0.65, hurt: -0.8, painful: -0.75, tense: -0.65, tension: -0.65,
+  blocked: -0.6, unacceptable: -0.85, complicates: -0.45, complicated: -0.4, cannot: -0.35,
+  disappointing: -0.75, annoying: -0.7, mad: -0.7,
   // ES
   odio: -0.95, enojado: -0.85, molesto: -0.7, frustrado: -0.8, frustrante: -0.8,
   malo: -0.65, peor: -0.9, roto: -0.7, problema: -0.5, culpa: -0.7, injusto: -0.75,
-  cansado: -0.45, estresado: -0.65, preocupado: -0.55, retraso: -0.45, tarde: -0.4,
+  cansado: -0.45, estresado: -0.65, preocupado: -0.55, retraso: -0.45,
   imposible: -0.7, difícil: -0.45, desacuerdo: -0.55,
   // FR
   déteste: -0.9, fâché: -0.85, frustré: -0.8, frustrant: -0.8, mauvais: -0.65,
@@ -236,8 +238,8 @@ export const NEGATIVE_LEXICON: Record<string, number> = {
   // PT
   odeio: -0.95, irritado: -0.8, ruim: -0.65, pior: -0.9, quebrado: -0.7, atraso: -0.45,
   // IT
-  odio_it: -0.95, arrabbiato: -0.85, frustrato: -0.8, frustrante_it: -0.8, cattivo: -0.65,
-  peggiore: -0.9, rotto: -0.7, problema_it: -0.5, colpa: -0.7, ingiusto: -0.75,
+  arrabbiato: -0.85, frustrato: -0.8, cattivo: -0.65,
+  peggiore: -0.9, rotto: -0.7, colpa: -0.7, ingiusto: -0.75,
   stanco: -0.45, stressato: -0.65, preoccupato: -0.55, ritardo: -0.45, impossibile: -0.7,
   // JA
   最悪: -0.9, イライラ: -0.8, 不安: -0.6, 問題: -0.5, 遅れ: -0.45, 無理: -0.7,
@@ -351,6 +353,18 @@ export const OPENNESS_MARKERS = [
   '솔직히', '느껴', '감사', '걱정',
   'بصراحة', 'أشعر', 'أقدر', 'قلقي', 'شكرا على',
 ];
+
+/** Multi-word expressions whose words must not be scored for polarity ("kind of" ≠ kind). */
+export const NEUTRALIZING_BIGRAMS = new Set([
+  'kind of', 'sort of', 'kinda of', 'pretty much', 'super quick',
+]);
+
+/** All-caps tokens that are ordinary acronyms rather than shouting. */
+export const SHOUT_EXEMPT_ACRONYMS = new Set([
+  'OK', 'API', 'QA', 'PR', 'PM', 'AM', 'CEO', 'CTO', 'CFO', 'US', 'UK', 'EU', 'ETA', 'FYI', 'TBD',
+  'ID', 'IT', 'HR', 'UI', 'UX', 'SQL', 'URL', 'PDF', 'CSV', 'JSON', 'HTTP', 'AI', 'ML', 'OKR', 'KPI',
+  'EOD', 'EOW', 'ASAP', 'LOL', 'TV', 'DM', 'OOO', 'NDA', 'SLA', 'MVP', 'QA', 'CI', 'CD',
+]);
 
 export const POSITIVE_EMOJI_PATTERN = /[\u{1F600}-\u{1F60F}\u{1F642}\u{1F970}\u{2764}\u{1F499}\u{1F44D}\u{1F389}\u{1F525}\u{2728}\u{1F60A}\u{1F604}\u{1F60D}]/gu;
 export const NEGATIVE_EMOJI_PATTERN = /[\u{1F61E}-\u{1F62D}\u{1F620}-\u{1F621}\u{1F494}\u{1F612}\u{1F644}\u{1F624}\u{1F614}\u{1F615}]/gu;

@@ -3,6 +3,7 @@
 import React, { useState } from 'react';
 import { Check, Copy, AlertTriangle, ArrowUpRight } from 'lucide-react';
 import { useLanguage } from '@/components/behavior-engine/LanguageContext';
+import { TRUST_I18N, formatEvidence } from '@/lib/behavior-engine/i18n-trust';
 import type { PolicyRecommendation } from '@/lib/behavior-engine/types';
 
 interface PolicyPanelProps {
@@ -16,7 +17,8 @@ export function PolicyPanel({
   customPolicyActive = false,
   onInsertReply,
 }: PolicyPanelProps) {
-  const { t, full } = useLanguage();
+  const { t, full, language } = useLanguage();
+  const trust = TRUST_I18N[language];
   const [copied, setCopied] = useState(false);
 
   const handleCopy = async () => {
@@ -55,8 +57,11 @@ export function PolicyPanel({
             Q = {recommendation.expectedUtility >= 0 ? '+' : ''}
             {recommendation.expectedUtility.toFixed(3)}
           </div>
-          <div className="text-xs text-slate-500">
-            {(recommendation.confidence * 100).toFixed(0)}% {full.policy.policyConf}
+          <div className="text-xs text-slate-600">
+            Δ = +{recommendation.preferenceMargin.toFixed(3)} · softmax {(recommendation.confidence * 100).toFixed(0)}%
+          </div>
+          <div className="text-xs text-slate-600">
+            {trust.evidenceLabel}: {formatEvidence(trust, recommendation.empiricalShare)}
           </div>
         </div>
       </div>

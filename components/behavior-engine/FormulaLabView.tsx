@@ -106,7 +106,7 @@ export function FormulaLabView({ config, result, onChangeConfig }: FormulaLabVie
   const handleResetAll = () => {
     onChangeConfig((prev) => ({
       ...prev,
-      alphaShort: 0.35,
+      alphaShort: 0.5,
       alphaBase: 0.05,
       driftWindow: 4,
       laplaceLambda: 1.0,

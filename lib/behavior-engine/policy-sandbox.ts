@@ -1,5 +1,5 @@
-import { DEFAULT_FORMULA_WEIGHTS } from './extractors';
 import { isValidLanguageCode } from './i18n';
+import { sanitizeFormulaWeights, sanitizeRewardOverrides } from './validation';
 import type {
   ActionStrategyId,
   ArchetypeId,
@@ -814,61 +814,6 @@ const VALID_GOALS_SET = new Set<PolicyGoal>([
   'extract_clarity',
   'maintain_equilibrium',
 ]);
-
-const FORMULA_WEIGHT_BOUNDS: Record<keyof FormulaWeights, [number, number]> = {
-  intensifierMultiplier: [1.0, 2.5],
-  negationFlipFactor: [-1.0, 0.0],
-  emojiValenceWeight: [0.0, 1.5],
-  arousalExclamationWeight: [0.0, 1.5],
-  arousalCapsWeight: [0.0, 1.5],
-  arousalUrgencyWeight: [0.0, 1.5],
-  arousalBurstinessWeight: [0.0, 1.5],
-  engagementEffortWeight: [0.0, 1.5],
-  engagementQuestionWeight: [0.0, 1.5],
-  engagementLatencyWeight: [0.0, 1.5],
-  hedgingPenaltyMultiplier: [0.2, 5.0],
-  imperativeBoost: [0.0, 1.0],
-  trustLsmWeight: [0.0, 1.5],
-  trustOpennessWeight: [0.0, 1.5],
-  trustValenceWeight: [0.0, 1.5],
-};
-
-function sanitizeFormulaWeights(raw: unknown): Partial<FormulaWeights> | undefined {
-  if (!raw || typeof raw !== 'object') return undefined;
-  const obj = raw as Record<string, unknown>;
-  const out: Partial<FormulaWeights> = {};
-  let count = 0;
-
-  (Object.keys(FORMULA_WEIGHT_BOUNDS) as Array<keyof FormulaWeights>).forEach((key) => {
-    const v = obj[key];
-    if (typeof v === 'number' && Number.isFinite(v)) {
-      const [min, max] = FORMULA_WEIGHT_BOUNDS[key];
-      out[key] = clampVal(v, min, max);
-      count += 1;
-    }
-  });
-
-  if (count === 0) return undefined;
-  return { ...DEFAULT_FORMULA_WEIGHTS, ...out };
-}
-
-function sanitizeRewardOverrides(
-  raw: unknown
-): Partial<Record<ArchetypeId, number>> | undefined {
-  if (!raw || typeof raw !== 'object') return undefined;
-  const obj = raw as Record<string, unknown>;
-  const out: Partial<Record<ArchetypeId, number>> = {};
-  let count = 0;
-
-  for (const arch of ARCHETYPE_LIST) {
-    const v = obj[arch];
-    if (typeof v === 'number' && Number.isFinite(v)) {
-      out[arch] = clampVal(v, -1, 1);
-      count += 1;
-    }
-  }
-  return count > 0 ? out : undefined;
-}
 
 export type ImportedSandboxParseResult =
   | {
