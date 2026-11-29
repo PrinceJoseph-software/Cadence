@@ -25,6 +25,7 @@ import {
   REWARD_VECTORS,
   SELF_CALM_PHRASES,
   SELF_EMPATHY_PHRASES,
+  SELF_MIRROR_PHRASES,
   SELF_PLAYFUL_EMOJI_RE,
   SELF_PLAYFUL_PHRASES,
   SELF_SPACE_PHRASES,
@@ -49,6 +50,7 @@ import {
   TOPIC_WINDOW,
 } from '../lib/behavior-engine/extractors';
 import * as LEX from '../lib/behavior-engine/lexicons';
+import { VADER_LEXICON } from '../lib/behavior-engine/lexicon-vader';
 import { DEFAULT_HYPERPARAMETERS } from '../lib/behavior-engine/validation';
 import type { PolicyGoal } from '../lib/behavior-engine/types';
 
@@ -113,6 +115,8 @@ LSM_CATEGORIES = ${py(LEX.LSM_CATEGORIES)}
 LIWC_FUNCTION_WORDS = {k: set(v) for k, v in ${py(Object.fromEntries(Object.entries(LEX.LIWC_FUNCTION_WORDS).map(([k, v]) => [k, sorted(v)])))}.items()}
 POSITIVE_LEXICON = ${py(LEX.POSITIVE_LEXICON)}
 NEGATIVE_LEXICON = ${py(LEX.NEGATIVE_LEXICON)}
+# English fallback from VADER (MIT, (c) 2016 C.J. Hutto), rescaled to [-1, 1].
+VADER_LEXICON = ${JSON.stringify(VADER_LEXICON)}
 INTENSIFIERS = set(${py(sorted(LEX.INTENSIFIERS))})
 NEGATION_TOKENS = set(${py(sorted(LEX.NEGATION_TOKENS))})
 HEDGING_TOKENS = set(${py(sorted(LEX.HEDGING_TOKENS))})
@@ -131,6 +135,7 @@ POSITIVE_EMOJI_PATTERN = ${py(jsCharClassToPython(LEX.POSITIVE_EMOJI_PATTERN))}
 NEGATIVE_EMOJI_PATTERN = ${py(jsCharClassToPython(LEX.NEGATIVE_EMOJI_PATTERN))}
 
 SELF_EMPATHY_PHRASES = ${py(SELF_EMPATHY_PHRASES)}
+SELF_MIRROR_PHRASES = ${py(SELF_MIRROR_PHRASES)}
 SELF_PLAYFUL_PHRASES = ${py(SELF_PLAYFUL_PHRASES)}
 SELF_PLAYFUL_EMOJI_PATTERN = ${py(jsCharClassToPython(SELF_PLAYFUL_EMOJI_RE))}
 SELF_CALM_PHRASES = ${py(SELF_CALM_PHRASES)}

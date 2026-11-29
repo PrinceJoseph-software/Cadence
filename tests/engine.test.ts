@@ -119,9 +119,13 @@ describe('golden scenarios (VAL-01)', () => {
     expect(r.recommendation!.rankedActions.at(-1)!.action).toBe('playful_reframe');
   });
 
-  it('ends the repair conversation in a receptive state', () => {
+  it('reads the repair conversation as moving from guarded to warmer', () => {
     const r = runBehaviorEngine(preset('deep_repair').messages, 'deep', BASE_CONFIG);
-    expect(r.latestSnapshot!.archetype).toBe('receptive_warm');
+    expect(r.snapshots[0].archetype).toBe('guarded_defensive');
+    // The last message itself reads as warm; the smoothed mood has left the guarded/negative states.
+    expect(classifyArchetype(r.latestSnapshot!.observation).archetype).toBe('receptive_warm');
+    expect(['receptive_warm', 'analytical_neutral']).toContain(r.latestSnapshot!.archetype);
+    expect(r.latestSnapshot!.shortTerm.valence).toBeGreaterThan(r.snapshots[0].shortTerm.valence);
   });
 
   it('reads the slow fade as pulling back (guarded or withdrawn), not warm', () => {

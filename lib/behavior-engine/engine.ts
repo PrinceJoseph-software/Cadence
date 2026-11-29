@@ -50,7 +50,9 @@ export const ARCHETYPE_IDS: ArchetypeId[] = [
 /**
  * Archetype centroids are the per-class means of message observations O_t in the seed calibration
  * corpus (lib/behavior-engine/calibration-corpus.ts, 46 hand-labelled messages), fitted with
- * scripts/calibrate-archetypes.ts. This is a seed calibration, not a validated model.
+ * scripts/calibrate-archetypes.ts. Centroids fitted on MELD (scripts/validation/fit-archetypes.ts)
+ * collapse to near-identical vectors, so the seed centroids are kept; σ is calibrated on real data
+ * (MELD dev). See docs/VALIDATION.md.
  */
 export const ARCHETYPE_META: Record<
   ArchetypeId,
@@ -59,31 +61,31 @@ export const ARCHETYPE_META: Record<
   receptive_warm: {
     label: 'Receptive / Warm',
     shortLabel: 'Receptive',
-    centroid: { valence: 0.7, arousal: 0.14, engagement: 0.03, directness: 0.61, trust: 0.13 },
+    centroid: { valence: 0.74, arousal: 0.14, engagement: 0.03, directness: 0.61, trust: 0.14 },
     description: 'High rapport, reciprocal effort, positive valence, and open linguistic alignment.',
   },
   analytical_neutral: {
     label: 'Analytical / Neutral',
     shortLabel: 'Analytical',
-    centroid: { valence: 0.19, arousal: -0.18, engagement: -0.02, directness: 0.65, trust: -0.17 },
+    centroid: { valence: 0.23, arousal: -0.18, engagement: -0.02, directness: 0.65, trust: -0.16 },
     description: 'Task-oriented, measured arousal, low hedging, and clear declarative structure.',
   },
   guarded_defensive: {
     label: 'Guarded / Defensive',
     shortLabel: 'Guarded',
-    centroid: { valence: -0.18, arousal: -0.19, engagement: -0.02, directness: 0.11, trust: -0.04 },
+    centroid: { valence: -0.12, arousal: -0.19, engagement: -0.02, directness: 0.11, trust: -0.03 },
     description: 'Increased hedging, declining LSM rapport, cautious phrasing, and mild negative valence.',
   },
   withdrawn_low_bandwidth: {
     label: 'Withdrawn / Low-Bandwidth',
     shortLabel: 'Withdrawn',
-    centroid: { valence: -0.07, arousal: -0.43, engagement: -0.58, directness: 0.06, trust: -0.34 },
+    centroid: { valence: -0.09, arousal: -0.43, engagement: -0.58, directness: 0.06, trust: -0.34 },
     description: 'High reply latency, terse token asymmetry, low arousal, and minimal question reciprocity.',
   },
   volatile_high_arousal: {
     label: 'Volatile / High-Arousal',
     shortLabel: 'Volatile',
-    centroid: { valence: -0.51, arousal: 0.67, engagement: 0.16, directness: 0.59, trust: -0.12 },
+    centroid: { valence: -0.49, arousal: 0.67, engagement: 0.16, directness: 0.59, trust: -0.12 },
     description: 'Rapid message burstiness, sharp negative polarity, elevated urgency, and low trust.',
   },
 };
@@ -226,9 +228,11 @@ function vectorNorm(v: StateVector5D): number {
 /**
  * Width of the Gaussian soft assignment used for archetype membership. Distances are Euclidean in
  * the 5D [-1, 1] state space, so weak / near-neutral states are ambiguous (low confidence) instead
- * of being confidently assigned by direction alone, as cosine similarity did.
+ * of being confidently assigned by direction alone, as cosine similarity did. The value maximises
+ * held-out log-likelihood on real labelled dialogue (MELD dev, emotion→archetype proxy); the earlier
+ * σ = 0.25 fitted on the authors' own seed labels was badly over-confident on real data.
  */
-export const ARCHETYPE_SIGMA = 0.25;
+export const ARCHETYPE_SIGMA = 1.15;
 
 /** Messages needed before the slow baseline (α_base = 0.05) is no longer mostly the first message:
  *  after 10 turns the first observation still carries 0.95⁹ ≈ 63 % of the baseline weight. */
@@ -272,7 +276,20 @@ export function classifyArchetype(state: StateVector5D): {
 }
 
 /** Keyword cues used to infer which strategy *your* message used (feeds the Markov counts). */
-export const SELF_EMPATHY_PHRASES = ['understand', 'hear you', 'makes sense', 'fair point', 'appreciate', 'sorry'];
+export const SELF_EMPATHY_PHRASES = [
+  'understand', 'hear you', 'makes sense', 'fair point', 'appreciate', 'sorry',
+  // validation / reflection of feelings (counselling micro-skills)
+  'that sounds', 'sounds like', 'must be', 'must have been', "that's hard", 'that is hard', 'so hard',
+  'i can imagine', "it's okay", 'it is okay', "it's ok", 'not alone', 'proud of you', 'good for you',
+  "you're doing", 'you are doing', 'natural to feel', 'normal to feel', 'you feel', "you're feeling",
+  'you are feeling',
+];
+/** Restatement and self-disclosure cues (map to mirroring the other person). */
+export const SELF_MIRROR_PHRASES = [
+  'so you', 'in other words', 'what i hear', "what i'm hearing", 'if i understand', 'to summarize',
+  'me too', 'i have been', "i've been", 'when i was', 'i also', 'i went through', 'happened to me',
+  'in my experience', 'i remember', 'i used to',
+];
 export const SELF_PLAYFUL_PHRASES = ['haha', 'lol', 'lmao', 'fair enough', 'coffee', 'deal'];
 export const SELF_PLAYFUL_EMOJI_RE = /[\u{1F600}-\u{1F60F}]/u;
 export const SELF_CALM_PHRASES = [
@@ -298,6 +315,7 @@ export function inferSelfActionStrategy(
     SELF_SPACE_PHRASES.some((p) => lower.includes(p)) ||
     (tokens.length <= 10 && !selfMsg.text.includes('?'));
   const hasQuestion = selfMsg.text.includes('?');
+  const hasMirror = SELF_MIRROR_PHRASES.some((p) => lower.includes(p));
 
   if (
     prevOtherSnapshot &&
@@ -306,6 +324,7 @@ export function inferSelfActionStrategy(
   ) {
     return 'deescalate_anchor';
   }
+  if (hasMirror && !hasQuestion) return 'mirror_pace';
   if (hasEmpathy) return 'validate_empathize';
   if (hasPlayful) return 'playful_reframe';
   if (hasSpace && tokens.length <= 16) return 'strategic_space';

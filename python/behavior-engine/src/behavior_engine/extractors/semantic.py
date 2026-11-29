@@ -36,6 +36,18 @@ class SemanticMetrics:
     caps_score: float = 0.0
 
 
+def _lexicon_score(tok: str) -> float:
+    """Curated multilingual lexicon first, then VADER for other English words (negators and
+    intensifiers are modifiers, not polar words)."""
+    if tok in C.POSITIVE_LEXICON:
+        return C.POSITIVE_LEXICON[tok]
+    if tok in C.NEGATIVE_LEXICON:
+        return C.NEGATIVE_LEXICON[tok]
+    if tok in C.VADER_LEXICON and tok not in C.NEGATION_TOKENS and tok not in C.INTENSIFIERS:
+        return C.VADER_LEXICON[tok]
+    return 0.0
+
+
 def _letters_words(text: str) -> List[str]:
     words: List[str] = []
     cur: List[str] = []
@@ -102,7 +114,7 @@ class SemanticExtractor:
             nxt = tokens[i + 1] if i + 1 < len(tokens) else ""
             if f"{tok} {nxt}" in C.NEUTRALIZING_BIGRAMS:
                 continue
-            base = C.POSITIVE_LEXICON.get(tok, C.NEGATIVE_LEXICON.get(tok, 0.0))
+            base = _lexicon_score(tok)
             if base != 0:
                 mod = 1.0
                 prev1 = tokens[i - 1] if i > 0 else ""

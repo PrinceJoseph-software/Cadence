@@ -21,9 +21,12 @@ def infer_self_action(
     has_calm = any(p in lower for p in C.SELF_CALM_PHRASES)
     has_space = any(p in lower for p in C.SELF_SPACE_PHRASES) or (len(tokens) <= 10 and "?" not in msg.text)
     has_question = "?" in msg.text
+    has_mirror = any(p in lower for p in C.SELF_MIRROR_PHRASES)
 
     if prev_other_archetype == Archetype.VOLATILE_HIGH_AROUSAL and (has_calm or has_empathy):
         return ActionStrategy.DEESCALATE_ANCHOR
+    if has_mirror and not has_question:
+        return ActionStrategy.MIRROR_PACE
     if has_empathy:
         return ActionStrategy.VALIDATE_EMPATHIZE
     if has_playful:

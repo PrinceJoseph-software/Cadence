@@ -16,6 +16,7 @@ import {
   SHOUT_EXEMPT_ACRONYMS,
   STOP_WORDS,
 } from './lexicons';
+import { VADER_LEXICON } from './lexicon-vader';
 import type {
   EffortFeatures,
   FormulaWeights,
@@ -538,8 +539,11 @@ const hasOwn = (obj: object, key: string) => Object.prototype.hasOwnProperty.cal
 /** Own-property lookup: words such as "constructor" or "toString" must not hit Object.prototype
  *  (they previously produced NaN valence and trust). */
 export function lexiconScore(tok: string): number {
+  // Cadence's curated multilingual lexicon first, then VADER for other English words. Negators and
+  // intensifiers are modifiers here, not polar words.
   if (hasOwn(POSITIVE_LEXICON, tok)) return POSITIVE_LEXICON[tok];
   if (hasOwn(NEGATIVE_LEXICON, tok)) return NEGATIVE_LEXICON[tok];
+  if (hasOwn(VADER_LEXICON, tok) && !NEGATION_TOKENS.has(tok) && !INTENSIFIERS.has(tok)) return VADER_LEXICON[tok];
   return 0;
 }
 
