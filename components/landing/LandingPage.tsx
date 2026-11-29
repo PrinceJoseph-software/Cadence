@@ -3,14 +3,25 @@
 import React, { useMemo, useState } from 'react';
 import Link from 'next/link';
 import { ArrowRight, Check, Copy, Globe } from 'lucide-react';
-import { motion } from 'motion/react';
 import { BrandIdentityShowcase } from '@/components/brand/BrandIdentityShowcase';
 import { CadenceLogo } from '@/components/brand/CadenceLogo';
 import { useLanguage } from '@/components/behavior-engine/LanguageContext';
-import { LiveSignalPreview } from '@/components/landing/LiveSignalPreview';
 import { LANGUAGE_OPTIONS } from '@/lib/behavior-engine/i18n';
 import { LANDING_I18N } from '@/lib/behavior-engine/i18n-landing';
 import type { LanguageCode } from '@/lib/behavior-engine/types';
+import dynamic from 'next/dynamic';
+
+// The live preview runs the full engine (emotion model + lexicons, ~300 kB). Loading it after the
+// hero keeps that code off the critical path; the placeholder reserves its height to avoid layout shift.
+const LiveSignalPreview = dynamic(
+  () => import('@/components/landing/LiveSignalPreview').then((m) => m.LiveSignalPreview),
+  {
+    ssr: false,
+    loading: () => (
+      <div aria-hidden="true" className="min-h-[676px] lg:min-h-[505px] rounded-xl border border-[#E4E7EC] bg-white" />
+    ),
+  }
+);
 
 export function LandingPage() {
   const { language, setLanguage, isRtl } = useLanguage();
@@ -130,12 +141,7 @@ export function LandingPage() {
         {/* Hero Section: Proposition + Interactive Dual-Mode Signal Preview */}
         <section className="max-w-7xl mx-auto px-6 lg:px-10 pt-10 pb-16 lg:pt-16 lg:pb-24">
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-12 items-start">
-            <motion.div
-              initial={{ opacity: 0, y: 8 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.25 }}
-              className="lg:col-span-6 lg:pt-2"
-            >
+            <div className="fade-up lg:col-span-6 lg:pt-2">
               <div className="flex flex-wrap items-center justify-between gap-3">
                 <p className="text-[11px] font-medium uppercase tracking-[0.14em] text-blue-700">
                   {l.hero.eyebrow}
@@ -193,16 +199,11 @@ export function LandingPage() {
                   </React.Fragment>
                 ))}
               </div>
-            </motion.div>
+            </div>
 
-            <motion.div
-              initial={{ opacity: 0, y: 10 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.28, delay: 0.05 }}
-              className="lg:col-span-6"
-            >
+            <div className="fade-up lg:col-span-6" style={{ animationDelay: '50ms' }}>
               <LiveSignalPreview />
-            </motion.div>
+            </div>
           </div>
         </section>
 

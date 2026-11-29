@@ -85,7 +85,13 @@ function BehaviorWorkbenchInner() {
   const localizedPresets = useMemo(() => getLocalizedPresets(language), [language]);
   const initialScenario = localizedPresets[0] ?? PRESET_SCENARIOS[0];
 
-  const [activeView, setActiveView] = useState<ActiveView>('workbench');
+  const [activeView, setActiveViewRaw] = useState<ActiveView>('workbench');
+  // The first view renders without an entrance animation so it is visible before hydration.
+  const [hasSwitchedView, setHasSwitchedView] = useState(false);
+  const setActiveView = (v: ActiveView) => {
+    setHasSwitchedView(true);
+    setActiveViewRaw(v);
+  };
   const [repoSubTab, setRepoSubTab] = useState<'repo' | 'math'>('repo');
   const [scenarioId, setScenarioId] = useState<string>(initialScenario.id);
   const [participantLabel, setParticipantLabel] = useState<string>(initialScenario.participantName);
@@ -617,7 +623,7 @@ function BehaviorWorkbenchInner() {
         {activeView === 'workbench' && (
           <motion.div
             key="workbench"
-            initial={{ opacity: 0, y: 4 }}
+            initial={hasSwitchedView ? { opacity: 0, y: 4 } : false}
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.16 }}
             className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start"
