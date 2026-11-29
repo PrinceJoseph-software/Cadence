@@ -1,3 +1,4 @@
+import { applyCompletions } from './i18n-completions';
 import { EXTRA_UI_TRANSLATIONS } from './i18n-locales-extra';
 import type {
   ActionStrategyId,
@@ -937,3 +938,6 @@ const VALID_LANGUAGE_CODES = new Set<LanguageCode>([
 export function isValidLanguageCode(val: unknown): val is LanguageCode {
   return typeof val === 'string' && VALID_LANGUAGE_CODES.has(val as LanguageCode);
 }
+
+// Fill strings that would otherwise fall back to English (see i18n-completions.ts).
+Object.assign(UI_TRANSLATIONS, applyCompletions('UI', UI_TRANSLATIONS));

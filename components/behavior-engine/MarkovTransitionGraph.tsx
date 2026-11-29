@@ -855,7 +855,7 @@ export function MarkovTransitionGraph({
                 key={thresh}
                 type="button"
                 onClick={() => setMinProb(thresh)}
-                className={`px-1.5 py-0.5 font-mono tabular-nums rounded text-[10px] cursor-pointer ${
+                className={`px-1.5 py-0.5 font-mono tabular-nums rounded text-[11px] cursor-pointer ${
                   minProb === thresh
                     ? 'bg-slate-950 text-white'
                     : 'bg-[#F1F3F6] text-slate-600 hover:text-slate-950'
@@ -881,7 +881,7 @@ export function MarkovTransitionGraph({
               <span>🔥</span>
               <span>{gText.heatmapLegend}:</span>
             </span>
-            <div className="flex flex-wrap items-center gap-3 text-[10px] font-mono tabular-nums">
+            <div className="flex flex-wrap items-center gap-3 text-[11px] font-mono tabular-nums">
               <span className="flex items-center gap-1"><span className="w-2.5 h-2.5 rounded-full bg-[#94A3B8]" />&lt;5%</span>
               <span className="flex items-center gap-1"><span className="w-2.5 h-2.5 rounded-full bg-[#3B82F6]" />5-12%</span>
               <span className="flex items-center gap-1"><span className="w-2.5 h-2.5 rounded-full bg-[#10B981]" />12-22%</span>
@@ -942,7 +942,7 @@ export function MarkovTransitionGraph({
                 {(item.prob * 100).toFixed(1)}%
               </div>
               {!isSimple && (
-                <div className="text-[10px] text-slate-600">N={item.count}</div>
+                <div className="text-[11px] text-slate-600">N={item.count}</div>
               )}
             </div>
           </div>

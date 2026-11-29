@@ -1,3 +1,4 @@
+import { applyCompletions } from './i18n-completions';
 import type { LanguageCode } from './types';
 
 export type PreviewScenarioId = 'escalation' | 'negotiation' | 'async';
@@ -869,3 +870,6 @@ export const LANDING_I18N: Record<LanguageCode, LandingLocalePack> = {
     brand: { lightTab: 'نسخة فاتحة', darkTab: 'نسخة داكنة', badgeTab: 'أيقونة التطبيق', showGrid: 'إظهار الشبكة', hideGrid: 'إخفاء الشبكة', copySvg: 'نسخ SVG', copiedSvg: 'تم نسخ SVG', downloadSvg: 'تنزيل SVG', eyebrow: 'الهوية البصرية', title: 'شعار الطور التوافقي', body: 'يلخص شعار Cadence تبادل الأدوار في الحوار عبر حرف C هندسي مفتوح من قوسين متعاكسين ونقطة توازن محاذية.' },
   }),
 };
+
+// Fill strings that would otherwise fall back to English (see i18n-completions.ts).
+Object.assign(LANDING_I18N, applyCompletions('LANDING', LANDING_I18N));

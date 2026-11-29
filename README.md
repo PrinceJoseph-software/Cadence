@@ -22,7 +22,14 @@ npm test             # unit, API and golden-scenario tests (vitest)
 npm run typecheck && npm run lint && npm run build
 ```
 
-The workbench runs the engine in your browser: imported chats are not uploaded anywhere.
+The workbench runs the engine in your browser: imported chats are not uploaded anywhere
+(see [docs/PRIVACY.md](docs/PRIVACY.md)).
+
+Production image (Next.js standalone output, non-root, with a health check):
+
+```bash
+docker build -t cadence . && docker run -p 3000:3000 cadence
+```
 
 ## REST API
 
@@ -35,7 +42,8 @@ The workbench runs the engine in your browser: imported chats are not uploaded a
 
 Request body: `{ "messages": [{ "sender": "self"|"other", "text": "...", "timestamp": "ISO-8601" }], "goal", "context", "language", ... }`
 or `{ "whatsappText": "...", "selfName": "Alex", "dateOrder": "auto"|"DMY"|"MDY"|"YMD" }`.
-Invalid fields are rejected with `400` and a message naming the field.
+Invalid fields are rejected with `400` and a message naming the field. Full contract:
+[docs/openapi.yaml](docs/openapi.yaml).
 
 Limits: 512 KB body, 1,000 messages, 5,000 characters per message.
 
@@ -68,4 +76,4 @@ cd python/behavior-engine && pip install -e ".[dev]" && pytest
 | `python/behavior-engine/` | Python reference implementation (real files) |
 | `scripts/` | `build-python-repo.ts` (single source of truth), `calibrate-archetypes.ts` |
 | `tests/` | Vitest suites |
-| `docs/` | Maths specification and validation status |
+| `docs/` | Maths specification, validation status, privacy notes, OpenAPI contract |

@@ -16,6 +16,7 @@ export interface TrustStrings {
   evidenceValue: string;
   evidenceMostlyPrior: string;
   baselineLearning: string;
+  displaySettings: string;
 }
 
 export const TRUST_I18N: Record<LanguageCode, TrustStrings> = {
@@ -30,6 +31,7 @@ export const TRUST_I18N: Record<LanguageCode, TrustStrings> = {
     evidenceValue: '{pct}% of the model',
     evidenceMostlyPrior: 'Mostly built-in assumptions so far',
     baselineLearning: 'Still learning their usual tone',
+    displaySettings: 'Display settings',
   },
   es: {
     heuristicNotice:
@@ -42,6 +44,7 @@ export const TRUST_I18N: Record<LanguageCode, TrustStrings> = {
     evidenceValue: '{pct}% del modelo',
     evidenceMostlyPrior: 'Por ahora, sobre todo supuestos predefinidos',
     baselineLearning: 'Aún aprendiendo su tono habitual',
+    displaySettings: 'Ajustes de vista',
   },
   fr: {
     heuristicNotice:
@@ -54,6 +57,7 @@ export const TRUST_I18N: Record<LanguageCode, TrustStrings> = {
     evidenceValue: '{pct} % du modèle',
     evidenceMostlyPrior: 'Surtout des hypothèses intégrées pour le moment',
     baselineLearning: 'Apprentissage de leur ton habituel en cours',
+    displaySettings: 'Réglages d’affichage',
   },
   de: {
     heuristicNotice:
@@ -66,6 +70,7 @@ export const TRUST_I18N: Record<LanguageCode, TrustStrings> = {
     evidenceValue: '{pct} % des Modells',
     evidenceMostlyPrior: 'Bisher überwiegend eingebaute Annahmen',
     baselineLearning: 'Lernt noch ihren üblichen Ton',
+    displaySettings: 'Anzeigeeinstellungen',
   },
   pt: {
     heuristicNotice:
@@ -78,6 +83,7 @@ export const TRUST_I18N: Record<LanguageCode, TrustStrings> = {
     evidenceValue: '{pct}% do modelo',
     evidenceMostlyPrior: 'Por enquanto, sobretudo suposições predefinidas',
     baselineLearning: 'Ainda aprendendo o tom habitual',
+    displaySettings: 'Configurações de exibição',
   },
   it: {
     heuristicNotice:
@@ -90,6 +96,7 @@ export const TRUST_I18N: Record<LanguageCode, TrustStrings> = {
     evidenceValue: '{pct}% del modello',
     evidenceMostlyPrior: 'Per ora soprattutto ipotesi predefinite',
     baselineLearning: 'Sta ancora imparando il loro tono abituale',
+    displaySettings: 'Impostazioni di visualizzazione',
   },
   ja: {
     heuristicNotice:
@@ -102,6 +109,7 @@ export const TRUST_I18N: Record<LanguageCode, TrustStrings> = {
     evidenceValue: 'モデルの {pct}%',
     evidenceMostlyPrior: '現時点では主に組み込みの前提に基づく',
     baselineLearning: '普段のトーンをまだ学習中',
+    displaySettings: '表示設定',
   },
   zh: {
     heuristicNotice:
@@ -114,6 +122,7 @@ export const TRUST_I18N: Record<LanguageCode, TrustStrings> = {
     evidenceValue: '占模型的 {pct}%',
     evidenceMostlyPrior: '目前主要基于内置假设',
     baselineLearning: '仍在了解对方的常态语气',
+    displaySettings: '显示设置',
   },
   ko: {
     heuristicNotice:
@@ -126,6 +135,7 @@ export const TRUST_I18N: Record<LanguageCode, TrustStrings> = {
     evidenceValue: '모델의 {pct}%',
     evidenceMostlyPrior: '아직은 주로 내장된 가정에 기반',
     baselineLearning: '아직 평소 말투를 학습 중',
+    displaySettings: '보기 설정',
   },
   ar: {
     heuristicNotice:
@@ -138,6 +148,7 @@ export const TRUST_I18N: Record<LanguageCode, TrustStrings> = {
     evidenceValue: '{pct}% من النموذج',
     evidenceMostlyPrior: 'يعتمد حاليًا في الغالب على افتراضات مدمجة',
     baselineLearning: 'ما زال يتعلّم نبرتهم المعتادة',
+    displaySettings: 'إعدادات العرض',
   },
 };
 

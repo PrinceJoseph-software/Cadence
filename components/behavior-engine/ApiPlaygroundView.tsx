@@ -80,14 +80,43 @@ export function ApiPlaygroundView({
     })),
   };
 
-  const jsonBody = JSON.stringify(samplePayload, null, 2);
+  // The Python reference service has a different contract: events carry participant_id /
+  // sender_role / sender_name, the goal is a query parameter, and /analyze is a GET after /ingest.
+  const pythonEvents = samplePayload.messages.map((m, i) => ({
+    id: `m${i + 1}`,
+    participant_id: 'participant_1',
+    sender_role: m.sender,
+    sender_name: m.senderName,
+    timestamp: m.timestamp,
+    text: m.text,
+    context: samplePayload.context,
+  }));
+  const isPython = targetHostMode === 'local_python';
+  const requestBody = isPython ? { events: pythonEvents } : samplePayload;
+  const jsonBody = JSON.stringify(requestBody, null, 2);
+  const query = isPython ? `?goal=${samplePayload.goal}&context=${samplePayload.context}` : '';
+  const shellQuote = (s: string) => `'${s.replace(/'/g, `'\\''`)}'`;
 
-  const snippet =
-    snippetLang === 'curl'
-      ? `curl -X POST "${baseUrl}${endpointPath}" \\\n  -H "Content-Type: application/json" \\\n  -d '${JSON.stringify(samplePayload)}'`
-      : snippetLang === 'python'
-        ? `import requests\n\npayload = ${jsonBody.replace(/true/g, 'True').replace(/false/g, 'False')}\n\nresp = requests.post("${baseUrl}${endpointPath}", json=payload, timeout=10)\nresp.raise_for_status()\ndata = resp.json()\nprint(data.get("plainOneLiner") or data.get("recommendation"))`
-        : `const res = await fetch("${baseUrl}${endpointPath}", {\n  method: "POST",\n  headers: { "Content-Type": "application/json" },\n  body: JSON.stringify(${jsonBody}),\n});\nconst data = await res.json();\nconsole.log(data);`;
+  const snippet = (() => {
+    if (isPython && targetEndpoint === 'analyze') {
+      // Two steps: store the events, then analyse the stored conversation.
+      if (snippetLang === 'curl') {
+        return `curl -X POST "${baseUrl}/ingest" \\\n  -H "Content-Type: application/json" \\\n  -d ${shellQuote(JSON.stringify(requestBody))}\n\ncurl "${baseUrl}${endpointPath}${query}"`;
+      }
+      if (snippetLang === 'python') {
+        return `import json\nimport requests\n\npayload = json.loads(${JSON.stringify(JSON.stringify(requestBody))})\n\nrequests.post("${baseUrl}/ingest", json=payload, timeout=10).raise_for_status()\nresp = requests.get("${baseUrl}${endpointPath}${query}", timeout=10)\nresp.raise_for_status()\nprint(resp.json()["recommendation"])`;
+      }
+      return `await fetch("${baseUrl}/ingest", {\n  method: "POST",\n  headers: { "Content-Type": "application/json" },\n  body: JSON.stringify(${jsonBody}),\n});\nconst res = await fetch("${baseUrl}${endpointPath}${query}");\nconsole.log(await res.json());`;
+    }
+    const url = `${baseUrl}${endpointPath}${query}`;
+    if (snippetLang === 'curl') {
+      return `curl -X POST "${url}" \\\n  -H "Content-Type: application/json" \\\n  -d ${shellQuote(JSON.stringify(requestBody))}`;
+    }
+    if (snippetLang === 'python') {
+      return `import json\nimport requests\n\npayload = json.loads(${JSON.stringify(JSON.stringify(requestBody))})\n\nresp = requests.post("${url}", json=payload, timeout=10)\nresp.raise_for_status()\ndata = resp.json()\nprint(data.get("plainOneLiner") or data.get("top_action") or data.get("recommendation"))`;
+    }
+    return `const res = await fetch("${url}", {\n  method: "POST",\n  headers: { "Content-Type": "application/json" },\n  body: JSON.stringify(${jsonBody}),\n});\nconst data = await res.json();\nconsole.log(data);`;
+  })();
 
   const handleCopySnippet = async () => {
     try {

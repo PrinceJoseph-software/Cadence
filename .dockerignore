@@ -1,0 +1,9 @@
+node_modules
+.next
+.git
+python
+tests
+coverage
+*.log
+.env*
+!.env.example

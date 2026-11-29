@@ -1,0 +1,149 @@
+openapi: 3.1.0
+info:
+  title: Cadence BehaviorEngine API
+  version: 1.0.0
+  description: |
+    Heuristic conversation analysis. Every error response has the shape `{ "error": string }`.
+    When `CADENCE_API_KEYS` is configured, send `Authorization: Bearer <key>` or `X-API-Key: <key>`.
+    Limits: 512 KB body, 1000 messages, 5000 characters per message; per-IP rate limit
+    (`CADENCE_RATE_LIMIT_PER_MIN`, default 60/min).
+servers:
+  - url: /api
+paths:
+  /v1/health:
+    get:
+      summary: Liveness, engine self-test, limits and defaults
+      responses:
+        '200': { description: Engine self-test passed }
+        '503': { description: Engine self-test failed }
+  /v1/analyze:
+    post:
+      summary: Full engine result (per-message snapshots, transitions, recommendation)
+      parameters:
+        - in: query
+          name: snapshots
+          schema: { type: string, enum: ['true', 'false'], default: 'true' }
+          description: Set to false to omit per-message snapshots (much smaller response).
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/EngineRequest' }
+      responses:
+        '200':
+          description: EngineResult (see lib/behavior-engine/types.ts). `recommendation` is null when there is no message from "other" in the selected context.
+        '400': { $ref: '#/components/responses/Error' }
+        '401': { $ref: '#/components/responses/Error' }
+        '413': { $ref: '#/components/responses/Error' }
+        '429': { $ref: '#/components/responses/Error' }
+  /v1/recommend:
+    post:
+      summary: Compact recommendation
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/EngineRequest' }
+      responses:
+        '200':
+          description: Recommendation
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Recommendation' }
+        '400': { description: Invalid input, or no message from "other" in the selected context }
+        '401': { $ref: '#/components/responses/Error' }
+        '413': { $ref: '#/components/responses/Error' }
+        '429': { $ref: '#/components/responses/Error' }
+  /export-repo:
+    get:
+      summary: ZIP archive of the Python reference implementation
+      responses:
+        '200': { description: application/zip }
+components:
+  responses:
+    Error:
+      description: Error
+      content:
+        application/json:
+          schema:
+            type: object
+            required: [error]
+            properties: { error: { type: string } }
+  schemas:
+    Archetype:
+      type: string
+      enum: [receptive_warm, analytical_neutral, guarded_defensive, withdrawn_low_bandwidth, volatile_high_arousal]
+    Action:
+      type: string
+      enum: [validate_empathize, direct_clarify, mirror_pace, strategic_space, deescalate_anchor, playful_reframe]
+    Context:
+      type: string
+      enum: [casual, work, conflict, deep]
+      description: UI labels are Casual, Work, Tension (conflict) and Personal (deep).
+    Message:
+      type: object
+      required: [sender, text]
+      properties:
+        sender: { type: string, enum: [self, other] }
+        text: { type: string, minLength: 1, maxLength: 5000 }
+        id: { type: string, maxLength: 64 }
+        senderName: { type: string, maxLength: 128 }
+        timestamp: { type: string, format: date-time, description: 'ISO-8601. Defaults to 5-minute spacing.' }
+        context: { $ref: '#/components/schemas/Context' }
+        strategy:
+          $ref: '#/components/schemas/Action'
+          description: Only on "self" messages; overrides the keyword-based strategy inference.
+    EngineRequest:
+      type: object
+      description: Provide either `messages` or `whatsappText`.
+      properties:
+        messages: { type: array, maxItems: 1000, items: { $ref: '#/components/schemas/Message' } }
+        whatsappText: { type: string, maxLength: 500000 }
+        selfName: { type: string, description: 'Your name as it appears in the WhatsApp export (default "You").' }
+        otherName: { type: string, description: 'Group chats: the participant to analyse.' }
+        dateOrder: { type: string, enum: [auto, DMY, MDY, YMD], default: auto }
+        context: { $ref: '#/components/schemas/Context' }
+        goal: { type: string, enum: [build_rapport, de_escalate, extract_clarity, maintain_equilibrium] }
+        language: { type: string, enum: [en, es, fr, de, pt, it, ja, zh, ko, ar] }
+        alphaShort: { type: number, minimum: 0.05, maximum: 0.95, default: 0.5, description: Out-of-range values are clamped. }
+        alphaBase: { type: number, minimum: 0.01, maximum: 0.5, default: 0.05 }
+        driftWindow: { type: integer, minimum: 2, maximum: 20, default: 4 }
+        laplaceLambda: { type: number, minimum: 0.05, maximum: 10, default: 1 }
+        formula:
+          type: object
+          additionalProperties: false
+          description: Any subset of the 15 formula weights (see /v1/health defaultFormulaWeights); values are clamped to their bounds.
+        rewardOverrides:
+          type: object
+          additionalProperties: false
+          description: Per-archetype reward in [-1, 1].
+        customPolicyTerms:
+          type: array
+          maxItems: 24
+          items:
+            type: object
+            properties:
+              operator: { type: string, enum: ['+', '-', '*'] }
+              coefficient: { type: number, minimum: -5, maximum: 5 }
+              variable: { type: string }
+              targetAction: { oneOf: [{ $ref: '#/components/schemas/Action' }, { const: auto }] }
+    Recommendation:
+      type: object
+      properties:
+        context: { $ref: '#/components/schemas/Context' }
+        goal: { type: string }
+        warnings: { type: array, items: { type: string } }
+        plainOneLiner: { type: string }
+        archetype: { $ref: '#/components/schemas/Archetype' }
+        archetypeConfidence: { type: number, description: Gaussian membership probability of the archetype. }
+        topAction: { $ref: '#/components/schemas/Action' }
+        expectedUtility: { type: number }
+        preferenceMargin: { type: number, description: Utility gap to the runner-up action. }
+        empiricalShare: { type: number, description: Share of the transition model learned from this conversation. }
+        confidence: { type: number, description: 'softmax(5·Q); kept for compatibility, not a probability of being right.' }
+        rules: { type: object }
+        shortTermState: { type: object }
+        baselineState: { type: object }
+        lsmScore: { type: number }
+        diagnosticSummary: { type: string }
+        shiftAlerts: { type: array, items: { type: string } }

@@ -180,7 +180,7 @@ export function DriftTrajectoryChart({ snapshots }: DriftTrajectoryChartProps) {
                   y={y}
                   textAnchor="end"
                   dominantBaseline="middle"
-                  className="text-[10px] font-mono fill-slate-400"
+                  className="text-[11px] font-mono fill-slate-400"
                 >
                   {tick > 0 ? `+${tick.toFixed(1)}` : tick.toFixed(1)}
                 </text>
@@ -244,7 +244,7 @@ export function DriftTrajectoryChart({ snapshots }: DriftTrajectoryChartProps) {
                   x={x}
                   y={height - 8}
                   textAnchor="middle"
-                  className="text-[10px] font-mono fill-slate-500"
+                  className="text-[11px] font-mono fill-slate-500"
                 >
                   t{s.stepIndex}
                 </text>

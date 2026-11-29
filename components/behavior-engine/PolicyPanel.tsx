@@ -155,7 +155,7 @@ export function PolicyPanel({
             return (
               <div key={act.action} className="grid grid-cols-12 items-center gap-2 text-xs">
                 <div className="col-span-5 truncate font-medium text-slate-800 flex items-center gap-2">
-                  <span className="font-mono text-[10px] tabular-nums text-slate-500">
+                  <span className="font-mono text-[11px] tabular-nums text-slate-500">
                     0{idx + 1}
                   </span>
                   <span className={idx === 0 ? 'font-semibold text-slate-950 truncate' : 'truncate'}>

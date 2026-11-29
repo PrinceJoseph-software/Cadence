@@ -152,7 +152,7 @@ export function LiveSignalPreview() {
           <>
             <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 pb-4 border-b border-[#F1F3F6] font-mono tabular-nums">
               <div>
-                <div className="text-[10px] uppercase tracking-wider text-slate-600 font-sans">
+                <div className="text-[11px] uppercase tracking-wider text-slate-600 font-sans">
                   {pText.archetype}
                 </div>
                 <div className="mt-1 text-xs font-semibold text-slate-950 truncate" dir="ltr">
@@ -160,7 +160,7 @@ export function LiveSignalPreview() {
                 </div>
               </div>
               <div>
-                <div className="text-[10px] uppercase tracking-wider text-slate-600 font-sans">
+                <div className="text-[11px] uppercase tracking-wider text-slate-600 font-sans">
                   {pText.policyAction}
                 </div>
                 <div className="mt-1 text-xs font-semibold text-blue-700 truncate" dir="ltr">
@@ -168,7 +168,7 @@ export function LiveSignalPreview() {
                 </div>
               </div>
               <div>
-                <div className="text-[10px] uppercase tracking-wider text-slate-600 font-sans">
+                <div className="text-[11px] uppercase tracking-wider text-slate-600 font-sans">
                   {pText.confidence}
                 </div>
                 <div className="mt-1 text-xs font-semibold text-slate-950" dir="ltr">
@@ -176,7 +176,7 @@ export function LiveSignalPreview() {
                 </div>
               </div>
               <div>
-                <div className="text-[10px] uppercase tracking-wider text-slate-600 font-sans">
+                <div className="text-[11px] uppercase tracking-wider text-slate-600 font-sans">
                   {pText.lsmLabel}
                 </div>
                 <div className="mt-1 text-xs font-semibold text-slate-950" dir="ltr">

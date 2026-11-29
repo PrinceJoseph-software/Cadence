@@ -160,7 +160,8 @@
     "deescalate_anchor": 0.20663265306122447,
     "strategic_space": 0.13935185185185184
    },
-   "empirical_share": 0.033003300330033
+   "empirical_share": 0.033003300330033,
+   "preference_margin": 0.013713487972508598
   }
  },
  {
@@ -374,7 +375,8 @@
     "mirror_pace": 0.3285,
     "playful_reframe": 0.26288659793814434
    },
-   "empirical_share": 0.04838709677419355
+   "empirical_share": 0.04838709677419355,
+   "preference_margin": 0.05561224489795913
   }
  },
  {
@@ -538,7 +540,8 @@
     "strategic_space": 0.019090909090909075,
     "playful_reframe": -0.07397959183673469
    },
-   "empirical_share": 0.03257328990228013
+   "empirical_share": 0.03257328990228013,
+   "preference_margin": 0.031316326530612226
   }
  },
  {
@@ -752,7 +755,8 @@
     "playful_reframe": 0.011578947368421091,
     "direct_clarify": -0.04999999999999996
    },
-   "empirical_share": 0.01686340640809443
+   "empirical_share": 0.01686340640809443,
+   "preference_margin": 0.15176581859453334
   }
  },
  {
@@ -916,7 +920,8 @@
     "mirror_pace": -0.29948979591836733,
     "playful_reframe": -0.5634020618556701
    },
-   "empirical_share": 0.01639344262295082
+   "empirical_share": 0.01639344262295082,
+   "preference_margin": 0.14702269341978447
   }
  },
  {
@@ -1080,7 +1085,8 @@
     "playful_reframe": 0.3224299065420561,
     "strategic_space": 0.22783505154639175
    },
-   "empirical_share": 0.016666666666666666
+   "empirical_share": 0.016666666666666666,
+   "preference_margin": 0.005612244897959251
   }
  },
  {
@@ -1244,7 +1250,8 @@
     "validate_empathize": 0.2704081632653061,
     "playful_reframe": -0.009278350515463912
    },
-   "empirical_share": 0.03278688524590164
+   "empirical_share": 0.03278688524590164,
+   "preference_margin": 0.1330204081632652
   }
  },
  {
@@ -1415,7 +1422,8 @@
     "direct_clarify": -0.10092592592592588,
     "playful_reframe": -0.18842105263157893
    },
-   "empirical_share": 0.03316749585406301
+   "empirical_share": 0.03316749585406301,
+   "preference_margin": 0.15176581859453334
   }
  },
  {
@@ -1579,7 +1587,8 @@
     "direct_clarify": -0.07929292929292928,
     "playful_reframe": -0.11581632653061219
    },
-   "empirical_share": 0
+   "empirical_share": 0,
+   "preference_margin": 0.015091836734693873
   }
  },
  {
@@ -1693,7 +1702,8 @@
     "playful_reframe": 0.30927835051546393,
     "strategic_space": 0.20408163265306123
    },
-   "empirical_share": 0.016778523489932883
+   "empirical_share": 0.016778523489932883,
+   "preference_margin": 0.03849934469200528
   }
  },
  {
@@ -1807,7 +1817,8 @@
     "mirror_pace": 0.04191919191919191,
     "playful_reframe": -0.07397959183673469
    },
-   "empirical_share": 0.016556291390728478
+   "empirical_share": 0.016556291390728478,
+   "preference_margin": 0.031316326530612226
   }
  },
  {
@@ -2064,7 +2075,8 @@
     "mirror_pace": -0.1877551020408163,
     "playful_reframe": -0.45670103092783504
    },
-   "empirical_share": 0
+   "empirical_share": 0,
+   "preference_margin": 0.2498721522637701
   }
  },
  {
@@ -2328,7 +2340,8 @@
     "direct_clarify": -0.113302752293578,
     "playful_reframe": -0.11581632653061219
    },
-   "empirical_share": 0.016556291390728478
+   "empirical_share": 0.016556291390728478,
+   "preference_margin": 0.015091836734693873
   }
  },
  {
@@ -2492,7 +2505,8 @@
     "playful_reframe": 0.30927835051546393,
     "strategic_space": 0.20408163265306123
    },
-   "empirical_share": 0
+   "empirical_share": 0,
+   "preference_margin": 0.00018037518037522515
   }
  }
 ]

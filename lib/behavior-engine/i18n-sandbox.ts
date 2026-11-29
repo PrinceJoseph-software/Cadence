@@ -1,3 +1,4 @@
+import { applyCompletions } from './i18n-completions';
 import type { LanguageCode, PolicyVariableId } from './types';
 
 export interface LocalizedSandboxBundle {
@@ -463,10 +464,10 @@ const EN_BUNDLE: LocalizedSandboxBundle = {
       hedgingDesc: 'How sharply hesitant words like "maybe" or "kind of" reduce Directness.',
       imperativeLabel: 'Imperative Clarity Boost',
       imperativeDesc: 'Directness bonus for clear action-oriented openings.',
-      exclLabel: 'Exclamation Density Weight',
-      exclDesc: 'Weight of exclamation mark frequency on urgency.',
-      capsLabel: 'Uppercase Variance Weight',
-      capsDesc: 'Weight of ALL-CAPS / elevated capitalization ratio.',
+      exclLabel: 'Exclamation Weight',
+      exclDesc: 'Weight of exclamation marks on urgency (saturates after a few).',
+      capsLabel: 'Shouting (All-Caps) Weight',
+      capsDesc: 'Weight of words written entirely in capitals (acronyms excluded).',
       urgLabel: 'Urgency Lexicon Weight',
       urgDesc: 'Weight of high-activation words ("urgent", "deadline", "why").',
       burstLabel: '10-Min Burstiness Weight',
@@ -517,7 +518,7 @@ const EN_BUNDLE: LocalizedSandboxBundle = {
       downloadSimple: 'Download Local Package (.zip)',
       downloadAdvanced: 'Pull Full Python Repo (.zip)',
       healthDescSimple: 'Checks that Cadence is online and lists available goals and settings.',
-      healthDescAdvanced: 'Returns supported contexts, goals, archetypes, default formula weights, and schema info.',
+      healthDescAdvanced: 'Runs an engine self-test and returns contexts, goals, archetypes, default weights, and limits.',
       recDescSimple: 'Sends a short chat history and returns a one-sentence summary plus reply advice.',
       recDescAdvanced: 'Lightweight policy endpoint returning plain 1-sentence insight, suggested reply rules, and 5D state.',
       anaDescSimple: 'Returns the complete breakdown for every message using your custom tuning weights.',
@@ -1485,3 +1486,6 @@ export const SANDBOX_I18N: Record<LanguageCode, LocalizedSandboxBundle> = {
     },
   }),
 };
+
+// Fill strings that would otherwise fall back to English (see i18n-completions.ts).
+Object.assign(SANDBOX_I18N, applyCompletions('SANDBOX', SANDBOX_I18N));

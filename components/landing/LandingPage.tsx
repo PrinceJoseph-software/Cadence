@@ -391,7 +391,7 @@ export function LandingPage() {
                           : 'border-[#E4E7EC] bg-[#FAFBFC] hover:border-slate-300'
                       }`}
                     >
-                      <div className="text-[10px] font-mono uppercase text-slate-600" dir="ltr">
+                      <div className="text-[11px] font-mono uppercase text-slate-600" dir="ltr">
                         {langOpt.code.toUpperCase()}
                       </div>
                       <div className="text-xs font-medium text-slate-950 mt-0.5 truncate">

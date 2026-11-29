@@ -133,6 +133,7 @@ class PolicyEngine:
             expected_utility=utilities[best],
             action_utilities=utilities,
             empirical_share=self.transitions.empirical_share(s),
+            preference_margin=utilities[best] - utilities[ranked[1]] if len(ranked) > 1 else 0.0,
             rules=_RULES_LIBRARY[best],
             diagnostic_summary=summary,
             shift_alerts=self.profiler.detect_shifts(snapshot),

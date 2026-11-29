@@ -18,6 +18,7 @@ import { PlainModeView } from '@/components/behavior-engine/PlainModeView';
 import { PolicyPanel } from '@/components/behavior-engine/PolicyPanel';
 import { RadarChart5D } from '@/components/behavior-engine/RadarChart5D';
 import dynamic from 'next/dynamic';
+import { TRUST_I18N } from '@/lib/behavior-engine/i18n-trust';
 
 // The Python reference files (~100 kB) are only loaded when the repository tab is opened.
 const RepoExplorerView = dynamic(
@@ -95,6 +96,7 @@ function BehaviorWorkbenchInner() {
   );
 
   const [showTuning, setShowTuning] = useState(false);
+  const [showMobileSettings, setShowMobileSettings] = useState(false);
   const [showImport, setShowImport] = useState(false);
 
   // Live simulator composer state
@@ -292,7 +294,7 @@ function BehaviorWorkbenchInner() {
               id="scenario-select"
               value={scenarioId}
               onChange={(e) => handleSelectScenario(e.target.value)}
-              className="text-xs font-medium bg-[#F6F7F9] border border-[#E4E7EC] rounded-lg px-3 py-1.5 text-slate-900 focus:outline-none focus:border-blue-600 cursor-pointer"
+              className="max-w-[60vw] md:max-w-none truncate text-xs font-medium bg-[#F6F7F9] border border-[#E4E7EC] rounded-lg px-3 py-1.5 text-slate-900 focus:outline-none focus:border-blue-600 cursor-pointer"
             >
               {localizedPresets.map((sc) => (
                 <option key={sc.id} value={sc.id}>
@@ -347,7 +349,20 @@ function BehaviorWorkbenchInner() {
           </div>
         </div>
 
-        <div className="flex flex-wrap items-center gap-3">
+        <button
+          type="button"
+          onClick={() => setShowMobileSettings((v) => !v)}
+          aria-expanded={showMobileSettings}
+          aria-controls="workbench-display-settings"
+          className="md:hidden inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium rounded-lg border border-[#E4E7EC] text-slate-700 bg-white cursor-pointer"
+        >
+          <SlidersHorizontal className="w-3.5 h-3.5" />
+          {TRUST_I18N[language].displaySettings}
+        </button>
+        <div
+          id="workbench-display-settings"
+          className={`${showMobileSettings ? 'flex' : 'hidden'} md:flex flex-wrap items-center gap-3`}
+        >
           {/* Language Switcher */}
           <div className="flex items-center gap-1.5">
             <Globe className="w-3.5 h-3.5 text-slate-600 shrink-0" aria-hidden="true" />

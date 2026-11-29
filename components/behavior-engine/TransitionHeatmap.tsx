@@ -144,7 +144,7 @@ export function TransitionHeatmap({ result }: TransitionHeatmapProps) {
                               </div>
                               {!isSimple && (
                                 <div
-                                  className={`text-[10px] ${
+                                  className={`text-[11px] ${
                                     textLight ? 'text-blue-100' : 'text-slate-600'
                                   }`}
                                 >

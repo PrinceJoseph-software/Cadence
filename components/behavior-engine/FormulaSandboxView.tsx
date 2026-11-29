@@ -713,7 +713,7 @@ export function FormulaSandboxView({
                                   ? presetCopy.simpleName
                                   : presetCopy.advancedName}
                               </span>
-                              <span className="font-mono text-[10px] text-slate-500 tabular-nums">
+                              <span className="font-mono text-[11px] text-slate-500 tabular-nums">
                                 {preset.terms.length} {preset.terms.length === 1 ? sbUi.termSingular : sbUi.termsSuffix}
                               </span>
                             </div>

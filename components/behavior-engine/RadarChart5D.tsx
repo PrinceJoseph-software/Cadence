@@ -129,7 +129,7 @@ export function RadarChart5D({
                     y={labelPos.y}
                     textAnchor="middle"
                     dominantBaseline="middle"
-                    className={`text-[10px] font-mono ${
+                    className={`text-[11px] font-mono ${
                       isActive ? 'fill-blue-700 font-semibold' : 'fill-slate-600'
                     }`}
                   >
@@ -235,7 +235,7 @@ export function RadarChart5D({
 
           <table className="w-full text-xs mt-1">
             <thead>
-              <tr className="text-slate-500 font-mono text-[10px] border-b border-slate-100">
+              <tr className="text-slate-500 font-mono text-[11px] border-b border-slate-100">
                 <th className="py-1.5 text-left font-medium">Axis</th>
                 <th className="py-1.5 text-right font-medium">Short</th>
                 <th className="py-1.5 text-right font-medium">Base</th>

@@ -309,6 +309,8 @@ export function ImportModal({ isOpen, onClose, onImport }: ImportModalProps) {
             />
           </div>
 
+          <p className="text-xs text-slate-600">{ix.privacyNote}</p>
+
           {error && (
             <div className="text-xs text-rose-700 bg-rose-50 border border-rose-200 rounded-lg px-3 py-2">
               {error}

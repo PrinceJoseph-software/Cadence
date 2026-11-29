@@ -56,3 +56,4 @@ def test_matches_typescript_engine(case) -> None:
     for action, q in expected["utilities"].items():
         assert rec.action_utilities[action] == pytest.approx(q, abs=TOL)
     assert rec.empirical_share == pytest.approx(expected["empirical_share"], abs=TOL)
+    assert rec.preference_margin == pytest.approx(expected["preference_margin"], abs=TOL)

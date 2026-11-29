@@ -109,6 +109,7 @@ class PolicyRecommendation(BaseModel):
     expected_utility: float
     action_utilities: Dict[ActionStrategy, float]
     empirical_share: float = Field(ge=0.0, le=1.0, default=0.0)
+    preference_margin: float = Field(ge=0.0, default=0.0)
     rules: BehavioralRules
     diagnostic_summary: str
     shift_alerts: List[str] = Field(default_factory=list)

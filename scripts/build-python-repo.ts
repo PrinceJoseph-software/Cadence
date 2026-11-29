@@ -170,6 +170,7 @@ const cases = getCalibrationConversations().map((conv, i) => {
       top_action: r.recommendation?.topAction ?? null,
       utilities: Object.fromEntries((r.recommendation?.rankedActions ?? []).map((a) => [a.action, a.expectedUtility])),
       empirical_share: r.recommendation?.empiricalShare ?? null,
+      preference_margin: r.recommendation?.preferenceMargin ?? null,
     },
   };
 });
