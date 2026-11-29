@@ -1,0 +1,60 @@
+cff-version: 1.2.0
+message: "If you use Cadence, please cite it as below."
+title: "Cadence: transparent conversation-dynamics analysis and reply guidance"
+type: software
+authors:
+  - name: "PrinceJoseph-software"
+repository-code: "https://github.com/PrinceJoseph-software/Cadence"
+license: Apache-2.0
+version: "0.2.0"
+date-released: "2026-11-29"
+keywords:
+  - conversation analysis
+  - emotion recognition
+  - sentiment analysis
+  - markov decision process
+  - linguistic style matching
+  - group dynamics
+references:
+  - type: article
+    title: "GoEmotions: A Dataset of Fine-Grained Emotions"
+    authors:
+      - family-names: Demszky
+        given-names: Dorottya
+    year: 2020
+    conference:
+      name: "ACL 2020"
+  - type: article
+    title: "VADER: A Parsimonious Rule-based Model for Sentiment Analysis of Social Media Text"
+    authors:
+      - family-names: Hutto
+        given-names: C. J.
+      - family-names: Gilbert
+        given-names: Eric
+    year: 2014
+    conference:
+      name: "ICWSM 2014"
+  - type: article
+    title: "MELD: A Multimodal Multi-Party Dataset for Emotion Recognition in Conversations"
+    authors:
+      - family-names: Poria
+        given-names: Soujanya
+    year: 2019
+    conference:
+      name: "ACL 2019"
+  - type: article
+    title: "Towards Emotional Support Dialog Systems"
+    authors:
+      - family-names: Liu
+        given-names: Siyang
+    year: 2021
+    conference:
+      name: "ACL 2021"
+  - type: article
+    title: "Echoes of power: Language effects and power differences in social interaction"
+    authors:
+      - family-names: Danescu-Niculescu-Mizil
+        given-names: Cristian
+    year: 2012
+    conference:
+      name: "WWW 2012"

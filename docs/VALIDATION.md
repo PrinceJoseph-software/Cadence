@@ -78,10 +78,13 @@ judgement mapping between ESConv strategies and Cadence actions.
 
 ## What this does *not* establish
 
-- The labels were written by the same people who designed the features; the corpus is tiny,
-  synthetic and mostly English. These numbers show internal consistency, not real-world validity.
-- Lexicon scores, formula weights, prior pseudo-counts, reward vectors and policy adjustments are
-  still expert judgement. Nothing shows that following a recommendation improves outcomes.
+- The seed-corpus labels (round 1) were written by the same people who designed the features; that
+  corpus is tiny, synthetic and mostly English, so it shows internal consistency only.
+- The public-dataset results (round 2) are English only (MELD is TV dialogue, ESConv is crowd-sourced
+  support chat). Other languages are untested.
+- Prior pseudo-counts, reward vectors and the policy adjustments are still expert judgement. The
+  advice evidence above is an observational association, not a randomised test that following a
+  recommendation improves outcomes.
 
 ## What a real validation needs
 

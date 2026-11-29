@@ -53,10 +53,16 @@ Status of every finding from the independent audit (29 Nov 2026), plus issues fo
 | Graph states not keyboard-accessible; Advanced-mode axe violations | Fixed. |
 | Import dialog: no Escape/focus handling, unlabelled fields, no size limit | Fixed. |
 | API-key "same-origin" exemption was forgeable; rate limiter trusted spoofable XFF entry | Fixed + tests. |
+| Import supported only WhatsApp and one JSON shape | 15 importers with auto-detection, the open Cadence Conversation Format (JSON Schema) and `.cadence.json` export; tests for every format. |
+| Group chats were reduced to one other person | Group view (per-person cards, linguistic coordination, Gini/turn entropy, tension timeline with turning points) and `/api/v1/group`. |
+| Hero text and the first workbench view rendered at opacity 0 until hydration (late LCP) | CSS entrance animation; no entrance fade on the first view; landing preview lazy-loaded. |
+| Workbench had no `<h1>`, toolbar outside landmarks, empty table header | Fixed; axe reports 0 violations. |
 
 ## Known limitations
 
 - The model is a heuristic seed calibration, not a validated instrument (see `VALIDATION.md`).
 - CSP allows `'unsafe-inline'` scripts/styles (required by Next.js without nonces).
 - The rate limiter is per instance; use an edge limiter for multi-instance deployments.
-- Non-English sentiment lexicons are much smaller than English.
+- Non-English sentiment lexicons are much smaller than English, and the learned emotion model is English only.
+- Mobile Lighthouse performance is ~80: every UI language's strings ship in one bundle. Splitting
+  translations per language (loading only the active one) is the next performance step.
