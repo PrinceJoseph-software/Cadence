@@ -35,8 +35,10 @@ export function InfoTooltip({ text, label = 'More information' }: InfoTooltipPro
     <span
       ref={containerRef}
       className="relative inline-flex items-center align-middle"
-      onMouseEnter={() => setOpen(true)}
-      onMouseLeave={() => setOpen(false)}
+      // Hover only for real mice: on touch screens the emulated mouseenter + click used to open
+      // and immediately close the tooltip.
+      onPointerEnter={(e) => e.pointerType === 'mouse' && setOpen(true)}
+      onPointerLeave={(e) => e.pointerType === 'mouse' && setOpen(false)}
     >
       <button
         type="button"
@@ -47,9 +49,12 @@ export function InfoTooltip({ text, label = 'More information' }: InfoTooltipPro
           e.stopPropagation();
           setOpen((prev) => !prev);
         }}
-        onFocus={() => setOpen(true)}
+        onFocus={(e) => {
+          // Open on keyboard focus only; a tap focuses *and* clicks, and the click toggles.
+          if (e.currentTarget.matches(':focus-visible')) setOpen(true);
+        }}
         onBlur={() => setOpen(false)}
-        className="inline-flex items-center justify-center w-4 h-4 rounded-full text-slate-400 hover:text-blue-600 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500 transition-colors cursor-pointer"
+        className="inline-flex items-center justify-center w-6 h-6 -m-1 rounded-full text-slate-500 hover:text-blue-600 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500 transition-colors cursor-pointer"
       >
         <HelpCircle className="w-3.5 h-3.5" />
       </button>

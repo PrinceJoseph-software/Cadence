@@ -42,7 +42,7 @@ export function PolicyPanel({
     <div className="flex flex-col h-full">
       <div className="flex items-start justify-between gap-4 pb-4 border-b border-[#E4E7EC]">
         <div>
-          <div className="text-xs text-slate-500">
+          <div className="text-xs text-slate-600">
             {full.policy.optimalActionHeader} · {t.toolbar.goalTechnical}: {t.goals[recommendation.goal].technical}
             {customPolicyActive && (
               <span className="text-blue-700 font-medium"> · {t.plain.customEquationActive}</span>
@@ -86,24 +86,24 @@ export function PolicyPanel({
       {/* Concrete Tactical Rules */}
       <div className="grid grid-cols-2 gap-4 pt-3.5 mt-3.5 border-t border-[#E4E7EC] text-xs">
         <div>
-          <div className="text-slate-500">{full.policy.targetWordCount}</div>
+          <div className="text-slate-600">{full.policy.targetWordCount}</div>
           <div className="font-mono tabular-nums font-semibold text-slate-950 mt-0.5">
             {recommendation.rules.wordCountRange[0]}–{recommendation.rules.wordCountRange[1]} {full.policy.wordsUnit}
           </div>
         </div>
         <div>
-          <div className="text-slate-500">{full.policy.questionDirective}</div>
+          <div className="text-slate-600">{full.policy.questionDirective}</div>
           <div className="font-semibold text-slate-950 mt-0.5">{questionLabel}</div>
         </div>
         <div className="col-span-2">
-          <div className="text-slate-500">{full.policy.toneCalibration}</div>
+          <div className="text-slate-600">{full.policy.toneCalibration}</div>
           <div className="text-slate-800 mt-0.5">{recommendation.rules.toneCalibration}</div>
         </div>
       </div>
 
       {/* Avoid constraints */}
       <div className="pt-3.5 mt-3.5 border-t border-[#E4E7EC]">
-        <div className="text-xs font-medium text-slate-500 mb-1.5">{t.plain.whatToAvoid}</div>
+        <div className="text-xs font-medium text-slate-600 mb-1.5">{t.plain.whatToAvoid}</div>
         <ul className="space-y-1 text-xs text-slate-700">
           {recommendation.rules.avoidList.map((item, i) => (
             <li key={i} className="flex items-start gap-2">
@@ -117,7 +117,7 @@ export function PolicyPanel({
       {/* Example calibrated framing */}
       <div className="pt-3.5 mt-3.5 border-t border-[#E4E7EC]">
         <div className="flex items-center justify-between gap-2 mb-2">
-          <span className="text-xs font-medium text-slate-500">{t.plain.suggestedReply}</span>
+          <span className="text-xs font-medium text-slate-600">{t.plain.suggestedReply}</span>
           <div className="flex items-center gap-3">
             <button
               type="button"
@@ -146,7 +146,7 @@ export function PolicyPanel({
 
       {/* Expected Utility Ranking across all 6 candidate strategies */}
       <div className="pt-3.5 mt-3.5 border-t border-[#E4E7EC]">
-        <div className="text-xs font-medium text-slate-500 mb-2.5">
+        <div className="text-xs font-medium text-slate-600 mb-2.5">
           {full.policy.candidateUtility}
         </div>
         <div className="space-y-2">
@@ -155,7 +155,7 @@ export function PolicyPanel({
             return (
               <div key={act.action} className="grid grid-cols-12 items-center gap-2 text-xs">
                 <div className="col-span-5 truncate font-medium text-slate-800 flex items-center gap-2">
-                  <span className="font-mono text-[10px] tabular-nums text-slate-400">
+                  <span className="font-mono text-[10px] tabular-nums text-slate-500">
                     0{idx + 1}
                   </span>
                   <span className={idx === 0 ? 'font-semibold text-slate-950 truncate' : 'truncate'}>

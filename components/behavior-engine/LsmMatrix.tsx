@@ -22,7 +22,7 @@ export function LsmMatrix({ snapshot }: LsmMatrixProps) {
           <h2 className="font-display text-sm font-semibold tracking-[-0.01em] text-slate-950">
             {cText.lsmTitle}
           </h2>
-          <p className="text-xs text-slate-500 mt-0.5">
+          <p className="text-xs text-slate-600 mt-0.5">
             {cText.lsmSub}
           </p>
         </div>
@@ -30,7 +30,7 @@ export function LsmMatrix({ snapshot }: LsmMatrixProps) {
           <div className="text-lg font-semibold text-slate-950">
             {(linguistic.lsmScore * 100).toFixed(1)}%
           </div>
-          <div className="text-xs text-slate-500 font-sans">{cText.compositeLsm}</div>
+          <div className="text-xs text-slate-600 font-sans">{cText.compositeLsm}</div>
         </div>
       </div>
 
@@ -65,19 +65,19 @@ export function LsmMatrix({ snapshot }: LsmMatrixProps) {
 
       <div className="grid grid-cols-2 sm:grid-cols-4 gap-4 pt-4 mt-5 border-t border-[#E4E7EC] text-xs">
         <div>
-          <div className="text-slate-500">{cText.hedgingRatio}</div>
+          <div className="text-slate-600">{cText.hedgingRatio}</div>
           <div className="font-mono tabular-nums text-sm font-semibold text-slate-950 mt-0.5" dir="ltr">
             {(linguistic.hedgingRatio * 100).toFixed(1)}%
           </div>
         </div>
         <div>
-          <div className="text-slate-500">{cText.tokenAsymmetry}</div>
+          <div className="text-slate-600">{cText.tokenAsymmetry}</div>
           <div className="font-mono tabular-nums text-sm font-semibold text-slate-950 mt-0.5" dir="ltr">
             {effort.tokenAsymmetry.toFixed(2)}x
           </div>
         </div>
         <div>
-          <div className="text-slate-500">{cText.latencyLabel}</div>
+          <div className="text-slate-600">{cText.latencyLabel}</div>
           <div className="font-mono tabular-nums text-sm font-semibold text-slate-950 mt-0.5" dir="ltr">
             {temporal.deltaSeconds !== null
               ? `${Math.round(temporal.deltaSeconds / 60)}m (${
@@ -87,7 +87,7 @@ export function LsmMatrix({ snapshot }: LsmMatrixProps) {
           </div>
         </div>
         <div>
-          <div className="text-slate-500">{cText.topicShift}</div>
+          <div className="text-slate-600">{cText.topicShift}</div>
           <div className="font-mono tabular-nums text-sm font-semibold text-slate-950 mt-0.5" dir="ltr">
             {(effort.topicShiftScore * 100).toFixed(0)}%
           </div>

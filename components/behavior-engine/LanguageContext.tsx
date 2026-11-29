@@ -1,6 +1,13 @@
 'use client';
 
-import React, { createContext, useCallback, useContext, useMemo, useSyncExternalStore } from 'react';
+import React, {
+  createContext,
+  useCallback,
+  useContext,
+  useEffect,
+  useMemo,
+  useSyncExternalStore,
+} from 'react';
 import {
   LANGUAGE_STORAGE_KEY,
   UI_TRANSLATIONS,
@@ -68,6 +75,13 @@ export function LanguageProvider({ children }: { children: React.ReactNode }) {
     }
     window.dispatchEvent(new Event(CHANGE_EVENT));
   }, []);
+
+  // Keep <html lang> and <html dir> in sync so screen readers use the right voice and
+  // the whole document (including portals and modals) flows right-to-left for Arabic.
+  useEffect(() => {
+    document.documentElement.lang = language;
+    document.documentElement.dir = language === 'ar' ? 'rtl' : 'ltr';
+  }, [language]);
 
   const value = useMemo<LanguageContextValue>(
     () => ({

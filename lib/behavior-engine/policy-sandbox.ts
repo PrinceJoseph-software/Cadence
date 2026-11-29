@@ -439,39 +439,28 @@ export function evaluatePolicyEquation(
     return { totalScore: baseQ, termContributions: [] };
   }
 
-  const stack: Array<{ termIds: string[]; value: number }> = [];
+  // Terms are grouped left to right: '+'/'-' start a new group, '*' multiplies into the current one.
+  // Each term's contribution is its *marginal* effect on the total, so contributions sum to the score.
+  const groups: number[] = [];
+  const termContributions: Array<{ termId: string; contribution: number }> = [];
 
-  for (let i = 0; i < terms.length; i++) {
-    const t = terms[i];
+  for (const t of terms) {
     const rawVar = getRawVariableValue(t.variable, snapshot, baseQ);
     const aff = getActionAffinity(t.variable, action, t.targetAction);
     const termVal = t.coefficient * rawVar * aff;
 
-    if (t.operator === '*') {
-      if (stack.length > 0) {
-        const prev = stack[stack.length - 1];
-        prev.value = prev.value * termVal;
-        prev.termIds.push(t.id);
-      } else {
-        stack.push({ termIds: [t.id], value: termVal });
-      }
+    if (t.operator === '*' && groups.length > 0) {
+      const before = groups[groups.length - 1];
+      groups[groups.length - 1] = before * termVal;
+      termContributions.push({ termId: t.id, contribution: groups[groups.length - 1] - before });
     } else {
       const signed = t.operator === '-' ? -termVal : termVal;
-      stack.push({ termIds: [t.id], value: signed });
+      groups.push(signed);
+      termContributions.push({ termId: t.id, contribution: signed });
     }
   }
 
-  const totalScore = stack.reduce((acc, g) => acc + g.value, 0);
-
-  // Per-term attribution for live inspector display
-  const termContributions = terms.map((t) => {
-    const rawVar = getRawVariableValue(t.variable, snapshot, baseQ);
-    const aff = getActionAffinity(t.variable, action, t.targetAction);
-    const baseVal = t.coefficient * rawVar * aff;
-    const contribution =
-      t.operator === '-' ? -baseVal : t.operator === '*' ? baseVal : baseVal;
-    return { termId: t.id, contribution };
-  });
+  const totalScore = groups.reduce((acc, g) => acc + g, 0);
 
   return { totalScore, termContributions };
 }

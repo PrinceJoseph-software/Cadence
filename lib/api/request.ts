@@ -3,6 +3,7 @@ import { isValidLanguageCode } from '@/lib/behavior-engine/i18n';
 import { parseWhatsAppExport } from '@/lib/behavior-engine/parsers';
 import { sanitizePolicyTerms } from '@/lib/behavior-engine/policy-sandbox';
 import type {
+  ActionStrategyId,
   ContextType,
   EngineConfig,
   MessageEvent,
@@ -30,6 +31,14 @@ export const API_LIMITS = {
 };
 
 const VALID_CONTEXTS = new Set<ContextType>(['casual', 'work', 'conflict', 'deep']);
+const ACTION_IDS: ActionStrategyId[] = [
+  'validate_empathize',
+  'direct_clarify',
+  'mirror_pace',
+  'strategic_space',
+  'deescalate_anchor',
+  'playful_reframe',
+];
 
 export class ApiError extends Error {
   constructor(
@@ -207,8 +216,10 @@ export function parseEngineRequest(body: unknown, idPrefix: string): ParsedEngin
     if (dateOrder !== undefined && !['auto', 'DMY', 'MDY', 'YMD'].includes(dateOrder as string)) {
       throw new ApiError(400, '"dateOrder" must be one of auto, DMY, MDY, YMD.');
     }
+    const otherName = optionalString(body, 'otherName', API_LIMITS.maxNameChars);
     events = parseWhatsAppExport(whatsappText, selfName, context, {
       dateOrder: (dateOrder as 'auto' | 'DMY' | 'MDY' | 'YMD' | undefined) ?? 'auto',
+      otherName,
     });
   } else if (body.messages !== undefined) {
     if (!Array.isArray(body.messages)) throw new ApiError(400, '"messages" must be an array.');
@@ -233,6 +244,13 @@ export function parseEngineRequest(body: unknown, idPrefix: string): ParsedEngin
       if (timestamp !== undefined && !Number.isFinite(new Date(timestamp).getTime())) {
         throw new ApiError(400, `messages[${idx}].timestamp is not a valid ISO-8601 date.`);
       }
+      const strategy = raw.strategy;
+      if (strategy !== undefined && !ACTION_IDS.includes(strategy as ActionStrategyId)) {
+        throw new ApiError(400, `messages[${idx}].strategy is not a valid action strategy.`);
+      }
+      if (strategy !== undefined && raw.sender !== 'self') {
+        throw new ApiError(400, `messages[${idx}].strategy is only allowed on "self" messages.`);
+      }
       const msgContext = raw.context;
       if (msgContext !== undefined && !VALID_CONTEXTS.has(msgContext as ContextType)) {
         throw new ApiError(400, `messages[${idx}].context is not a valid context.`);
@@ -244,6 +262,7 @@ export function parseEngineRequest(body: unknown, idPrefix: string): ParsedEngin
         timestamp: timestamp ?? new Date(baseMs + idx * 5 * 60_000).toISOString(),
         text: raw.text.trim(),
         context: (msgContext as ContextType) ?? context,
+        ...(strategy !== undefined ? { strategy: strategy as ActionStrategyId } : {}),
       };
     });
   }

@@ -39,6 +39,9 @@ export interface MessageEvent {
   timestamp: string; // ISO string
   text: string;
   context: ContextType;
+  /** Optional explicit tag for *your* messages: which reply strategy you used. When absent the
+   *  engine infers it from keywords (a heuristic). */
+  strategy?: ActionStrategyId;
 }
 
 export interface StateVector5D {
@@ -95,6 +98,9 @@ export interface StateSnapshot {
   baseline: StateVector5D;    // S_t^base
   anomaly: StateVector5D;     // S_t^short - S_t^base
   anomalyNorm: number;
+  /** True while the slow baseline is still dominated by the first few messages
+   *  (fewer than BASELINE_MIN_TURNS messages from the other person). */
+  baselineProvisional: boolean;
   driftVelocity: StateVector5D; // dS/dt over sliding window W
   driftNorm: number;
   archetype: ArchetypeId;

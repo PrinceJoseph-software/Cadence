@@ -42,7 +42,7 @@ export function LiveSignalPreview() {
                 className={`text-xs font-medium pb-0.5 border-b-2 transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
                   isSelected
                     ? 'border-slate-950 text-slate-950 font-semibold'
-                    : 'border-transparent text-slate-500 hover:text-slate-900'
+                    : 'border-transparent text-slate-600 hover:text-slate-900'
                 }`}
               >
                 {item.label}
@@ -84,7 +84,7 @@ export function LiveSignalPreview() {
 
       {/* Incoming Turn Strip */}
       <div className="px-5 py-4 border-b border-[#E4E7EC]">
-        <div className="flex items-center justify-between gap-3 text-[11px] font-mono tabular-nums text-slate-500 mb-1.5">
+        <div className="flex items-center justify-between gap-3 text-[11px] font-mono tabular-nums text-slate-600 mb-1.5">
           <span className="uppercase tracking-wider">{active.contextTag}</span>
           <span dir="ltr">{active.latencyLabel}</span>
         </div>
@@ -105,13 +105,13 @@ export function LiveSignalPreview() {
           <>
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 pb-4 border-b border-[#F1F3F6]">
               <div>
-                <div className="text-[11px] uppercase tracking-wider text-slate-500 font-medium">
+                <div className="text-[11px] uppercase tracking-wider text-slate-600 font-medium">
                   {pText.currentRead}
                 </div>
                 <div className="mt-1 text-base font-display font-semibold text-slate-950">
                   {active.simple.mood}
                 </div>
-                <div className="mt-0.5 text-xs text-slate-500">
+                <div className="mt-0.5 text-xs text-slate-600">
                   {active.simple.trend}
                 </div>
               </div>
@@ -127,7 +127,7 @@ export function LiveSignalPreview() {
             </div>
 
             <div>
-              <div className="text-[11px] uppercase tracking-wider text-slate-500 font-medium">
+              <div className="text-[11px] uppercase tracking-wider text-slate-600 font-medium">
                 {pText.plainGuidance}
               </div>
               <p className="mt-1 text-sm text-slate-700 leading-relaxed">
@@ -136,14 +136,14 @@ export function LiveSignalPreview() {
             </div>
 
             <div className="pt-2 border-t border-[#F1F3F6]">
-              <div className="text-[11px] uppercase tracking-wider text-slate-500 font-medium mb-1">
+              <div className="text-[11px] uppercase tracking-wider text-slate-600 font-medium mb-1">
                 {pText.suggestedReply}
               </div>
               <p className="text-sm text-slate-900 bg-[#F6F7F9] rounded-lg px-3.5 py-2.5 leading-relaxed">
                 {active.simple.suggestedReply}
               </p>
-              <p className="mt-2 text-xs text-slate-500 flex items-center gap-1.5">
-                <Check className="w-3.5 h-3.5 text-slate-400 shrink-0" />
+              <p className="mt-2 text-xs text-slate-600 flex items-center gap-1.5">
+                <Check className="w-3.5 h-3.5 text-slate-500 shrink-0" />
                 <span>{active.simple.avoid}</span>
               </p>
             </div>
@@ -152,7 +152,7 @@ export function LiveSignalPreview() {
           <>
             <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 pb-4 border-b border-[#F1F3F6] font-mono tabular-nums">
               <div>
-                <div className="text-[10px] uppercase tracking-wider text-slate-500 font-sans">
+                <div className="text-[10px] uppercase tracking-wider text-slate-600 font-sans">
                   {pText.archetype}
                 </div>
                 <div className="mt-1 text-xs font-semibold text-slate-950 truncate" dir="ltr">
@@ -160,7 +160,7 @@ export function LiveSignalPreview() {
                 </div>
               </div>
               <div>
-                <div className="text-[10px] uppercase tracking-wider text-slate-500 font-sans">
+                <div className="text-[10px] uppercase tracking-wider text-slate-600 font-sans">
                   {pText.policyAction}
                 </div>
                 <div className="mt-1 text-xs font-semibold text-blue-700 truncate" dir="ltr">
@@ -168,7 +168,7 @@ export function LiveSignalPreview() {
                 </div>
               </div>
               <div>
-                <div className="text-[10px] uppercase tracking-wider text-slate-500 font-sans">
+                <div className="text-[10px] uppercase tracking-wider text-slate-600 font-sans">
                   {pText.confidence}
                 </div>
                 <div className="mt-1 text-xs font-semibold text-slate-950" dir="ltr">
@@ -176,7 +176,7 @@ export function LiveSignalPreview() {
                 </div>
               </div>
               <div>
-                <div className="text-[10px] uppercase tracking-wider text-slate-500 font-sans">
+                <div className="text-[10px] uppercase tracking-wider text-slate-600 font-sans">
                   {pText.lsmLabel}
                 </div>
                 <div className="mt-1 text-xs font-semibold text-slate-950" dir="ltr">
@@ -187,7 +187,7 @@ export function LiveSignalPreview() {
 
             {/* 5D State Bars */}
             <div className="space-y-2">
-              <div className="flex items-center justify-between text-[11px] text-slate-500">
+              <div className="flex items-center justify-between text-[11px] text-slate-600">
                 <span className="uppercase tracking-wider font-medium">
                   {pText.vectorTitle}
                 </span>
@@ -217,7 +217,7 @@ export function LiveSignalPreview() {
 
             {/* Equation Readout */}
             <div className="pt-2 border-t border-[#F1F3F6] flex flex-wrap items-center justify-between gap-2 text-xs">
-              <span className="text-slate-500 font-medium">{pText.activeUtilityTerm}</span>
+              <span className="text-slate-600 font-medium">{pText.activeUtilityTerm}</span>
               <code dir="ltr" className="font-mono tabular-nums text-slate-900 bg-[#F6F7F9] px-2.5 py-1 rounded-md">
                 {active.advanced.equation}
               </code>

@@ -25,6 +25,9 @@ export interface WhatsAppParseOptions {
   /** 'auto' (default) inspects the whole file: a first field > 12 ⇒ DMY, a second field > 12 ⇒ MDY,
    *  a 4-digit first field ⇒ YMD. Ambiguous files fall back to DMY when '.' is the separator, else MDY. */
   dateOrder?: DateOrder | 'auto';
+  /** For group chats: analyse only this participant. Messages from anyone who is neither you nor
+   *  this person are dropped (otherwise every non-self sender is merged into one "other"). */
+  otherName?: string;
 }
 
 function splitDate(datePart: string): { parts: number[]; sep: string; firstLen: number } {
@@ -97,8 +100,9 @@ export function parseWhatsAppDateTime(
   return d.toISOString();
 }
 
+/** Participants in order of message count (most active first). */
 export function detectParticipantsFromWhatsApp(rawText: string): string[] {
-  const names = new Set<string>();
+  const names = new Map<string, number>();
   const lines = rawText.split(/\r?\n/);
   for (const line of lines) {
     const match = line.match(WHATSAPP_LINE_REGEX);
@@ -106,11 +110,13 @@ export function detectParticipantsFromWhatsApp(rawText: string): string[] {
       const sender = match[3].trim();
       const body = match[4].trim().toLowerCase();
       if (!SYSTEM_PHRASES.some((s) => body.includes(s))) {
-        names.add(sender);
+        names.set(sender, (names.get(sender) ?? 0) + 1);
       }
     }
   }
-  return Array.from(names);
+  return Array.from(names.entries())
+    .sort((a, b) => b[1] - a[1])
+    .map(([name]) => name);
 }
 
 export function parseWhatsAppExport(
@@ -126,6 +132,7 @@ export function parseWhatsAppExport(
   const lines = rawText.split(/\r?\n/);
   const events: MessageEvent[] = [];
   const normalizedSelf = selfName.trim().toLowerCase();
+  const normalizedOther = options.otherName?.trim().toLowerCase() || null;
   let lastTimestamp: string | null = null;
   let lastWasSystem = false;
 
@@ -142,6 +149,10 @@ export function parseWhatsAppExport(
       lastWasSystem = false;
       const senderName = rawSender.trim();
       const isSelf = senderName.toLowerCase() === normalizedSelf;
+      if (normalizedOther && !isSelf && senderName.toLowerCase() !== normalizedOther) {
+        lastWasSystem = true; // also swallow this message's continuation lines
+        continue;
+      }
       // An unparseable date keeps the message in place (previous timestamp) instead of "now".
       const timestamp: string =
         parseWhatsAppDateTime(datePart, timePart, order) ?? lastTimestamp ?? new Date(0).toISOString();

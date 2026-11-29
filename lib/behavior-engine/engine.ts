@@ -10,6 +10,7 @@ import {
   parseTimestampMs,
   tokenize,
 } from './extractors';
+import { RULE_VARIANTS } from './i18n-rule-variants';
 import { classifyTrend, hasLatencySpike, hasMoodAnomaly } from './signals';
 import { normalizeEngineConfig } from './validation';
 import { UI_TRANSLATIONS, isValidLanguageCode } from './i18n';
@@ -19,7 +20,7 @@ import {
   buildLocalizedDiagnosticSummary,
 } from './i18n-engine-extra';
 import { OPENNESS_MARKERS } from './lexicons';
-import { DEFAULT_SANDBOX_TERMS, evaluatePolicyEquation } from './policy-sandbox';
+import { evaluatePolicyEquation } from './policy-sandbox';
 import type {
   ActionEvaluation,
   ActionStrategyId,
@@ -228,6 +229,10 @@ function vectorNorm(v: StateVector5D): number {
  * of being confidently assigned by direction alone, as cosine similarity did.
  */
 export const ARCHETYPE_SIGMA = 0.25;
+
+/** Messages needed before the slow baseline (α_base = 0.05) is no longer mostly the first message:
+ *  after 10 turns the first observation still carries 0.95⁹ ≈ 63 % of the baseline weight. */
+export const BASELINE_MIN_TURNS = 10;
 
 function squaredDistance(a: StateVector5D, b: StateVector5D): number {
   const va = toArray(a);
@@ -745,7 +750,16 @@ function buildRulesForAction(
   }
 
   if (language !== 'en') {
-    const loc = LOCALIZED_RULES[language][action];
+    const loc = { ...LOCALIZED_RULES[language][action] };
+    const variants = RULE_VARIANTS[language];
+    // Apply the same state-dependent branches as the English rules above.
+    if (action === 'validate_empathize' && !(shortTerm.arousal > 0.35)) {
+      loc.toneCalibration = variants.validateCalmTone;
+    } else if (action === 'strategic_space' && !(temporal.latencyZScore > 0.8)) {
+      loc.questionRationale = variants.spaceDefaultRationale;
+    } else if (action === 'playful_reframe' && !(driftVelocity.valence < -0.1)) {
+      loc.toneCalibration = variants.playfulUpbeatTone;
+    }
     return {
       wordCountRange: base.wordCountRange,
       askQuestion: base.askQuestion,
@@ -956,6 +970,12 @@ export function runBehaviorEngine(
   // Normalise timestamps once. Invalid timestamps never reach the maths (they used to turn every
   // later state into NaN): they inherit the previous valid timestamp in input order and are reported.
   const inContext = messages.filter((m) => m && m.context === context && typeof m.text === 'string');
+  const otherContexts = messages.length - inContext.length;
+  if (otherContexts > 0) {
+    warnings.push(
+      `${otherContexts} message(s) belong to a different context than "${context}" and were not analysed.`
+    );
+  }
   const parsedTimes = inContext.map((m) => parseTimestampMs(m.timestamp));
   const firstValid = parsedTimes.find((t) => t !== null) ?? 0;
   let carry: number = firstValid;
@@ -1000,7 +1020,10 @@ export function runBehaviorEngine(
 
     if (msg.sender === 'self') {
       selfMessagesCount += 1;
-      pendingSelfAction = inferSelfActionStrategy(msg, lastOtherSnapshot, tokens);
+      pendingSelfAction =
+        msg.strategy && (ACTION_STRATEGIES as string[]).includes(msg.strategy)
+          ? msg.strategy
+          : inferSelfActionStrategy(msg, lastOtherSnapshot, tokens);
       observeMessage(featureState, msg, ts, tokens);
       continue;
     }
@@ -1083,6 +1106,7 @@ export function runBehaviorEngine(
       baseline,
       anomaly,
       anomalyNorm: vectorNorm(anomaly),
+      baselineProvisional: snapshots.length + 1 < BASELINE_MIN_TURNS,
       driftVelocity,
       driftNorm: vectorNorm(driftVelocity),
       archetype,
@@ -1166,7 +1190,8 @@ export function runBehaviorEngine(
 
   const customTerms = config.customPolicyTerms;
   const customPolicyActive = Array.isArray(customTerms) && customTerms.length > 0;
-  const effectivePolicyTerms = customPolicyActive ? customTerms : DEFAULT_SANDBOX_TERMS;
+  // Empty when no custom equation is active: ranking then uses Q(s, a) + documented regularisers.
+  const effectivePolicyTerms = customPolicyActive ? customTerms : [];
 
   let recommendation: PolicyRecommendation | null = null;
   if (latestSnapshot) {

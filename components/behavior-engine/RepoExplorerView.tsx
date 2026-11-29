@@ -54,7 +54,7 @@ export function RepoExplorerView() {
               <InfoTooltip text={full.tooltips.codeAndMath} label="About Codebase" />
             )}
           </h2>
-          <p className="text-xs text-slate-500 mt-1">
+          <p className="text-xs text-slate-600 mt-1">
             {isSimple
               ? `Browse or download all ${PYTHON_REPO_FILES.length} source files to run Cadence privately on your own computer.`
               : `${PYTHON_REPO_FILES.length} complete files · FastAPI + SQLAlchemy 2.0 + Pydantic v2 + Rich CLI + Pytest suite`}
@@ -75,7 +75,7 @@ export function RepoExplorerView() {
         {/* File Tree */}
         <div className="lg:col-span-4 bg-white border border-[#E4E7EC] rounded-xl overflow-hidden">
           <div className="p-3.5 border-b border-[#E4E7EC] flex items-center gap-2">
-            <FolderTree className="w-4 h-4 text-slate-500 shrink-0" />
+            <FolderTree className="w-4 h-4 text-slate-600 shrink-0" />
             <input
               type="text"
               value={filter}
@@ -99,13 +99,13 @@ export function RepoExplorerView() {
                   {file.language === 'python' ? (
                     <FileCode2
                       className={`w-4 h-4 shrink-0 mt-0.5 ${
-                        isSelected ? 'text-blue-600' : 'text-slate-400'
+                        isSelected ? 'text-blue-600' : 'text-slate-500'
                       }`}
                     />
                   ) : (
                     <FileText
                       className={`w-4 h-4 shrink-0 mt-0.5 ${
-                        isSelected ? 'text-blue-600' : 'text-slate-400'
+                        isSelected ? 'text-blue-600' : 'text-slate-500'
                       }`}
                     />
                   )}
@@ -117,7 +117,7 @@ export function RepoExplorerView() {
                     >
                       {file.path}
                     </div>
-                    <div className="text-[11px] text-slate-500 truncate mt-0.5">
+                    <div className="text-[11px] text-slate-600 truncate mt-0.5">
                       {file.summary}
                     </div>
                   </div>
@@ -134,7 +134,7 @@ export function RepoExplorerView() {
               <div className="font-mono text-xs font-semibold text-slate-950 truncate">
                 behavior-engine/{activeFile.path}
               </div>
-              <div className="text-xs text-slate-500 truncate mt-0.5">
+              <div className="text-xs text-slate-600 truncate mt-0.5">
                 {activeFile.summary}
               </div>
             </div>

@@ -46,7 +46,7 @@ export function DriftTrajectoryChart({ snapshots }: DriftTrajectoryChartProps) {
 
   if (snapshots.length === 0) {
     return (
-      <div className="flex items-center justify-center h-48 text-sm text-slate-500">
+      <div className="flex items-center justify-center h-48 text-sm text-slate-600">
         {full.plainExtra.emptyBody}
       </div>
     );
@@ -83,7 +83,7 @@ export function DriftTrajectoryChart({ snapshots }: DriftTrajectoryChartProps) {
           <h2 className="font-display text-sm font-semibold tracking-[-0.01em] text-slate-950">
             {cText.driftTitle}
           </h2>
-          <p className="text-xs text-slate-500 mt-0.5">
+          <p className="text-xs text-slate-600 mt-0.5">
             {cText.driftSub}
           </p>
         </div>
@@ -116,7 +116,7 @@ export function DriftTrajectoryChart({ snapshots }: DriftTrajectoryChartProps) {
             className={`px-2.5 py-1 text-xs font-medium rounded-md border transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
               showBaselineOverlay
                 ? 'bg-[#F1F3F6] text-slate-950 border-slate-300'
-                : 'bg-white text-slate-500 border-[#E4E7EC]'
+                : 'bg-white text-slate-600 border-[#E4E7EC]'
             }`}
           >
             {cText.baselineOverlay}

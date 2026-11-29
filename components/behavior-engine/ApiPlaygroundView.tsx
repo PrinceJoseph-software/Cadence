@@ -141,7 +141,7 @@ export function ApiPlaygroundView({
               <InfoTooltip text={full.tooltips.connectApi} label={full.apiPlayground.titleSimple} />
             )}
           </h1>
-          <p className="text-xs text-slate-500 mt-1">
+          <p className="text-xs text-slate-600 mt-1">
             {isSimple ? full.apiPlayground.subtitleSimple : full.apiPlayground.subtitleAdvanced}
           </p>
         </div>
@@ -289,7 +289,7 @@ uvicorn behavior_engine.interfaces.api:app --reload --port 8000`}
               <h2 className="font-display text-sm font-semibold tracking-[-0.01em] text-slate-950">
                 {full.apiPlayground.responseTitle}
               </h2>
-              <p className="text-xs text-slate-500 mt-0.5">
+              <p className="text-xs text-slate-600 mt-0.5">
                 {apiExtra.responseSub}
               </p>
             </div>

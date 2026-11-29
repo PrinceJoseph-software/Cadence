@@ -58,7 +58,7 @@ function WeightSlider({
           className="w-20 text-right font-mono tabular-nums text-xs border border-[#E4E7EC] rounded-md px-2 py-1 bg-[#F6F7F9] text-slate-950 focus:outline-none focus:border-blue-600"
         />
       </div>
-      <p className="text-xs text-slate-500 mt-1 mb-2 leading-relaxed">{description}</p>
+      <p className="text-xs text-slate-600 mt-1 mb-2 leading-relaxed">{description}</p>
       <input
         type="range"
         min={min}
@@ -185,7 +185,7 @@ export function FormulaLabView({ config, result, onChangeConfig }: FormulaLabVie
                   <InfoTooltip text={full.tooltips.formulaTuning} label={full.formulaLab.titleSimple} />
                 )}
               </h1>
-              <p className="text-xs text-slate-500 mt-1">
+              <p className="text-xs text-slate-600 mt-1">
                 {isSimple ? full.formulaLab.subtitleSimple : full.formulaLab.subtitleAdvanced}
               </p>
             </div>
@@ -219,7 +219,7 @@ export function FormulaLabView({ config, result, onChangeConfig }: FormulaLabVie
           {latest && result.recommendation && (
             <div className="bg-white border border-[#E4E7EC] rounded-xl grid grid-cols-1 md:grid-cols-3 divide-y md:divide-y-0 md:divide-x divide-[#E4E7EC] text-xs">
               <div className="p-5">
-                <div className="text-slate-500">
+                <div className="text-slate-600">
                   {isSimple ? fl.latestSummarySimple : `${fl.liveObsAdvanced}_${latest.stepIndex}`}
                 </div>
                 {isSimple ? (
@@ -235,7 +235,7 @@ export function FormulaLabView({ config, result, onChangeConfig }: FormulaLabVie
                 )}
               </div>
               <div className="p-5">
-                <div className="text-slate-500">
+                <div className="text-slate-600">
                   {isSimple ? fl.detectedVibeSimple : fl.resultingArchetypeAdvanced}
                 </div>
                 <div className="font-display text-sm font-semibold text-blue-700 mt-1.5">
@@ -245,7 +245,7 @@ export function FormulaLabView({ config, result, onChangeConfig }: FormulaLabVie
                 </div>
               </div>
               <div className="p-5">
-                <div className="text-slate-500">
+                <div className="text-slate-600">
                   {isSimple ? fl.bestMoveSimple : fl.optimalPolicyAdvanced}
                 </div>
                 <div className="font-display text-sm font-semibold text-slate-950 mt-1.5">
@@ -471,7 +471,7 @@ export function FormulaLabView({ config, result, onChangeConfig }: FormulaLabVie
                   <div className="text-xs font-semibold text-slate-800 mb-1">
                     {full.formulaLab.rewardHeader}
                   </div>
-                  <p className="text-[11px] text-slate-500 mb-2.5">
+                  <p className="text-[11px] text-slate-600 mb-2.5">
                     {full.formulaLab.rewardDesc}
                   </p>
                   <div className="space-y-2">

@@ -89,7 +89,7 @@ export function BrandIdentityShowcase() {
                           ? 'bg-white text-slate-950'
                           : 'bg-slate-950 text-white'
                         : isDarkStage
-                          ? 'text-slate-400 hover:text-white'
+                          ? 'text-slate-500 hover:text-white'
                           : 'text-slate-600 hover:text-slate-950'
                     }`}
                   >
@@ -109,7 +109,7 @@ export function BrandIdentityShowcase() {
                       ? 'border-blue-500/60 text-blue-300 bg-blue-950/40'
                       : 'border-blue-200 text-blue-700 bg-blue-50'
                     : isDarkStage
-                      ? 'border-slate-800 text-slate-400 hover:text-white'
+                      ? 'border-slate-800 text-slate-500 hover:text-white'
                       : 'border-[#E4E7EC] text-slate-600 hover:text-slate-950 bg-white'
                 }`}
               >
@@ -151,7 +151,7 @@ export function BrandIdentityShowcase() {
             <div
               dir="ltr"
               className={`text-xs font-mono tabular-nums ${
-                isDarkStage ? 'text-slate-400' : 'text-slate-500'
+                isDarkStage ? 'text-slate-500' : 'text-slate-600'
               }`}
             >
               {bText.specLine}
@@ -199,7 +199,7 @@ export function BrandIdentityShowcase() {
         {/* Right Geometry Spec */}
         <div className="lg:col-span-5 p-8 sm:p-10 flex flex-col justify-between">
           <div>
-            <p className="text-[11px] font-mono uppercase tracking-[0.14em] text-slate-500">
+            <p className="text-[11px] font-mono uppercase tracking-[0.14em] text-slate-600">
               {bText.eyebrow}
             </p>
             <h3 className="mt-2 font-display text-2xl font-bold tracking-[-0.025em] text-slate-950">
@@ -213,19 +213,19 @@ export function BrandIdentityShowcase() {
           <div className="mt-7 space-y-3.5 text-xs border-t border-[#F1F3F6] pt-6">
             <div className="flex items-start justify-between gap-4">
               <span className="font-medium text-slate-950">{bText.row1}</span>
-              <span dir="ltr" className="font-mono text-slate-500 text-right tabular-nums">
+              <span dir="ltr" className="font-mono text-slate-600 text-right tabular-nums">
                 r 12.75 · 318° → 130° · #0F172A
               </span>
             </div>
             <div className="flex items-start justify-between gap-4">
               <span className="font-medium text-slate-950">{bText.row2}</span>
-              <span dir="ltr" className="font-mono text-slate-500 text-right tabular-nums">
+              <span dir="ltr" className="font-mono text-slate-600 text-right tabular-nums">
                 r 7.00 · 230° → 42° · #2563EB
               </span>
             </div>
             <div className="flex items-start justify-between gap-4">
               <span className="font-medium text-slate-950">{bText.row3}</span>
-              <span dir="ltr" className="font-mono text-slate-500 text-right tabular-nums">
+              <span dir="ltr" className="font-mono text-slate-600 text-right tabular-nums">
                 {bText.row3Val}
               </span>
             </div>

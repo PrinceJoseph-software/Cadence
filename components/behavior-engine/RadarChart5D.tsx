@@ -64,7 +64,7 @@ export function RadarChart5D({
           <h2 className="font-display text-sm font-semibold tracking-[-0.01em] text-slate-950">
             {cText.radarTitle}
           </h2>
-          <p className="text-xs text-slate-500 mt-0.5">
+          <p className="text-xs text-slate-600 mt-0.5">
             {cText.radarSub}
           </p>
         </div>
@@ -235,7 +235,7 @@ export function RadarChart5D({
 
           <table className="w-full text-xs mt-1">
             <thead>
-              <tr className="text-slate-400 font-mono text-[10px] border-b border-slate-100">
+              <tr className="text-slate-500 font-mono text-[10px] border-b border-slate-100">
                 <th className="py-1.5 text-left font-medium">Axis</th>
                 <th className="py-1.5 text-right font-medium">Short</th>
                 <th className="py-1.5 text-right font-medium">Base</th>
@@ -258,7 +258,7 @@ export function RadarChart5D({
                     }`}
                   >
                     <td className="py-2 font-sans font-medium text-slate-700">
-                      <span className="font-mono text-slate-400 mr-1.5">{ax.symbol}</span>
+                      <span className="font-mono text-slate-500 mr-1.5">{ax.symbol}</span>
                       {ax.label}
                     </td>
                     <td
@@ -273,7 +273,7 @@ export function RadarChart5D({
                       {s >= 0 ? '+' : ''}
                       {s.toFixed(2)}
                     </td>
-                    <td className="py-2 text-right text-slate-500">
+                    <td className="py-2 text-right text-slate-600">
                       {b >= 0 ? '+' : ''}
                       {b.toFixed(2)}
                     </td>
@@ -283,7 +283,7 @@ export function RadarChart5D({
                           ? 'text-emerald-600'
                           : d < -0.05
                             ? 'text-amber-700'
-                            : 'text-slate-400'
+                            : 'text-slate-500'
                       }`}
                     >
                       {d >= 0 ? '+' : ''}

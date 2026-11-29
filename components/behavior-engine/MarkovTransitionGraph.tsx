@@ -2,6 +2,9 @@
 
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import * as d3 from 'd3';
+// d3's package.json declares sideEffects:false, so bundlers may drop the prototype patch that adds
+// selection.transition(); import it explicitly.
+import 'd3-transition';
 import { RotateCcw } from 'lucide-react';
 import { useComplexityMode } from '@/components/behavior-engine/ComplexityModeContext';
 import { useLanguage } from '@/components/behavior-engine/LanguageContext';
@@ -763,7 +766,7 @@ export function MarkovTransitionGraph({
               ? t.sandbox.graphTitleSimplified
               : t.sandbox.graphTitleTechnical}
           </h2>
-          <p className="text-xs text-slate-500 mt-0.5">
+          <p className="text-xs text-slate-600 mt-0.5">
             {isSimple
               ? t.sandbox.graphSubtitleSimplified
               : t.sandbox.graphSubtitleTechnical}
@@ -833,7 +836,7 @@ export function MarkovTransitionGraph({
 
       {/* D3 Interactive SVG Canvas */}
       <div className="relative bg-[#FAFBFD] border border-[#E4E7EC] rounded-xl overflow-hidden">
-        <div className="flex flex-wrap items-center justify-between gap-2 px-4 py-2 border-b border-[#EEF2F6] bg-white/70 text-[11px] text-slate-500">
+        <div className="flex flex-wrap items-center justify-between gap-2 px-4 py-2 border-b border-[#EEF2F6] bg-white/70 text-[11px] text-slate-600">
           <div className="flex items-center gap-2">
             <span>
               {isSimple ? gText.nodeShareSimple : gText.nodeShareAdvanced}
@@ -904,7 +907,7 @@ export function MarkovTransitionGraph({
               {!isSimple && (
                 <>
                   <span aria-hidden="true">·</span>
-                  <span className="text-slate-500" dir="ltr">N={hoveredEdge.empiricalCount}</span>
+                  <span className="text-slate-600" dir="ltr">N={hoveredEdge.empiricalCount}</span>
                 </>
               )}
             </div>
@@ -915,7 +918,7 @@ export function MarkovTransitionGraph({
                 : `${t.archetypes[activeFocusState].shortLabel} → π: ${focusedActionLabel}`}
             </span>
           )}
-          <span className="font-mono tabular-nums text-slate-500">
+          <span className="font-mono tabular-nums text-slate-600">
             {linksMeta.length} {gText.transitionsShown}
           </span>
         </div>
@@ -929,7 +932,7 @@ export function MarkovTransitionGraph({
             className="bg-[#F6F7F9] rounded-lg px-3.5 py-2.5 flex items-center justify-between gap-2"
           >
             <div className="min-w-0">
-              <div className="text-[11px] text-slate-500 truncate">
+              <div className="text-[11px] text-slate-600 truncate">
                 {t.archetypes[activeFocusState].shortLabel} →
               </div>
               <div className="font-medium text-slate-950 truncate">{item.label}</div>
@@ -939,7 +942,7 @@ export function MarkovTransitionGraph({
                 {(item.prob * 100).toFixed(1)}%
               </div>
               {!isSimple && (
-                <div className="text-[10px] text-slate-500">N={item.count}</div>
+                <div className="text-[10px] text-slate-600">N={item.count}</div>
               )}
             </div>
           </div>

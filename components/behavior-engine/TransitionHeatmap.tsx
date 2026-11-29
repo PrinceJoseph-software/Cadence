@@ -60,7 +60,7 @@ export function TransitionHeatmap({ result }: TransitionHeatmapProps) {
                 />
               )}
             </h2>
-            <p className="text-xs text-slate-500 mt-1">
+            <p className="text-xs text-slate-600 mt-1">
               {isSimple
                 ? full.transitions.subtitleSimple
                 : `${full.transitions.subtitleAdvanced} (λ = ${transitions.laplaceAlpha.toFixed(2)} · N = ${transitions.totalObservedTransitions})`}
@@ -102,7 +102,7 @@ export function TransitionHeatmap({ result }: TransitionHeatmapProps) {
             <table className="w-full border-collapse text-xs">
               <thead>
                 <tr>
-                  <th className="py-2 pr-3 text-left text-slate-500 font-medium">
+                  <th className="py-2 pr-3 text-left text-slate-600 font-medium">
                     {isSimple ? trExtra.fromToSimple : trExtra.fromToAdvanced}
                   </th>
                   {ARCHETYPE_IDS.map((to) => (
@@ -145,7 +145,7 @@ export function TransitionHeatmap({ result }: TransitionHeatmapProps) {
                               {!isSimple && (
                                 <div
                                   className={`text-[10px] ${
-                                    textLight ? 'text-blue-100' : 'text-slate-500'
+                                    textLight ? 'text-blue-100' : 'text-slate-600'
                                   }`}
                                 >
                                   N={empCount}
@@ -161,7 +161,7 @@ export function TransitionHeatmap({ result }: TransitionHeatmapProps) {
               </tbody>
             </table>
             {isSimple && (
-              <p className="text-xs text-slate-500 mt-4 pt-3 border-t border-[#F1F3F6]">
+              <p className="text-xs text-slate-600 mt-4 pt-3 border-t border-[#F1F3F6]">
                 {trExtra.simpleOutcomeHint}
               </p>
             )}
@@ -174,7 +174,7 @@ export function TransitionHeatmap({ result }: TransitionHeatmapProps) {
                 <h3 className="font-display text-sm font-semibold text-slate-900">
                   {full.transitions.rewardTitle}
                 </h3>
-                <p className="text-xs text-slate-500 mt-0.5 mb-3">
+                <p className="text-xs text-slate-600 mt-0.5 mb-3">
                   {full.transitions.rewardSubtitle}
                 </p>
 
@@ -226,7 +226,7 @@ export function TransitionHeatmap({ result }: TransitionHeatmapProps) {
           <h2 className="font-display text-base font-semibold tracking-[-0.01em] text-slate-950">
             {isSimple ? trExtra.ledgerSimple : trExtra.ledgerAdvanced}
           </h2>
-          <p className="text-xs text-slate-500 mt-0.5">
+          <p className="text-xs text-slate-600 mt-0.5">
             {isSimple ? trExtra.ledgerSubSimple : trExtra.ledgerSubAdvanced}
           </p>
         </div>
@@ -234,7 +234,7 @@ export function TransitionHeatmap({ result }: TransitionHeatmapProps) {
         <div className="overflow-x-auto pt-2">
           <table className="w-full text-xs">
             <thead>
-              <tr className="text-slate-500 border-b border-slate-200 font-mono text-[11px]">
+              <tr className="text-slate-600 border-b border-slate-200 font-mono text-[11px]">
                 <th className="py-2 text-left font-medium">
                   {isSimple ? trExtra.colTurn : trExtra.colStep}
                 </th>

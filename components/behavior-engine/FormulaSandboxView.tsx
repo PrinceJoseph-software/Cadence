@@ -344,12 +344,13 @@ export function FormulaSandboxView({
       },
       driftVelocity: {
         ...baseSnap.driftVelocity,
-        valence: Number(((simValence - baseSnap.baseline.valence) * 0.35).toFixed(3)),
-        arousal: Number(((simArousal - baseSnap.baseline.arousal) * 0.35).toFixed(3)),
+        valence: Number(((simValence - baseSnap.baseline.valence) * result.config.alphaShort).toFixed(3)),
+        arousal: Number(((simArousal - baseSnap.baseline.arousal) * result.config.alphaShort).toFixed(3)),
       },
     };
   }, [
     result.latestSnapshot,
+    result.config.alphaShort,
     simArchetype,
     simArousal,
     simDirectness,
@@ -631,7 +632,7 @@ export function FormulaSandboxView({
                 />
               )}
             </h1>
-            <p className="text-xs text-slate-500 mt-1 max-w-2xl">
+            <p className="text-xs text-slate-600 mt-1 max-w-2xl">
               {isSimple
                 ? t.sandbox.subtitleSimplified
                 : t.sandbox.subtitleTechnical}
@@ -671,7 +672,7 @@ export function FormulaSandboxView({
                   </span>
                 </span>
                 <ChevronDown
-                  className={`w-3.5 h-3.5 text-slate-500 transition-transform ${
+                  className={`w-3.5 h-3.5 text-slate-600 transition-transform ${
                     presetMenuOpen ? 'rotate-180' : ''
                   }`}
                 />
@@ -683,7 +684,7 @@ export function FormulaSandboxView({
                   aria-label={t.sandbox.presetLibrary}
                   className="absolute right-0 mt-2 w-80 sm:w-96 bg-white border border-[#E4E7EC] rounded-xl shadow-lg p-1.5 z-30 max-h-[380px] overflow-y-auto"
                 >
-                  <div className="px-3 py-2 border-b border-[#F1F3F6] text-[11px] font-medium text-slate-500">
+                  <div className="px-3 py-2 border-b border-[#F1F3F6] text-[11px] font-medium text-slate-600">
                     {isSimple
                       ? sbUi.choosePresetSimple
                       : sbUi.choosePresetAdvanced}
@@ -712,11 +713,11 @@ export function FormulaSandboxView({
                                   ? presetCopy.simpleName
                                   : presetCopy.advancedName}
                               </span>
-                              <span className="font-mono text-[10px] text-slate-400 tabular-nums">
+                              <span className="font-mono text-[10px] text-slate-500 tabular-nums">
                                 {preset.terms.length} {preset.terms.length === 1 ? sbUi.termSingular : sbUi.termsSuffix}
                               </span>
                             </div>
-                            <p className="text-[11px] text-slate-500 mt-0.5 leading-snug">
+                            <p className="text-[11px] text-slate-600 mt-0.5 leading-snug">
                               {presetCopy.summary}
                             </p>
                           </div>
@@ -846,7 +847,7 @@ export function FormulaSandboxView({
 
         {/* Active Preset Summary Line */}
         {activePresetCopy && (
-          <div className="pt-3 border-t border-[#F1F3F6] flex flex-wrap items-center justify-between gap-2 text-xs text-slate-500">
+          <div className="pt-3 border-t border-[#F1F3F6] flex flex-wrap items-center justify-between gap-2 text-xs text-slate-600">
             <span>
               <span className="font-medium text-slate-800">
                 {isSimple ? activePresetCopy.simpleName : activePresetCopy.advancedName}:
@@ -870,7 +871,7 @@ export function FormulaSandboxView({
                   ? t.sandbox.simPanelTitleSimplified
                   : t.sandbox.simPanelTitleTechnical}
               </h2>
-              <p className="text-xs text-slate-500 mt-0.5">
+              <p className="text-xs text-slate-600 mt-0.5">
                 {isSimple ? sbUi.simDescSimple : sbUi.simDescAdvanced}
               </p>
             </div>
@@ -985,7 +986,7 @@ export function FormulaSandboxView({
                 <span className="font-semibold text-slate-900">
                   {isSimple ? sbUi.rolloutSimple : sbUi.rolloutAdvanced} ({t.archetypes[simArchetype].shortLabel})
                 </span>
-                <span className="text-slate-500">
+                <span className="text-slate-600">
                   {t.archetypes.receptive_warm.shortLabel} / {t.archetypes.volatile_high_arousal.shortLabel}
                 </span>
               </div>
@@ -1000,7 +1001,7 @@ export function FormulaSandboxView({
                       key={idx}
                       className="bg-[#F6F7F9] rounded-lg px-3.5 py-2.5 space-y-1"
                     >
-                      <div className="flex items-center justify-between font-mono tabular-nums text-[11px] text-slate-500">
+                      <div className="flex items-center justify-between font-mono tabular-nums text-[11px] text-slate-600">
                         <span>{isSimple ? `${sbUi.turnPrefix}${idx + 1}` : `t+${idx + 1}`}</span>
                         <span className="text-slate-900 font-semibold font-sans">
                           {t.archetypes[topNext].shortLabel}
@@ -1029,7 +1030,7 @@ export function FormulaSandboxView({
                 ? t.sandbox.variablesTitleSimplified
                 : t.sandbox.variablesTitleTechnical}
             </h2>
-            <p className="text-xs text-slate-500 mt-0.5">
+            <p className="text-xs text-slate-600 mt-0.5">
               {isSimple ? sbUi.dragHintSimple : sbUi.dragHintAdvanced}
             </p>
           </div>
@@ -1078,7 +1079,7 @@ export function FormulaSandboxView({
                 >
                   <div className="flex items-start justify-between gap-2">
                     <div className="flex items-start gap-2 min-w-0">
-                      <GripVertical className="w-3.5 h-3.5 text-slate-400 mt-0.5 shrink-0" />
+                      <GripVertical className="w-3.5 h-3.5 text-slate-500 mt-0.5 shrink-0" />
                       <div className="min-w-0">
                         <div className="flex items-center gap-2 flex-wrap">
                           <span className="text-xs font-semibold text-slate-950">
@@ -1090,7 +1091,7 @@ export function FormulaSandboxView({
                             </span>
                           )}
                         </div>
-                        <p className="text-[11px] text-slate-500 mt-0.5 leading-snug">
+                        <p className="text-[11px] text-slate-600 mt-0.5 leading-snug">
                           {isSimple ? varCopy.simpleDesc : varCopy.advancedDesc}
                         </p>
                       </div>
@@ -1106,7 +1107,7 @@ export function FormulaSandboxView({
                     </button>
                   </div>
 
-                  <div className="flex items-center justify-between text-[11px] font-mono tabular-nums text-slate-500 mt-2 pl-5.5">
+                  <div className="flex items-center justify-between text-[11px] font-mono tabular-nums text-slate-600 mt-2 pl-5.5">
                     <span>
                       {simulationEnabled
                         ? sbUi.simulatedShort
@@ -1138,11 +1139,11 @@ export function FormulaSandboxView({
                     ? t.sandbox.equationTitleSimplified
                     : t.sandbox.equationTitleTechnical}
                 </h2>
-                <p className="text-xs text-slate-500 mt-0.5">
+                <p className="text-xs text-slate-600 mt-0.5">
                   {isSimple ? sbUi.dropSubSimple : sbUi.dragHintAdvanced}
                 </p>
               </div>
-              <span className="font-mono tabular-nums text-xs text-slate-500">
+              <span className="font-mono tabular-nums text-xs text-slate-600">
                 {draftTerms.length} {draftTerms.length === 1 ? sbUi.termSingular : sbUi.termsSuffix}
               </span>
             </div>
@@ -1179,7 +1180,7 @@ export function FormulaSandboxView({
                   <p className="text-sm font-medium text-slate-700">
                     {isSimple ? sbUi.dropHintSimple : sbUi.dropHintAdvanced}
                   </p>
-                  <p className="text-xs text-slate-500 mt-1">
+                  <p className="text-xs text-slate-600 mt-1">
                     {isSimple ? sbUi.dropSubSimple : sbUi.dropSubAdvanced}
                   </p>
                 </div>
@@ -1236,8 +1237,8 @@ export function FormulaSandboxView({
                             className="flex flex-wrap items-center justify-between gap-3 pb-2.5 border-b border-[#F1F3F6] cursor-grab active:cursor-grabbing select-none"
                           >
                             <div className="flex items-center gap-2 min-w-0">
-                              <GripVertical className="w-4 h-4 text-slate-400 shrink-0" />
-                              <span className="font-mono text-[11px] text-slate-400 tabular-nums">
+                              <GripVertical className="w-4 h-4 text-slate-500 shrink-0" />
+                              <span className="font-mono text-[11px] text-slate-500 tabular-nums">
                                 0{idx + 1}
                               </span>
                               <span className="font-display text-xs font-semibold text-slate-950 truncate">
@@ -1282,7 +1283,7 @@ export function FormulaSandboxView({
                                 onClick={() => shiftTerm(idx, -1)}
                                 disabled={idx === 0}
                                 aria-label="Move term up"
-                                className="p-1 text-slate-500 hover:text-slate-950 disabled:opacity-30 cursor-pointer disabled:cursor-not-allowed"
+                                className="p-1 text-slate-600 hover:text-slate-950 disabled:opacity-30 cursor-pointer disabled:cursor-not-allowed"
                               >
                                 <ArrowLeft className="w-3.5 h-3.5" />
                               </button>
@@ -1291,7 +1292,7 @@ export function FormulaSandboxView({
                                 onClick={() => shiftTerm(idx, 1)}
                                 disabled={idx === draftTerms.length - 1}
                                 aria-label="Move term down"
-                                className="p-1 text-slate-500 hover:text-slate-950 disabled:opacity-30 cursor-pointer disabled:cursor-not-allowed"
+                                className="p-1 text-slate-600 hover:text-slate-950 disabled:opacity-30 cursor-pointer disabled:cursor-not-allowed"
                               >
                                 <ArrowRight className="w-3.5 h-3.5" />
                               </button>
@@ -1299,7 +1300,7 @@ export function FormulaSandboxView({
                                 type="button"
                                 onClick={() => removeTerm(term.id)}
                                 aria-label="Remove term"
-                                className="p-1 text-slate-400 hover:text-rose-700 cursor-pointer"
+                                className="p-1 text-slate-500 hover:text-rose-700 cursor-pointer"
                               >
                                 <Trash2 className="w-3.5 h-3.5" />
                               </button>
@@ -1373,7 +1374,7 @@ export function FormulaSandboxView({
                           </div>
 
                           {/* Live Term Telemetry Readout */}
-                          <div className="flex flex-wrap items-center justify-between gap-2 text-[11px] text-slate-500 pt-1">
+                          <div className="flex flex-wrap items-center justify-between gap-2 text-[11px] text-slate-600 pt-1">
                             <span>
                               {simulationEnabled
                                 ? isSimple
@@ -1446,7 +1447,7 @@ export function FormulaSandboxView({
               <div className="space-y-5">
                 <div className="grid grid-cols-1 sm:grid-cols-3 divide-y sm:divide-y-0 sm:divide-x divide-[#E4E7EC] pb-5 border-b border-[#E4E7EC]">
                   <div className="pb-3 sm:pb-0 sm:pr-4">
-                    <div className="text-xs text-slate-500">
+                    <div className="text-xs text-slate-600">
                       {isSimple ? sbUi.defaultPick : sbUi.baseMarkov}
                     </div>
                     <div className="font-display text-sm font-semibold text-slate-950 mt-1">
@@ -1454,7 +1455,7 @@ export function FormulaSandboxView({
                     </div>
                   </div>
                   <div className="py-3 sm:py-0 sm:px-4">
-                    <div className="text-xs text-slate-500">
+                    <div className="text-xs text-slate-600">
                       {isSimple ? sbUi.sandboxPick : sbUi.sandboxWinner}
                     </div>
                     <div className="font-display text-sm font-semibold text-blue-700 mt-1">
@@ -1462,7 +1463,7 @@ export function FormulaSandboxView({
                     </div>
                   </div>
                   <div className="pt-3 sm:pt-0 sm:pl-4">
-                    <div className="text-xs text-slate-500">
+                    <div className="text-xs text-slate-600">
                       {isSimple ? sbUi.statusLabel : sbUi.policyDelta}
                     </div>
                     <div
@@ -1492,7 +1493,7 @@ export function FormulaSandboxView({
                           ? t.sandbox.rankingsTitleSimplified
                           : t.sandbox.rankingsTitleTechnical}
                     </h3>
-                    <span className="text-xs text-slate-500">
+                    <span className="text-xs text-slate-600">
                       {simulationEnabled
                         ? isSimple
                           ? sbUi.simActiveSimple
@@ -1523,7 +1524,7 @@ export function FormulaSandboxView({
                               isSimple ? 'col-span-6' : 'col-span-5'
                             } flex items-center gap-2 min-w-0`}
                           >
-                            <span className="font-mono text-[11px] tabular-nums text-slate-400">
+                            <span className="font-mono text-[11px] tabular-nums text-slate-500">
                               0{idx + 1}
                             </span>
                             <span
@@ -1540,7 +1541,7 @@ export function FormulaSandboxView({
                           {!isSimple && (
                             <div
                               dir="ltr"
-                              className="col-span-2 text-right font-mono tabular-nums text-[11px] text-slate-500"
+                              className="col-span-2 text-right font-mono tabular-nums text-[11px] text-slate-600"
                             >
                               {row.baseQ >= 0 ? '+' : ''}
                               {row.baseQ.toFixed(2)}
@@ -1579,7 +1580,7 @@ export function FormulaSandboxView({
                 </div>
               </div>
 
-              <div className="pt-4 border-t border-[#E4E7EC] text-xs text-slate-500 leading-relaxed">
+              <div className="pt-4 border-t border-[#E4E7EC] text-xs text-slate-600 leading-relaxed">
                 {simulationEnabled
                   ? isSimple
                     ? sbUi.simFooterSimple
@@ -1590,7 +1591,7 @@ export function FormulaSandboxView({
               </div>
             </div>
           ) : (
-            <div className="bg-white border border-[#E4E7EC] rounded-xl p-6 text-xs text-slate-500">
+            <div className="bg-white border border-[#E4E7EC] rounded-xl p-6 text-xs text-slate-600">
               {full.plainExtra.emptyBody}
             </div>
           )}

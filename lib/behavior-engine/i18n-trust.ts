@@ -15,6 +15,7 @@ export interface TrustStrings {
   /** {pct} = share of the model learned from this conversation */
   evidenceValue: string;
   evidenceMostlyPrior: string;
+  baselineLearning: string;
 }
 
 export const TRUST_I18N: Record<LanguageCode, TrustStrings> = {
@@ -28,6 +29,7 @@ export const TRUST_I18N: Record<LanguageCode, TrustStrings> = {
     evidenceLabel: 'Learned from this chat',
     evidenceValue: '{pct}% of the model',
     evidenceMostlyPrior: 'Mostly built-in assumptions so far',
+    baselineLearning: 'Still learning their usual tone',
   },
   es: {
     heuristicNotice:
@@ -39,6 +41,7 @@ export const TRUST_I18N: Record<LanguageCode, TrustStrings> = {
     evidenceLabel: 'Aprendido de este chat',
     evidenceValue: '{pct}% del modelo',
     evidenceMostlyPrior: 'Por ahora, sobre todo supuestos predefinidos',
+    baselineLearning: 'Aún aprendiendo su tono habitual',
   },
   fr: {
     heuristicNotice:
@@ -50,6 +53,7 @@ export const TRUST_I18N: Record<LanguageCode, TrustStrings> = {
     evidenceLabel: 'Appris de cette conversation',
     evidenceValue: '{pct} % du modèle',
     evidenceMostlyPrior: 'Surtout des hypothèses intégrées pour le moment',
+    baselineLearning: 'Apprentissage de leur ton habituel en cours',
   },
   de: {
     heuristicNotice:
@@ -61,6 +65,7 @@ export const TRUST_I18N: Record<LanguageCode, TrustStrings> = {
     evidenceLabel: 'Aus diesem Chat gelernt',
     evidenceValue: '{pct} % des Modells',
     evidenceMostlyPrior: 'Bisher überwiegend eingebaute Annahmen',
+    baselineLearning: 'Lernt noch ihren üblichen Ton',
   },
   pt: {
     heuristicNotice:
@@ -72,6 +77,7 @@ export const TRUST_I18N: Record<LanguageCode, TrustStrings> = {
     evidenceLabel: 'Aprendido nesta conversa',
     evidenceValue: '{pct}% do modelo',
     evidenceMostlyPrior: 'Por enquanto, sobretudo suposições predefinidas',
+    baselineLearning: 'Ainda aprendendo o tom habitual',
   },
   it: {
     heuristicNotice:
@@ -83,6 +89,7 @@ export const TRUST_I18N: Record<LanguageCode, TrustStrings> = {
     evidenceLabel: 'Appreso da questa chat',
     evidenceValue: '{pct}% del modello',
     evidenceMostlyPrior: 'Per ora soprattutto ipotesi predefinite',
+    baselineLearning: 'Sta ancora imparando il loro tono abituale',
   },
   ja: {
     heuristicNotice:
@@ -94,6 +101,7 @@ export const TRUST_I18N: Record<LanguageCode, TrustStrings> = {
     evidenceLabel: 'この会話から学習',
     evidenceValue: 'モデルの {pct}%',
     evidenceMostlyPrior: '現時点では主に組み込みの前提に基づく',
+    baselineLearning: '普段のトーンをまだ学習中',
   },
   zh: {
     heuristicNotice:
@@ -105,6 +113,7 @@ export const TRUST_I18N: Record<LanguageCode, TrustStrings> = {
     evidenceLabel: '从本次对话中学习',
     evidenceValue: '占模型的 {pct}%',
     evidenceMostlyPrior: '目前主要基于内置假设',
+    baselineLearning: '仍在了解对方的常态语气',
   },
   ko: {
     heuristicNotice:
@@ -116,6 +125,7 @@ export const TRUST_I18N: Record<LanguageCode, TrustStrings> = {
     evidenceLabel: '이 대화에서 학습',
     evidenceValue: '모델의 {pct}%',
     evidenceMostlyPrior: '아직은 주로 내장된 가정에 기반',
+    baselineLearning: '아직 평소 말투를 학습 중',
   },
   ar: {
     heuristicNotice:
@@ -127,6 +137,7 @@ export const TRUST_I18N: Record<LanguageCode, TrustStrings> = {
     evidenceLabel: 'مُتعلَّم من هذه المحادثة',
     evidenceValue: '{pct}% من النموذج',
     evidenceMostlyPrior: 'يعتمد حاليًا في الغالب على افتراضات مدمجة',
+    baselineLearning: 'ما زال يتعلّم نبرتهم المعتادة',
   },
 };
 

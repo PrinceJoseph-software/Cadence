@@ -85,8 +85,9 @@ export function PlainModeView({
     }
   };
 
-  const usualCheck =
-    latest.anomalyNorm > 0.45
+  const usualCheck = latest.baselineProvisional
+    ? trust.baselineLearning
+    : latest.anomalyNorm > 0.45
       ? full.plainExtra.baselineDifferent
       : full.plainExtra.baselineConsistent;
 
@@ -135,7 +136,7 @@ export function PlainModeView({
       {/* Primary Editorial Insight Sheet */}
       <div className="bg-white border border-[#E4E7EC] rounded-xl p-6 sm:p-7">
         <div className="flex flex-wrap items-center justify-between gap-3 pb-4 border-b border-[#E4E7EC]">
-          <div className="flex items-center gap-2 text-xs text-slate-500">
+          <div className="flex items-center gap-2 text-xs text-slate-600">
             <span className="font-medium text-slate-700">{participantLabel}</span>
             <span aria-hidden="true">·</span>
             <span>{t.contexts[result.context].simplified}</span>
@@ -168,7 +169,7 @@ export function PlainModeView({
         {/* 3-Column Status Strip with Hairline Vertical Dividers */}
         <div className="grid grid-cols-1 sm:grid-cols-3 divide-y sm:divide-y-0 sm:divide-x divide-[#E4E7EC] mt-6 pt-5 border-t border-[#E4E7EC]">
           <div className="pb-4 sm:pb-0 sm:pe-6">
-            <div className="text-xs text-slate-500 inline-flex items-center gap-1.5">
+            <div className="text-xs text-slate-600 inline-flex items-center gap-1.5">
               <span>{t.plain.currentVibe}</span>
               <InfoTooltip text={full.tooltips.currentVibe} label={t.plain.currentVibe} />
             </div>
@@ -177,7 +178,7 @@ export function PlainModeView({
             </div>
           </div>
           <div className="py-4 sm:py-0 sm:px-6">
-            <div className="text-xs text-slate-500 inline-flex items-center gap-1.5">
+            <div className="text-xs text-slate-600 inline-flex items-center gap-1.5">
               <span>{t.plain.direction}</span>
               <InfoTooltip text={full.tooltips.direction} label={t.plain.direction} />
             </div>
@@ -186,7 +187,7 @@ export function PlainModeView({
             </div>
           </div>
           <div className="pt-4 sm:pt-0 sm:ps-6">
-            <div className="text-xs text-slate-500 inline-flex items-center gap-1.5">
+            <div className="text-xs text-slate-600 inline-flex items-center gap-1.5">
               <span>{t.plain.vsNormal}</span>
               <InfoTooltip text={full.tooltips.vsNormal} label={t.plain.vsNormal} />
             </div>
@@ -203,7 +204,7 @@ export function PlainModeView({
           <div className="space-y-5">
             <div className="flex items-start justify-between gap-4 pb-4 border-b border-[#E4E7EC]">
               <div>
-                <div className="text-xs text-slate-500 inline-flex items-center gap-1.5">
+                <div className="text-xs text-slate-600 inline-flex items-center gap-1.5">
                   <span>{t.plain.recommendedMove}</span>
                   <InfoTooltip
                     text={full.tooltips.recommendedMove}
@@ -306,7 +307,7 @@ export function PlainModeView({
               <h2 className="font-display text-base font-semibold tracking-[-0.01em] text-slate-950">
                 {t.plain.signalsTitle}
               </h2>
-              <p className="text-xs text-slate-500 mt-0.5">
+              <p className="text-xs text-slate-600 mt-0.5">
                 {t.plain.signalsSubtitle}
               </p>
             </div>
@@ -343,7 +344,7 @@ export function PlainModeView({
             </div>
           </div>
 
-          <div className="pt-4 border-t border-[#E4E7EC] text-xs text-slate-500 leading-relaxed">
+          <div className="pt-4 border-t border-[#E4E7EC] text-xs text-slate-600 leading-relaxed">
             {full.tooltips.complexityMode}
           </div>
         </div>

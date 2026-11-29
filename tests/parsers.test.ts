@@ -84,3 +84,24 @@ describe('JSON parser (BE-10)', () => {
     expect(events[0].timestamp).toBe('2026-01-01T10:00:00.000Z');
   });
 });
+
+describe('group chats (BE-06)', () => {
+  const raw = [
+    '11/14/26, 09:00 - Sam: morning all',
+    '11/14/26, 09:01 - Alex: hi',
+    '11/14/26, 09:02 - Kim: hello',
+    'continued line from Kim',
+    '11/14/26, 09:03 - Sam: shall we start?',
+  ].join('\n');
+
+  it('lists participants by activity', async () => {
+    const { detectParticipantsFromWhatsApp } = await import('@/lib/behavior-engine/parsers');
+    expect(detectParticipantsFromWhatsApp(raw)).toEqual(['Sam', 'Alex', 'Kim']);
+  });
+
+  it('keeps only you and the selected participant', () => {
+    const events = parseWhatsAppExport(raw, 'Alex', 'work', { otherName: 'Sam' });
+    expect(events.map((e) => e.senderName)).toEqual(['Sam', 'Alex', 'Sam']);
+    expect(events.some((e) => e.text.includes('continued'))).toBe(false);
+  });
+});

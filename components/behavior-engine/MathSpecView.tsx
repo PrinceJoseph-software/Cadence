@@ -20,7 +20,7 @@ export function MathSpecView({ result }: MathSpecViewProps) {
     <div className="max-w-4xl mx-auto space-y-6 pb-8">
       <div className="bg-white border border-[#E4E7EC] rounded-xl p-7">
         <div className="pb-5 border-b border-[#E4E7EC]">
-          <div className="text-xs font-mono text-slate-500">docs/MATH_SPEC.md</div>
+          <div className="text-xs font-mono text-slate-600">docs/MATH_SPEC.md</div>
           <div className="flex items-center gap-2 mt-1">
             <h1 className="font-display text-2xl font-bold tracking-[-0.02em] text-slate-950">
               {isSimple ? 'How the Scoring Math Works' : 'Formal Mathematical Specification'}
@@ -143,7 +143,7 @@ export function MathSpecView({ result }: MathSpecViewProps) {
           <div className="overflow-x-auto pt-2">
             <table className="w-full text-xs font-mono tabular-nums border-collapse">
               <thead>
-                <tr className="border-b border-[#E4E7EC] text-slate-500">
+                <tr className="border-b border-[#E4E7EC] text-slate-600">
                   <th className="py-2 text-left font-sans font-medium">Archetype</th>
                   <th className="py-2 text-right font-medium">v</th>
                   <th className="py-2 text-right font-medium">a</th>

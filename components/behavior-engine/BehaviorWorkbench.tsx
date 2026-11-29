@@ -17,7 +17,13 @@ import { MathSpecView } from '@/components/behavior-engine/MathSpecView';
 import { PlainModeView } from '@/components/behavior-engine/PlainModeView';
 import { PolicyPanel } from '@/components/behavior-engine/PolicyPanel';
 import { RadarChart5D } from '@/components/behavior-engine/RadarChart5D';
-import { RepoExplorerView } from '@/components/behavior-engine/RepoExplorerView';
+import dynamic from 'next/dynamic';
+
+// The Python reference files (~100 kB) are only loaded when the repository tab is opened.
+const RepoExplorerView = dynamic(
+  () => import('@/components/behavior-engine/RepoExplorerView').then((m) => m.RepoExplorerView),
+  { ssr: false, loading: () => <div className="p-6 text-xs text-slate-600">Loading…</div> }
+);
 import { TransitionHeatmap } from '@/components/behavior-engine/TransitionHeatmap';
 import { ADAPTIVE_NAV_ITEMS } from '@/lib/behavior-engine/complexity';
 import { PRESET_SCENARIOS, getLocalizedPresets } from '@/lib/behavior-engine/datasets';
@@ -108,6 +114,19 @@ function BehaviorWorkbenchInner() {
     for (const s of result.snapshots) map.set(s.messageId, s);
     return map;
   }, [result]);
+
+  // When the language changes and the user has not edited or imported anything, swap the preset
+  // conversation for its translation (titles alone used to change, messages stayed English).
+  // Uses React's "adjust state while rendering" pattern rather than an effect.
+  const [presetsSeen, setPresetsSeen] = useState(localizedPresets);
+  if (presetsSeen !== localizedPresets) {
+    setPresetsSeen(localizedPresets);
+    const found = localizedPresets.find((s) => s.id === scenarioId);
+    if (!hasCustomEdits && found) {
+      setMessages(found.messages);
+      setParticipantLabel(found.participantName);
+    }
+  }
 
   const handleSelectScenario = (id: string) => {
     const found = localizedPresets.find((s) => s.id === id);
@@ -223,7 +242,7 @@ function BehaviorWorkbenchInner() {
                 className={`h-full inline-flex items-center border-b-2 transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
                   active
                     ? 'border-slate-950 text-slate-950 font-semibold'
-                    : 'border-transparent text-slate-500 hover:text-slate-950'
+                    : 'border-transparent text-slate-600 hover:text-slate-950'
                 }`}
               >
                 {navLabel}
@@ -253,7 +272,7 @@ function BehaviorWorkbenchInner() {
             type="button"
             onClick={() => setActiveView(item.id)}
             className={`py-1 whitespace-nowrap shrink-0 ${
-              activeView === item.id ? 'text-slate-950 font-semibold' : 'text-slate-500'
+              activeView === item.id ? 'text-slate-950 font-semibold' : 'text-slate-600'
             }`}
           >
             {isSimple ? t.nav[item.id].simplified : t.nav[item.id].technical}
@@ -266,7 +285,7 @@ function BehaviorWorkbenchInner() {
         <div className="flex flex-wrap items-center gap-4">
           {/* Scenario Selector */}
           <div className="flex items-center gap-2">
-            <label htmlFor="scenario-select" className="text-xs font-medium text-slate-500">
+            <label htmlFor="scenario-select" className="text-xs font-medium text-slate-600">
               {isSimple ? t.toolbar.threadSimplified : t.toolbar.threadTechnical}
             </label>
             <select
@@ -308,7 +327,7 @@ function BehaviorWorkbenchInner() {
 
           {/* Policy Goal Selector */}
           <div className="flex items-center gap-2">
-            <label htmlFor="goal-select" className="text-xs font-medium text-slate-500">
+            <label htmlFor="goal-select" className="text-xs font-medium text-slate-600">
               {isSimple ? t.toolbar.goalSimplified : t.toolbar.goalTechnical}
             </label>
             <select
@@ -331,7 +350,7 @@ function BehaviorWorkbenchInner() {
         <div className="flex flex-wrap items-center gap-3">
           {/* Language Switcher */}
           <div className="flex items-center gap-1.5">
-            <Globe className="w-3.5 h-3.5 text-slate-500 shrink-0" aria-hidden="true" />
+            <Globe className="w-3.5 h-3.5 text-slate-600 shrink-0" aria-hidden="true" />
             <select
               aria-label={t.toolbar.languageLabel}
               value={language}
@@ -502,7 +521,7 @@ function BehaviorWorkbenchInner() {
                   <h1 className="font-display text-sm font-semibold tracking-[-0.01em] text-slate-950">
                     {isSimple ? t.stream.titleSimplified : t.stream.titleTechnical}
                   </h1>
-                  <div className="text-xs text-slate-500 mt-0.5">
+                  <div className="text-xs text-slate-600 mt-0.5">
                     {participantLabel} ·{' '}
                     {isSimple ? t.contexts[context].simplified : t.contexts[context].technical}{' '}
                     · {contextMessages.length}{' '}
@@ -512,13 +531,18 @@ function BehaviorWorkbenchInner() {
               </div>
 
               {/* Message Feed */}
-              <div className="divide-y divide-[#F1F3F6] max-h-[520px] overflow-y-auto">
+              <div
+                className="divide-y divide-[#F1F3F6] max-h-[520px] overflow-y-auto focus-visible:outline-2 focus-visible:outline-blue-600"
+                tabIndex={0}
+                role="region"
+                aria-label={t.stream.titleSimplified}
+              >
                 {contextMessages.length === 0 ? (
                   <div className="p-8 text-center space-y-2">
                     <p className="text-xs text-slate-600 leading-relaxed">
                       {isSimple ? full.workbench.emptyContextSimple : full.workbench.emptyContextAdvanced}
                     </p>
-                    <p className="text-xs text-slate-500">
+                    <p className="text-xs text-slate-600">
                       {isSimple ? full.workbench.emptyHintSimple : full.workbench.emptyHintAdvanced}
                     </p>
                   </div>
@@ -538,7 +562,7 @@ function BehaviorWorkbenchInner() {
                           msg.sender === 'self' ? 'bg-[#F8FAFC]' : 'bg-white'
                         }`}
                       >
-                        <div className="flex items-center justify-between gap-2 text-xs text-slate-500">
+                        <div className="flex items-center justify-between gap-2 text-xs text-slate-600">
                           <span className="font-semibold text-slate-900">
                             {msg.sender === 'self'
                               ? isSimple
@@ -546,16 +570,16 @@ function BehaviorWorkbenchInner() {
                                 : `${t.stream.selfSimplified} (${t.stream.selfTechnical})`
                               : msg.senderName}
                           </span>
-                          <span className="font-mono text-[11px] tabular-nums text-slate-400">
+                          <span className="font-mono text-[11px] tabular-nums text-slate-500">
                             {isAdvanced && snap ? `t${snap.stepIndex} · ` : ''}
                             {timeStr}
                           </span>
                         </div>
-                        <p className="text-[13px] text-slate-800 mt-1.5 leading-relaxed whitespace-pre-wrap">
+                        <p dir="auto" className="text-[13px] text-slate-800 mt-1.5 leading-relaxed whitespace-pre-wrap">
                           {msg.text}
                         </p>
                         {snap && isAdvanced && (
-                          <div dir="ltr" className="mt-2 flex flex-wrap items-center gap-x-2.5 gap-y-1 text-[11px] font-mono tabular-nums text-slate-500">
+                          <div dir="ltr" className="mt-2 flex flex-wrap items-center gap-x-2.5 gap-y-1 text-[11px] font-mono tabular-nums text-slate-600">
                             <span className={`font-sans font-medium ${archetypeToneClass(snap.archetype)}`}>
                               {t.archetypes[snap.archetype].label}
                             </span>
@@ -576,7 +600,7 @@ function BehaviorWorkbenchInner() {
                           </div>
                         )}
                         {snap && isSimple && (
-                          <div className="mt-2 text-xs text-slate-500">
+                          <div className="mt-2 text-xs text-slate-600">
                             <span className={`font-medium ${archetypeToneClass(snap.archetype)}`}>
                               {t.archetypes[snap.archetype].plain}
                             </span>
@@ -660,10 +684,11 @@ function BehaviorWorkbenchInner() {
 
                 <div className="flex items-center justify-between gap-3">
                   <div className="flex items-center gap-2 text-xs text-slate-600">
-                    <span>
+                    <label htmlFor="sim-delay-select">
                       {isSimple ? t.stream.delaySimplified : t.stream.delayTechnical}
-                    </span>
+                    </label>
                     <select
+                      id="sim-delay-select"
                       value={simDelayMinutes}
                       onChange={(e) => setSimDelayMinutes(parseInt(e.target.value, 10))}
                       className="font-mono text-xs bg-white border border-[#E4E7EC] rounded-lg px-2.5 py-1.5 text-slate-900 cursor-pointer"
@@ -711,7 +736,7 @@ function BehaviorWorkbenchInner() {
                   {/* 4-Column Telemetry Strip (single elevation, hairline dividers) */}
                   <div className="bg-white border border-[#E4E7EC] rounded-xl grid grid-cols-2 xl:grid-cols-4 divide-y xl:divide-y-0 xl:divide-x divide-[#E4E7EC]">
                     <div className="p-5">
-                      <div className="text-xs font-medium text-slate-500">
+                      <div className="text-xs font-medium text-slate-600">
                         {full.workbench.currentArchetype}
                       </div>
                       <div
@@ -721,19 +746,19 @@ function BehaviorWorkbenchInner() {
                       >
                         {t.archetypes[latest.archetype].label}
                       </div>
-                      <div className="text-xs font-mono tabular-nums text-slate-500 mt-1">
+                      <div className="text-xs font-mono tabular-nums text-slate-600 mt-1">
                         {full.workbench.cosineConf}: {(latest.archetypeConfidence * 100).toFixed(0)}%
                       </div>
                     </div>
 
                     <div className="p-5">
-                      <div className="text-xs font-medium text-slate-500">
+                      <div className="text-xs font-medium text-slate-600">
                         {full.workbench.behavioralDrift}
                       </div>
                       <div className="font-mono tabular-nums text-2xl font-semibold text-slate-950 mt-1 tracking-tight">
                         {latest.driftNorm.toFixed(3)}
                       </div>
-                      <div dir="ltr" className="text-xs font-mono tabular-nums text-slate-500 mt-1">
+                      <div dir="ltr" className="text-xs font-mono tabular-nums text-slate-600 mt-1">
                         dv/dt {latest.driftVelocity.valence >= 0 ? '+' : ''}
                         {latest.driftVelocity.valence.toFixed(2)} · da/dt{' '}
                         {latest.driftVelocity.arousal >= 0 ? '+' : ''}
@@ -742,7 +767,7 @@ function BehaviorWorkbenchInner() {
                     </div>
 
                     <div className="p-5">
-                      <div className="text-xs font-medium text-slate-500">
+                      <div className="text-xs font-medium text-slate-600">
                         {full.workbench.moodAnomaly}
                       </div>
                       <div
@@ -752,7 +777,7 @@ function BehaviorWorkbenchInner() {
                       >
                         {latest.anomalyNorm.toFixed(3)}
                       </div>
-                      <div className="text-xs text-slate-500 mt-1">
+                      <div className="text-xs text-slate-600 mt-1">
                         {latest.anomalyNorm > 0.45
                           ? full.workbench.elevatedBaseline
                           : full.workbench.nominalBaseline}
@@ -760,13 +785,13 @@ function BehaviorWorkbenchInner() {
                     </div>
 
                     <div className="p-5">
-                      <div className="text-xs font-medium text-slate-500">
+                      <div className="text-xs font-medium text-slate-600">
                         {full.workbench.styleSynchrony}
                       </div>
                       <div className="font-mono tabular-nums text-2xl font-semibold text-slate-950 mt-1 tracking-tight">
                         {(latest.linguistic.lsmScore * 100).toFixed(1)}%
                       </div>
-                      <div dir="ltr" className="text-xs font-mono tabular-nums text-slate-500 mt-1">
+                      <div dir="ltr" className="text-xs font-mono tabular-nums text-slate-600 mt-1">
                         τ_short = {latest.shortTerm.trust >= 0 ? '+' : ''}
                         {latest.shortTerm.trust.toFixed(2)}
                       </div>

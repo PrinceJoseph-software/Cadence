@@ -150,3 +150,26 @@ describe('golden scenarios (VAL-01)', () => {
     expect(r.recommendation!.plainOneLiner.toLowerCase()).not.toContain('matter-of-fact');
   });
 });
+
+describe('policy equation', () => {
+  it('reports per-term contributions that sum to the total score (MATH-18)', async () => {
+    const { evaluatePolicyEquation } = await import('@/lib/behavior-engine/policy-sandbox');
+    const r = runBehaviorEngine(preset('work_escalation').messages, 'work', BASE_CONFIG);
+    const terms = [
+      { id: 'a', operator: '+' as const, coefficient: 1, variable: 'markov_utility' as const, targetAction: 'auto' as const },
+      { id: 'b', operator: '*' as const, coefficient: 0.5, variable: 'arousal' as const, targetAction: 'auto' as const },
+      { id: 'c', operator: '-' as const, coefficient: 0.3, variable: 'trust' as const, targetAction: 'auto' as const },
+    ];
+    for (const action of ACTION_STRATEGIES) {
+      const ev = evaluatePolicyEquation(terms, action, 0.4, r.latestSnapshot);
+      const sum = ev.termContributions.reduce((acc, c) => acc + c.contribution, 0);
+      expect(sum).toBeCloseTo(ev.totalScore, 12);
+    }
+  });
+
+  it('does not report an equation that is not applied (MATH-19)', () => {
+    const r = runBehaviorEngine(preset('work_escalation').messages, 'work', BASE_CONFIG);
+    expect(r.customPolicyActive).toBe(false);
+    expect(r.effectivePolicyTerms).toEqual([]);
+  });
+});
