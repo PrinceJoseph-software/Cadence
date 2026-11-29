@@ -10,7 +10,7 @@
 - **Leave-one-out accuracy on message observations: 89 %** (46 messages). In-sample accuracy of the
   smoothed state against the same message-level labels is lower by design (smoothing lags).
 - **Golden-scenario regression tests** (`tests/engine.test.ts`): the escalation preset ends Volatile
-  and recommends de-escalation, the repair preset ends Receptive, the slow fade ends Guarded or
+  and recommends de-escalation, the repair preset moves from Guarded to warmer (its last message reads Receptive), the slow fade ends Guarded or
   Withdrawn, and ≥ 80 % of labelled seed messages are classified correctly.
 
 ## External validation on real labelled conversations
