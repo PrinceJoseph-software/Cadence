@@ -151,7 +151,7 @@ export function RepoExplorerView() {
               {copied ? 'Copied' : 'Copy File'}
             </button>
           </div>
-          <pre className="p-5 text-xs font-mono leading-relaxed text-slate-800 bg-[#F6F7F9] overflow-x-auto max-h-[600px] overflow-y-auto">
+          <pre tabIndex={0} className="p-5 text-xs font-mono leading-relaxed text-slate-800 bg-[#F6F7F9] overflow-x-auto max-h-[600px] overflow-y-auto">
             <code>{activeFile.content}</code>
           </pre>
         </div>

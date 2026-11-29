@@ -127,8 +127,10 @@ export function TransitionHeatmap({ result }: TransitionHeatmapProps) {
                       {ARCHETYPE_IDS.map((to) => {
                         const prob = matrix[from][to];
                         const empCount = countMatrix[from][to];
-                        const alpha = Math.min(0.85, Math.max(0.04, prob * 1.15));
-                        const textLight = alpha > 0.48;
+                        // Capped so dark text keeps >= 4.5:1 contrast on every cell (white text on
+                        // mid-blue cells failed WCAG AA).
+                        const alpha = Math.min(0.6, Math.max(0.04, prob * 1.15));
+                        const textLight = false;
                         return (
                           <td key={to} className="p-1">
                             <div
@@ -145,7 +147,7 @@ export function TransitionHeatmap({ result }: TransitionHeatmapProps) {
                               {!isSimple && (
                                 <div
                                   className={`text-[11px] ${
-                                    textLight ? 'text-blue-100' : 'text-slate-600'
+                                    textLight ? 'text-blue-100' : alpha > 0.3 ? 'text-slate-900' : 'text-slate-700'
                                   }`}
                                 >
                                   N={empCount}

@@ -1,11 +1,20 @@
 'use client';
 
-import React, { useState } from 'react';
+import React, { useMemo, useState } from 'react';
 import { ArrowRight, Check } from 'lucide-react';
 import { motion } from 'motion/react';
 import { useComplexityMode } from '@/components/behavior-engine/ComplexityModeContext';
 import { useLanguage } from '@/components/behavior-engine/LanguageContext';
 import { LANDING_I18N, type PreviewScenarioId } from '@/lib/behavior-engine/i18n-landing';
+import { runBehaviorEngine } from '@/lib/behavior-engine/engine';
+import { DEFAULT_HYPERPARAMETERS } from '@/lib/behavior-engine/validation';
+
+/** Reply delay (minutes) used for each preview scenario. */
+const PREVIEW_REPLY_MINUTES: Record<PreviewScenarioId, number> = {
+  escalation: 1.2,
+  negotiation: 14,
+  async: 192,
+};
 
 export function LiveSignalPreview() {
   const { language, full } = useLanguage();
@@ -15,6 +24,39 @@ export function LiveSignalPreview() {
   const pText = LANDING_I18N[language].preview;
   const active =
     pText.scenarios.find((s) => s.id === scenarioId) ?? pText.scenarios[0];
+
+  // The Advanced numbers are computed live by the real engine on the scenario's message (they used
+  // to be hard-coded and did not match what the engine produces).
+  const live = useMemo(() => {
+    const start = Date.UTC(2026, 0, 1, 9, 0);
+    const r = runBehaviorEngine(
+      [
+        { id: 'p1', sender: 'self', senderName: 'You', timestamp: new Date(start).toISOString(), text: 'Quick update: can you take a look when you get a chance?', context: 'work' },
+        {
+          id: 'p2',
+          sender: 'other',
+          senderName: 'Them',
+          timestamp: new Date(start + PREVIEW_REPLY_MINUTES[active.id] * 60_000).toISOString(),
+          text: active.incomingMessage,
+          context: 'work',
+        },
+      ],
+      'work',
+      { ...DEFAULT_HYPERPARAMETERS, goal: 'de_escalate', language }
+    );
+    const s = r.latestSnapshot!;
+    const rec = r.recommendation!;
+    return {
+      archetype: s.archetype,
+      confidence: s.archetypeConfidence,
+      action: rec.topAction,
+      utility: rec.expectedUtility,
+      margin: rec.preferenceMargin,
+      lsm: s.linguistic.lsmScore,
+      z: s.temporal.latencyZScore,
+      vector: [s.shortTerm.valence, s.shortTerm.arousal, s.shortTerm.engagement, s.shortTerm.directness, s.shortTerm.trust],
+    };
+  }, [active.id, active.incomingMessage, language]);
 
   const vectorLabelFor = (orig: string, idx: number) => {
     const mapped = [
@@ -86,7 +128,10 @@ export function LiveSignalPreview() {
       <div className="px-5 py-4 border-b border-[#E4E7EC]">
         <div className="flex items-center justify-between gap-3 text-[11px] font-mono tabular-nums text-slate-600 mb-1.5">
           <span className="uppercase tracking-wider">{active.contextTag}</span>
-          <span dir="ltr">{active.latencyLabel}</span>
+          <span dir="ltr">
+            {PREVIEW_REPLY_MINUTES[active.id]} min · z = {live.z >= 0 ? '+' : ''}
+            {live.z.toFixed(2)}
+          </span>
         </div>
         <p className="text-sm text-slate-900 leading-relaxed">
           &ldquo;{active.incomingMessage}&rdquo;
@@ -156,7 +201,7 @@ export function LiveSignalPreview() {
                   {pText.archetype}
                 </div>
                 <div className="mt-1 text-xs font-semibold text-slate-950 truncate" dir="ltr">
-                  {active.advanced.archetype}
+                  {live.archetype}
                 </div>
               </div>
               <div>
@@ -164,7 +209,7 @@ export function LiveSignalPreview() {
                   {pText.policyAction}
                 </div>
                 <div className="mt-1 text-xs font-semibold text-blue-700 truncate" dir="ltr">
-                  {active.advanced.actionId}
+                  {live.action}
                 </div>
               </div>
               <div>
@@ -172,7 +217,8 @@ export function LiveSignalPreview() {
                   {pText.confidence}
                 </div>
                 <div className="mt-1 text-xs font-semibold text-slate-950" dir="ltr">
-                  {active.advanced.confidence} · U {active.advanced.expectedUtility}
+                  {live.confidence.toFixed(2)} · Q {live.utility >= 0 ? '+' : ''}
+                  {live.utility.toFixed(2)}
                 </div>
               </div>
               <div>
@@ -180,7 +226,7 @@ export function LiveSignalPreview() {
                   {pText.lsmLabel}
                 </div>
                 <div className="mt-1 text-xs font-semibold text-slate-950" dir="ltr">
-                  {active.advanced.lsmScore}
+                  {live.lsm.toFixed(2)}
                 </div>
               </div>
             </div>
@@ -192,11 +238,11 @@ export function LiveSignalPreview() {
                   {pText.vectorTitle}
                 </span>
                 <span className="font-mono tabular-nums text-slate-600" dir="ltr">
-                  {active.advanced.deltaAlert}
+                  [-1, +1]
                 </span>
               </div>
               <div className="grid grid-cols-2 sm:grid-cols-5 gap-2.5 pt-1">
-                {active.advanced.vector.map((dim, idx) => (
+                {active.advanced.vector.map((dim, idx) => ({ ...dim, value: live.vector[idx] })).map((dim, idx) => (
                   <div key={dim.label}>
                     <div className="flex items-center justify-between text-[11px] mb-1 gap-1">
                       <span className="text-slate-600 truncate">{vectorLabelFor(dim.label, idx)}</span>
@@ -207,7 +253,7 @@ export function LiveSignalPreview() {
                     <div className="h-1.5 bg-[#ECEFF3] rounded-full overflow-hidden">
                       <div
                         className="h-full bg-blue-600 rounded-full transition-all duration-300"
-                        style={{ width: `${Math.round(dim.value * 100)}%` }}
+                        style={{ width: `${Math.round(((dim.value + 1) / 2) * 100)}%` }}
                       />
                     </div>
                   </div>
@@ -219,7 +265,7 @@ export function LiveSignalPreview() {
             <div className="pt-2 border-t border-[#F1F3F6] flex flex-wrap items-center justify-between gap-2 text-xs">
               <span className="text-slate-600 font-medium">{pText.activeUtilityTerm}</span>
               <code dir="ltr" className="font-mono tabular-nums text-slate-900 bg-[#F6F7F9] px-2.5 py-1 rounded-md">
-                {active.advanced.equation}
+                Q(s, a*) = {live.utility.toFixed(3)} · Δ = +{live.margin.toFixed(3)}
               </code>
             </div>
           </>

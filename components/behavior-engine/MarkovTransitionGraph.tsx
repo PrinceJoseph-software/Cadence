@@ -496,6 +496,9 @@ function createD3GraphController(
         .enter()
         .append('g')
         .attr('class', 'state-node')
+        // Keyboard and screen-reader access: each state is a focusable button.
+        .attr('tabindex', 0)
+        .attr('role', 'button')
         .style('cursor', 'grab')
         .attr('transform', (d) => `translate(${d.x ?? d.anchorX},${d.y ?? d.anchorY})`);
 
@@ -550,7 +553,22 @@ function createD3GraphController(
         .call(dragBehavior)
         .on('mouseenter', (_event, d) => handlers.onHoverState(d.id))
         .on('mouseleave', () => handlers.onHoverState(null))
-        .on('click', (_event, d) => handlers.onSelectState(d.id));
+        .on('click', (_event, d) => handlers.onSelectState(d.id))
+        .on('focus', (_event, d) => handlers.onHoverState(d.id))
+        .on('blur', () => handlers.onHoverState(null))
+        .on('keydown', (event: KeyboardEvent, d) => {
+          if (event.key === 'Enter' || event.key === ' ') {
+            event.preventDefault();
+            handlers.onSelectState(d.id);
+          }
+        });
+
+      nodeMerged.attr('aria-label', (d) => {
+        const metric = nodeMetrics[d.id];
+        const pct = metric ? ` ${Math.round(metric.nextStepProb * 100)}%` : '';
+        return `${shortLabels[d.id]}${pct}`;
+      });
+      nodeMerged.attr('aria-pressed', (d) => String(d.id === activeFocusState));
 
       nodeMerged
         .select<SVGCircleElement>('circle.node-current-ring')
@@ -870,8 +888,8 @@ export function MarkovTransitionGraph({
         <svg
           ref={svgRef}
           viewBox={`0 0 ${SVG_WIDTH} ${SVG_HEIGHT}`}
-          className="w-full h-auto block select-none"
-          role="img"
+          className="w-full h-auto block select-none [&_g.state-node:focus-visible]:outline-2 [&_g.state-node:focus-visible]:outline-blue-600"
+          role="group"
           aria-label={isSimple ? t.sandbox.graphTitleSimplified : t.sandbox.graphTitleTechnical}
         />
 

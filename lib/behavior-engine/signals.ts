@@ -1,4 +1,4 @@
-import type { StateSnapshot, StateVector5D } from './types';
+import type { ActionStrategyId, ArchetypeId, PolicyGoal, StateSnapshot, StateVector5D } from './types';
 
 /**
  * Shared thresholds for every human-readable signal (plain-language trend, mood-shift wording and
@@ -35,4 +35,30 @@ export function hasLatencySpike(s: StateSnapshot): boolean {
 
 export function hasEffortContraction(s: StateSnapshot): boolean {
   return s.effort.tokenAsymmetry < SIGNAL_THRESHOLDS.effortContraction;
+}
+
+/**
+ * Documented context adjustments ρ(s, a) added to the one-step expected reward Q(s, a)
+ * (docs/MATH_SPEC.md §4). Shared by the engine and the Formula Sandbox's what-if model.
+ */
+export function contextAdjustment(
+  action: ActionStrategyId,
+  archetype: ArchetypeId,
+  snapshot: Pick<StateSnapshot, 'temporal' | 'driftVelocity' | 'shortTerm'>,
+  goal: PolicyGoal
+): number {
+  let rho = 0;
+  if (action === 'strategic_space' && snapshot.temporal.latencyZScore > 1.0 && archetype === 'withdrawn_low_bandwidth') {
+    rho += 0.14;
+  }
+  if (action === 'deescalate_anchor' && snapshot.driftVelocity.arousal > 0.08 && snapshot.shortTerm.valence < -0.2) {
+    rho += 0.14;
+  }
+  if (action === 'direct_clarify' && goal === 'extract_clarity' && snapshot.shortTerm.arousal < 0.4) {
+    rho += 0.12;
+  }
+  if (action === 'playful_reframe' && (archetype === 'volatile_high_arousal' || snapshot.shortTerm.trust < -0.35)) {
+    rho -= 0.2;
+  }
+  return rho;
 }

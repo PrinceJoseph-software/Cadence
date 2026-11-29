@@ -11,7 +11,7 @@ import {
   tokenize,
 } from './extractors';
 import { RULE_VARIANTS } from './i18n-rule-variants';
-import { classifyTrend, hasLatencySpike, hasMoodAnomaly } from './signals';
+import { classifyTrend, contextAdjustment, hasLatencySpike, hasMoodAnomaly } from './signals';
 import { normalizeEngineConfig } from './validation';
 import { UI_TRANSLATIONS, isValidLanguageCode } from './i18n';
 import {
@@ -1204,34 +1204,8 @@ export function runBehaviorEngine(
         q += dist[sPrime] * rewardVector[sPrime];
       }
 
-      // Context & dynamical-drift regularizer for tie-breaking precision
-      if (
-        action === 'strategic_space' &&
-        latestSnapshot.temporal.latencyZScore > 1.0 &&
-        s === 'withdrawn_low_bandwidth'
-      ) {
-        q += 0.14;
-      }
-      if (
-        action === 'deescalate_anchor' &&
-        latestSnapshot.driftVelocity.arousal > 0.08 &&
-        latestSnapshot.shortTerm.valence < -0.2
-      ) {
-        q += 0.14;
-      }
-      if (
-        action === 'direct_clarify' &&
-        config.goal === 'extract_clarity' &&
-        latestSnapshot.shortTerm.arousal < 0.4
-      ) {
-        q += 0.12;
-      }
-      if (
-        action === 'playful_reframe' &&
-        (s === 'volatile_high_arousal' || latestSnapshot.shortTerm.trust < -0.35)
-      ) {
-        q -= 0.2;
-      }
+      // Documented context adjustments ρ(s, a) (shared with the Formula Sandbox).
+      q += contextAdjustment(action, s, latestSnapshot, config.goal);
 
       const finalUtility = customPolicyActive
         ? evaluatePolicyEquation(customTerms, action, q, latestSnapshot).totalScore

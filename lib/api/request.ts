@@ -77,9 +77,10 @@ export function corsHeaders(req: NextRequest | null): Record<string, string> {
 }
 
 /**
- * Optional API-key authentication. When CADENCE_API_KEYS (comma-separated) is set, requests must
- * send one of the keys as `Authorization: Bearer <key>` or `X-API-Key: <key>`. Same-origin
- * requests from the app's own API playground are allowed without a key.
+ * Optional API-key authentication. When CADENCE_API_KEYS (comma-separated) is set, every request
+ * must send one of the keys as `Authorization: Bearer <key>` or `X-API-Key: <key>`.
+ * (There is deliberately no "same-origin" exemption: headers such as Sec-Fetch-Site are only
+ * trustworthy from browsers and are trivially forged by other clients.)
  */
 export function checkApiKey(req: NextRequest): void {
   const keys = (process.env.CADENCE_API_KEYS ?? '')
@@ -87,12 +88,37 @@ export function checkApiKey(req: NextRequest): void {
     .map((s) => s.trim())
     .filter(Boolean);
   if (keys.length === 0) return;
-  const fetchSite = req.headers.get('sec-fetch-site');
-  if (fetchSite === 'same-origin') return;
   const auth = req.headers.get('authorization') ?? '';
   const bearer = auth.toLowerCase().startsWith('bearer ') ? auth.slice(7).trim() : '';
   const key = req.headers.get('x-api-key')?.trim() || bearer;
-  if (!key || !keys.includes(key)) throw new ApiError(401, 'Missing or invalid API key.');
+  if (!key || !keys.some((k) => timingSafeEqual(k, key))) {
+    throw new ApiError(401, 'Missing or invalid API key.');
+  }
+}
+
+/** Constant-time string comparison (avoids leaking key prefixes through response timing). */
+function timingSafeEqual(a: string, b: string): boolean {
+  const ea = new TextEncoder().encode(a);
+  const eb = new TextEncoder().encode(b);
+  let diff = ea.length ^ eb.length;
+  const n = Math.max(ea.length, eb.length);
+  for (let i = 0; i < n; i++) diff |= (ea[i] ?? 0) ^ (eb[i] ?? 0);
+  return diff === 0;
+}
+
+/**
+ * Client IP for rate limiting. X-Forwarded-For is client-controlled except for the entries that
+ * your own proxies append, so we take the entry CADENCE_TRUSTED_PROXY_HOPS (default 1) positions
+ * from the right — the address seen by the outermost trusted proxy.
+ */
+export function clientIp(req: NextRequest): string {
+  const hops = Math.max(1, Number(process.env.CADENCE_TRUSTED_PROXY_HOPS ?? 1) || 1);
+  const chain = (req.headers.get('x-forwarded-for') ?? '')
+    .split(',')
+    .map((s) => s.trim())
+    .filter(Boolean);
+  if (chain.length > 0) return chain[Math.max(0, chain.length - hops)];
+  return req.headers.get('x-real-ip')?.trim() || 'unknown';
 }
 
 const RATE_WINDOW_MS = 60_000;
@@ -105,10 +131,7 @@ const rateBuckets = new Map<string, { count: number; resetAt: number }>();
 export function checkRateLimit(req: NextRequest): void {
   const limit = Number(process.env.CADENCE_RATE_LIMIT_PER_MIN ?? 60);
   if (!Number.isFinite(limit) || limit <= 0) return;
-  const ip =
-    req.headers.get('x-forwarded-for')?.split(',')[0]?.trim() ||
-    req.headers.get('x-real-ip') ||
-    'unknown';
+  const ip = clientIp(req);
   const now = Date.now();
   if (rateBuckets.size > 10_000) {
     for (const [k, v] of rateBuckets) if (v.resetAt <= now) rateBuckets.delete(k);

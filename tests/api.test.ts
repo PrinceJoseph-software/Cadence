@@ -103,3 +103,21 @@ describe('health (BE-08)', () => {
     expect((await res.json()).engineSelfTest.ok).toBe(true);
   });
 });
+
+describe('auth and client identification hardening', () => {
+  it('does not let a forged Sec-Fetch-Site header bypass API keys', async () => {
+    process.env.CADENCE_API_KEYS = 'k1';
+    const res = await recommend(req({ messages: MESSAGES }, { 'sec-fetch-site': 'same-origin' }));
+    expect(res.status).toBe(401);
+    delete process.env.CADENCE_API_KEYS;
+  });
+
+  it('rate-limits by the proxy-appended address, not a spoofed first X-Forwarded-For entry', async () => {
+    const { clientIp } = await import('@/lib/api/request');
+    const r = new NextRequest('http://localhost/x', { headers: { 'x-forwarded-for': '1.2.3.4, 203.0.113.9' } });
+    expect(clientIp(r)).toBe('203.0.113.9');
+    process.env.CADENCE_TRUSTED_PROXY_HOPS = '2';
+    expect(clientIp(r)).toBe('1.2.3.4');
+    delete process.env.CADENCE_TRUSTED_PROXY_HOPS;
+  });
+});

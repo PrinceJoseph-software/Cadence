@@ -527,12 +527,17 @@ export function FormulaSandboxView({
     const file = e.target.files?.[0];
     e.target.value = '';
     if (!file) return;
+    if (file.size > 1024 * 1024) {
+      setImportNotice({ kind: 'error', message: sbUi.importReadError });
+      return;
+    }
 
     try {
       const text = await file.text();
       const parsed = parseImportedSandboxBundle(text);
       if (!parsed.ok) {
-        setImportNotice({ kind: 'error', message: parsed.error });
+        // parsed.error is an English diagnostic; show the localised message.
+        setImportNotice({ kind: 'error', message: sbUi.importReadError });
         return;
       }
 
@@ -1316,6 +1321,7 @@ export function FormulaSandboxView({
                                 </span>
                                 <input
                                   type="number"
+                                  aria-label={isSimple ? sbUi.multiplierSimple : sbUi.weightAdvanced}
                                   min={-2}
                                   max={2}
                                   step={0.05}
@@ -1333,6 +1339,7 @@ export function FormulaSandboxView({
                               </div>
                               <input
                                 type="range"
+                                aria-label={isSimple ? sbUi.multiplierSimple : sbUi.weightAdvanced}
                                 min={-2}
                                 max={2}
                                 step={0.05}
@@ -1351,6 +1358,7 @@ export function FormulaSandboxView({
                                 {isSimple ? sbUi.scopeSimple : sbUi.scopeAdvanced}
                               </label>
                               <select
+                                aria-label={isSimple ? sbUi.scopeSimple : sbUi.scopeAdvanced}
                                 value={term.targetAction}
                                 onChange={(e) =>
                                   updateTerm(term.id, {

@@ -15,6 +15,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { getCalibrationConversations } from '../lib/behavior-engine/calibration-corpus';
+import { getLocalizedPresets } from '../lib/behavior-engine/datasets';
 import {
   ACTION_STRATEGIES,
   ARCHETYPE_IDS,
@@ -144,7 +145,10 @@ const goals: PolicyGoal[] = ['build_rapport', 'de_escalate', 'extract_clarity', 
 const vec = (v: { valence: number; arousal: number; engagement: number; directness: number; trust: number }) => [
   v.valence, v.arousal, v.engagement, v.directness, v.trust,
 ];
-const cases = getCalibrationConversations().map((conv, i) => {
+const multilingual = (['zh', 'ja', 'ko', 'ar', 'de'] as const).flatMap((lang) =>
+  getLocalizedPresets(lang).map((p) => ({ id: `${p.id}_${lang}`, context: p.context, messages: p.messages }))
+);
+const cases = [...getCalibrationConversations(), ...multilingual].map((conv, i) => {
   const goal = goals[i % goals.length];
   const r = runBehaviorEngine(conv.messages, conv.context, { ...DEFAULT_HYPERPARAMETERS, goal });
   return {

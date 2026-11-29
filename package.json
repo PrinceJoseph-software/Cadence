@@ -17,7 +17,6 @@
   "dependencies": {
     "@types/d3": "^7.4.3",
     "autoprefixer": "^10.4.21",
-    "clsx": "^2.1.1",
     "d3": "^7.9.2",
     "d3-transition": "^3.0.2",
     "lucide-react": "^0.553.0",
@@ -25,8 +24,7 @@
     "next": "^16.4.6",
     "postcss": "^8.5.6",
     "react": "^19.2.1",
-    "react-dom": "^19.2.1",
-    "tailwind-merge": "^3.3.1"
+    "react-dom": "^19.2.1"
   },
   "devDependencies": {
     "@tailwindcss/postcss": "4.1.11",

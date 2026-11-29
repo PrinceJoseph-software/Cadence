@@ -1,4 +1,5 @@
 import { isValidLanguageCode } from './i18n';
+import { contextAdjustment } from './signals';
 import { sanitizeFormulaWeights, sanitizeRewardOverrides } from './validation';
 import type {
   ActionStrategyId,
@@ -608,6 +609,8 @@ export function computeSandboxMarkovModel(
         for (const sPrime of ARCHETYPE_LIST) {
           baseQ += dist[sPrime] * rewardVector[sPrime];
         }
+        // Same documented adjustments as the engine, evaluated for the hypothetical state.
+        if (stateSnapshot) baseQ += contextAdjustment(a, s, stateSnapshot, result.config.goal);
       }
 
       const score =

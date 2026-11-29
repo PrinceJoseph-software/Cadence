@@ -47,6 +47,7 @@ function WeightSlider({
         <span className="font-medium text-slate-900">{label}</span>
         <input
           type="number"
+          aria-label={label}
           value={value}
           min={min}
           max={max}
@@ -61,6 +62,7 @@ function WeightSlider({
       <p className="text-xs text-slate-600 mt-1 mb-2 leading-relaxed">{description}</p>
       <input
         type="range"
+        aria-label={label}
         min={min}
         max={max}
         step={step}

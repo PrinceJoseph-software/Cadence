@@ -295,13 +295,13 @@ export function ApiPlaygroundView({
             </div>
           </div>
 
-          <pre dir="ltr" className="p-4 text-[11px] font-mono leading-relaxed text-slate-800 bg-[#F6F7F9] rounded-lg overflow-x-auto max-h-[380px]">
+          <pre tabIndex={0} dir="ltr" className="p-4 text-[11px] font-mono leading-relaxed text-slate-800 bg-[#F6F7F9] rounded-lg overflow-x-auto max-h-[380px]">
             <code>{snippet}</code>
           </pre>
 
           <div className="pt-3 border-t border-[#E4E7EC] text-xs text-slate-600 space-y-2">
             <div className="font-semibold text-slate-950">{apiExtra.runLocally}</div>
-            <pre dir="ltr" className="p-3.5 text-[11px] font-mono bg-[#F6F7F9] rounded-lg overflow-x-auto text-slate-800">
+            <pre tabIndex={0} dir="ltr" className="p-3.5 text-[11px] font-mono bg-[#F6F7F9] rounded-lg overflow-x-auto text-slate-800">
 {`unzip behavior-engine.zip && cd behavior-engine
 python -m venv .venv && source .venv/bin/activate
 pip install -e ".[dev]"
@@ -329,7 +329,7 @@ uvicorn behavior_engine.interfaces.api:app --reload --port 8000`}
             )}
           </div>
 
-          <pre dir="ltr" className="mt-4 flex-1 p-4 text-[11px] font-mono leading-relaxed text-slate-800 bg-[#F6F7F9] rounded-lg overflow-auto max-h-[500px]">
+          <pre tabIndex={0} dir="ltr" className="mt-4 flex-1 p-4 text-[11px] font-mono leading-relaxed text-slate-800 bg-[#F6F7F9] rounded-lg overflow-auto max-h-[500px]">
             <code>{apiResponse ?? apiExtra.placeholderResp}</code>
           </pre>
         </div>

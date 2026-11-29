@@ -51,9 +51,10 @@ Configuration (environment variables):
 
 | Variable | Default | Meaning |
 |---|---|---|
-| `CADENCE_API_KEYS` | empty | Comma-separated keys. When set, external callers must send `Authorization: Bearer <key>` or `X-API-Key`. |
+| `CADENCE_API_KEYS` | empty | Comma-separated keys. When set, every caller (including the in-app playground's live requests) must send `Authorization: Bearer <key>` or `X-API-Key`. |
 | `CADENCE_ALLOWED_ORIGINS` | empty (same-origin only) | Comma-separated origins allowed by CORS, or `*`. |
 | `CADENCE_RATE_LIMIT_PER_MIN` | `60` | Per-IP, per-instance request limit (`0` disables). Use an edge limiter in production as well. |
+| `CADENCE_TRUSTED_PROXY_HOPS` | `1` | How many proxies in front of the app append to `X-Forwarded-For`; the client IP is read that many entries from the right. |
 
 ## Python reference implementation
 
