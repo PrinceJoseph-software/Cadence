@@ -51,6 +51,9 @@ import {
 } from '../lib/behavior-engine/extractors';
 import * as LEX from '../lib/behavior-engine/lexicons';
 import { VADER_LEXICON } from '../lib/behavior-engine/lexicon-vader';
+import * as EMO from '../lib/behavior-engine/emotion-model';
+import { CIRCUMPLEX } from '../lib/behavior-engine/emotion';
+import { EMOTION_POLICY_WEIGHT, EMOTION_RESPONSE_AFFINITY } from '../lib/behavior-engine/signals';
 import { DEFAULT_HYPERPARAMETERS } from '../lib/behavior-engine/validation';
 import type { PolicyGoal } from '../lib/behavior-engine/types';
 
@@ -133,6 +136,17 @@ PLURAL_WE = set(${py(sorted(PLURAL_WE))})
 CJK_LEXICON_TERMS = ${py(CJK_LEXICON_TERMS)}
 POSITIVE_EMOJI_PATTERN = ${py(jsCharClassToPython(LEX.POSITIVE_EMOJI_PATTERN))}
 NEGATIVE_EMOJI_PATTERN = ${py(jsCharClassToPython(LEX.NEGATIVE_EMOJI_PATTERN))}
+
+# Emotion model learned from GoEmotions (Apache-2.0, Google LLC)
+EMOTION_LABELS = ${py(EMO.EMOTION_LABELS)}
+EMOTION_PRIOR = ${py(EMO.EMOTION_PRIOR)}
+EMOTION_GAMMA = ${EMO.EMOTION_GAMMA}
+EMOTION_SALIENCE_THRESHOLD = ${EMO.EMOTION_SALIENCE_THRESHOLD}
+EMOTION_FUSION_WEIGHT = ${EMO.EMOTION_FUSION_WEIGHT}
+EMOTION_LLR = ${JSON.stringify(EMO.EMOTION_LLR)}
+CIRCUMPLEX = ${py(CIRCUMPLEX)}
+EMOTION_RESPONSE_AFFINITY = ${py(EMOTION_RESPONSE_AFFINITY)}
+EMOTION_POLICY_WEIGHT = ${EMOTION_POLICY_WEIGHT}
 
 SELF_EMPATHY_PHRASES = ${py(SELF_EMPATHY_PHRASES)}
 SELF_MIRROR_PHRASES = ${py(SELF_MIRROR_PHRASES)}

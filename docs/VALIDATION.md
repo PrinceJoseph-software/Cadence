@@ -43,6 +43,39 @@ Analytical→Analytical 0.66 vs 0.49); the priors have not been changed yet.
 Reference point: neural text models in declare-lab/conv-emotion reach roughly 0.6–0.67 weighted F1 on
 MELD; Cadence's lightweight lexicon features are well below that.
 
+## Round 2: learned emotion evidence and an emotion-contingent policy
+
+New in `lib/behavior-engine/emotion.ts` (built by `scripts/build-emotion-model.ts`, trained only on
+GoEmotions, Apache-2.0, so it is commercially usable):
+
+- **Emotion evidence field.** For every word and Ekman emotion e, a shrunken log-likelihood ratio
+  λ̃(w,e) = log P(w|e)/P(w|¬e) · n_w/(n_w+κ). A message's emotion logits are
+  z_e = log π_e + n^−γ Σ_w λ̃(w,e); κ = 20 and γ = 0.25 maximise GoEmotions-dev log-likelihood.
+- **Circumplex projection.** Valence/arousal of the posterior: Σ_e p_e·(v_e, a_e) (Russell, 1980).
+- **Evidence-weighted fusion.** v = (h·v_lexicon + β·n_e·v_emotion)/(h + β·n_e), β = 0.5 fitted on
+  GoEmotions dev (Spearman 0.60 → 0.67 in-domain).
+- **Salient emotion** for display: content words only, base-rate corrected, θ fitted on GoEmotions dev.
+- **Emotion-contingent policy term** ζ·Σ_e q_e·A[e][a] (ζ = 0.2 fixed a priori, not fitted):
+  distress → validation (Hill, 2014; Linehan, 1997), anger → de-escalation, joy →
+  active-constructive responding (Gable et al., 2004), neutral/surprise → clarification.
+- Evaluated and **rejected**: emotion evidence inside archetype classification (no gain on MELD dev),
+  dropping function words entirely (hurts valence on spoken dialogue).
+
+Held-out results (MELD test, ESConv last 30 %), versus the original engine:
+
+| Test | Original | Now |
+|---|---|---|
+| Valence vs sentiment, Spearman | 0.16 | **0.30** [0.27, 0.33] |
+| Valence pos-vs-neg AUC | 0.62 | **0.74** [0.72, 0.76] |
+| Utterances with sentiment evidence | 32 % | **97 %** |
+| Mood trajectory vs reported intensity drop | 0.03 (n.s.) | **0.11** [0.003, 0.22] |
+| Next-turn mood change when the supporter followed Cadence, stratified by starting mood | — | **+0.056** [0.030, 0.083] |
+| Seeker 1–5 rating when followed vs not | +0.02 (n.s.) | not significant (ratings near ceiling) |
+
+The stratified reaction result is the first evidence that following Cadence's advice is associated
+with better next-turn reactions. It is observational (supporters were not randomised) and relies on a
+judgement mapping between ESConv strategies and Cadence actions.
+
 ## What this does *not* establish
 
 - The labels were written by the same people who designed the features; the corpus is tiny,

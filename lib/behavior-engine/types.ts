@@ -76,8 +76,29 @@ export interface EffortFeatures {
   topicShiftScore: number; // [0, 1]
 }
 
+export interface EmotionMix {
+  anger: number;
+  disgust: number;
+  fear: number;
+  joy: number;
+  sadness: number;
+  surprise: number;
+  neutral: number;
+}
+
 export interface SemanticFeatures {
+  /** fused valence (lexicon + learned emotion evidence) */
   valenceRaw: number;
+  /** valence from the sentiment lexicons alone */
+  lexiconValence: number;
+  /** number of lexicon/emoji sentiment hits */
+  sentimentHits: number;
+  /** emotion posterior learned from GoEmotions (see lib/behavior-engine/emotion.ts) */
+  emotionMix: EmotionMix;
+  /** strongest emotion relative to its base rate, or "neutral" when evidence is weak */
+  salientEmotion: keyof EmotionMix;
+  /** words carrying learned emotion evidence */
+  emotionEvidence: number;
   arousalRaw: number;
   directnessRaw: number;
   opennessScore: number;

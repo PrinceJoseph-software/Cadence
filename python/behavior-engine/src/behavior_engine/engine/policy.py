@@ -5,6 +5,7 @@ from typing import Dict, Optional
 
 from behavior_engine import _constants as C
 from behavior_engine.engine.profiler import BehavioralProfiler
+from behavior_engine.extractors.emotion import balanced_emotion
 from behavior_engine.engine.transitions import ACTIONS, ARCHETYPES, TransitionModel
 from behavior_engine.models.schemas import (
     ActionStrategy,
@@ -96,6 +97,12 @@ def expected_utilities(
             q += 0.12
         if act == ActionStrategy.PLAYFUL_REFRAME and (s == Archetype.VOLATILE_HIGH_AROUSAL or snapshot.short_term.trust < -0.35):
             q -= 0.2
+        # Emotion-contingent helping-skills term: ζ · Σ_e q_e A[e][a]
+        if snapshot.emotion_mix:
+            bal = balanced_emotion(snapshot.emotion_mix)
+            q += C.EMOTION_POLICY_WEIGHT * sum(
+                bal[e] * C.EMOTION_RESPONSE_AFFINITY[e].get(act.value, 0.0) for e in bal
+            )
         out[act] = q
     return out
 

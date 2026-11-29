@@ -17,6 +17,8 @@ import {
   STOP_WORDS,
 } from './lexicons';
 import { VADER_LEXICON } from './lexicon-vader';
+import { readEmotion } from './emotion';
+import { EMOTION_FUSION_WEIGHT } from './emotion-model';
 import type {
   EffortFeatures,
   FormulaWeights,
@@ -606,6 +608,14 @@ export function extractSemanticFeatures(
       ? Math.tanh(sentimentSum / Math.sqrt(sentimentHits + 0.5))
       : 0.05;
 
+  // 1b. Learned emotion evidence (GoEmotions) and evidence-weighted valence fusion:
+  //     v = (h·v_lex + β·n_e·v_emo) / (h + β·n_e)
+  const emotion = readEmotion(tokens, NEGATION_TOKENS);
+  const wLex = isTerseCold ? Math.max(1, sentimentHits) : sentimentHits;
+  const wEmo = EMOTION_FUSION_WEIGHT * emotion.evidence;
+  const fusedValence =
+    wLex + wEmo === 0 ? lexiconValence : (wLex * lexiconValence + wEmo * emotion.valence) / (wLex + wEmo);
+
   // 2. Arousal evidence: exclamations, shouting (all-caps words), urgency words, burstiness
   const exclamations = (text.match(/[!！]/g) || []).length;
   const exclamationDensity = computeExclamationScore(text);
@@ -665,14 +675,19 @@ export function extractSemanticFeatures(
   const trustRaw = clamp(
     (formula.trustLsmWeight * lsmMapped +
       formula.trustOpennessWeight * (opennessScore * 2 - 0.4) +
-      formula.trustValenceWeight * lexiconValence) /
+      formula.trustValenceWeight * fusedValence) /
       trustWeightSum,
     -1,
     1
   );
 
   return {
-    valenceRaw: clamp(lexiconValence, -1, 1),
+    valenceRaw: clamp(fusedValence, -1, 1),
+    lexiconValence: clamp(lexiconValence, -1, 1),
+    sentimentHits,
+    emotionMix: emotion.probabilities,
+    salientEmotion: emotion.salient,
+    emotionEvidence: emotion.evidence,
     arousalRaw,
     directnessRaw,
     opennessScore,

@@ -16,6 +16,13 @@ furnished to do so, subject to the following conditions: The above copyright not
 permission notice shall be included in all copies or substantial portions of the Software.
 THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND.
 
+## GoEmotions-derived emotion model
+`lib/behavior-engine/emotion-model.ts` (and the generated Python constants) contain per-word emotion
+log-likelihood ratios computed from the GoEmotions dataset (Demszky et al., 2020, "GoEmotions: A
+Dataset of Fine-Grained Emotions", ACL). No comment text is included.
+Source: https://github.com/google-research/google-research/tree/master/goemotions
+Licensed under the Apache License, Version 2.0 — Copyright Google LLC.
+
 ## Evaluation datasets (not redistributed)
 `scripts/validation/fetch-datasets.sh` downloads these at evaluation time; they are not part of
 this repository:

@@ -105,6 +105,11 @@
     "summary": "Unicode/CJK tokenizer and incremental O(n) temporal, style-matching (LSM) and effort features."
   },
   {
+    "path": "src/behavior_engine/extractors/emotion.py",
+    "language": "python",
+    "summary": "Emotion posterior from per-word evidence learned on GoEmotions; circumplex valence/arousal."
+  },
+  {
     "path": "src/behavior_engine/extractors/temporal.py",
     "language": "python",
     "summary": "Response latency (delta_t), log-latency z-score, initiation ratio, and burstiness."

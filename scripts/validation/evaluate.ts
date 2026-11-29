@@ -13,7 +13,7 @@
  *   7. "did the supporter do what Cadence recommends?" vs the seeker's turn ratings
  */
 import fs from 'node:fs';
-import { ACTION_STRATEGIES, ARCHETYPE_IDS, classifyArchetype, inferSelfActionStrategy, runBehaviorEngine } from '../../lib/behavior-engine/engine';
+import { ACTION_STRATEGIES, ARCHETYPE_IDS, balancedEmotion, classifyArchetype, inferSelfActionStrategy, runBehaviorEngine } from '../../lib/behavior-engine/engine';
 import { DEFAULT_HYPERPARAMETERS } from '../../lib/behavior-engine/validation';
 import type { ActionStrategyId, ArchetypeId, MessageEvent, StateSnapshot } from '../../lib/behavior-engine/types';
 import { ESCONV_TO_CADENCE, loadEsconv, loadMeld, type MeldEmotion } from './datasets';
@@ -118,7 +118,7 @@ log(`MELD dyadic ${split}: ${rows.length} labelled utterances in ${groups.length
   // 3. Archetype proxy
   const lab = rows.filter((r) => EMOTION_TO_ARCHETYPE[r.emotion]);
   const gold = lab.map((r) => EMOTION_TO_ARCHETYPE[r.emotion]!);
-  const predObs = lab.map((r) => classifyArchetype(r.snap.observation).archetype);
+  const predObs = lab.map((r) => classifyArchetype(r.snap.observation, balancedEmotion(r.snap.semantic.emotionMix)).archetype);
   const predShort = lab.map((r) => r.snap.archetype);
   const majority = ARCHETYPE_IDS.reduce((best, k) => (gold.filter((g) => g === k).length > gold.filter((g) => g === best).length ? k : best));
   report.archetypeProxy = {
@@ -182,6 +182,7 @@ log(`ESConv (${esPart}): ${convs.length} conversations`);
   // 6 & 7. Trajectory vs outcome, and advice vs feedback
   const traj: Array<{ dv: number; improvement: number; finalV: number; finalIntensity: number; firstA: number; initialIntensity: number; id: string }> = [];
   const advice: Array<{ id: string; agree: boolean; feedback: number; rankOfActual: number }> = [];
+  const reaction: Array<{ id: string; agree: boolean; delta: number; pre: number }> = [];
   for (const c of convs) {
     const r = runBehaviorEngine(c.messages, 'deep', CONFIG);
     if (r.snapshots.length < 2 || !Number.isFinite(c.initialIntensity) || !Number.isFinite(c.finalIntensity)) continue;
@@ -204,11 +205,22 @@ log(`ESConv (${esPart}): ${convs.length} conversations`);
       const actual = ESCONV_TO_CADENCE[c.strategies[m.id]];
       if (m.sender !== 'self' || !actual) continue;
       const next = c.messages.slice(i + 1).find((x) => x.sender === 'other');
+      const prefix: MessageEvent[] = c.messages.slice(0, i);
+      const pre = runBehaviorEngine(prefix, 'deep', CONFIG);
+      const rec = pre.recommendation;
+      if (!rec) continue;
+      // Reaction outcome: change in the seeker's own message valence across the supporter's turn.
+      if (next && pre.latestSnapshot) {
+        const after = runBehaviorEngine([...prefix, m, next], 'deep', CONFIG).latestSnapshot!;
+        reaction.push({
+          id: c.id,
+          agree: rec.topAction === actual,
+          delta: after.observation.valence - pre.latestSnapshot.observation.valence,
+          pre: pre.latestSnapshot.observation.valence,
+        });
+      }
       const fb = next ? c.feedback[next.id] : undefined;
       if (fb === undefined) continue;
-      const prefix: MessageEvent[] = c.messages.slice(0, i);
-      const rec = runBehaviorEngine(prefix, 'deep', CONFIG).recommendation;
-      if (!rec) continue;
       const ranked = rec.rankedActions.map((a) => a.action);
       advice.push({ id: c.id, agree: rec.topAction === actual, feedback: fb, rankOfActual: ranked.indexOf(actual) + 1 });
     }
@@ -236,6 +248,39 @@ log(`ESConv (${esPart}): ${convs.length} conversations`);
     spearman_rankOfActualAction_vs_feedback: round(spearman(advice.map((a) => a.rankOfActual), advice.map((a) => a.feedback))),
   };
   log('7. advice vs feedback', report.advice);
+
+  const rg = groupBy(reaction, (a) => a.id);
+  const rdiff = (as: typeof reaction) => mean(as.filter((a) => a.agree).map((a) => a.delta)) - mean(as.filter((a) => !a.agree).map((a) => a.delta));
+  // Stratified by the seeker's starting valence (quintiles) so that regression to the mean cannot
+  // produce the effect: compare followed vs not-followed turns that started from similar moods.
+  const cuts = [...reaction.map((r) => r.pre)].sort((a, b) => a - b);
+  const q = (p: number) => cuts[Math.floor(p * (cuts.length - 1))];
+  const edges = [q(0.2), q(0.4), q(0.6), q(0.8)];
+  const stratum = (v: number) => edges.filter((e) => v > e).length;
+  const sdiff = (as: typeof reaction) => {
+    let num = 0;
+    let den = 0;
+    for (let k = 0; k < 5; k++) {
+      const s = as.filter((a) => stratum(a.pre) === k);
+      const yes = s.filter((a) => a.agree);
+      const no = s.filter((a) => !a.agree);
+      if (!yes.length || !no.length) continue;
+      num += s.length * (mean(yes.map((a) => a.delta)) - mean(no.map((a) => a.delta)));
+      den += s.length;
+    }
+    return num / den;
+  };
+  report.reaction = {
+    n: reaction.length,
+    agreementRate: round(mean(reaction.map((a) => Number(a.agree)))),
+    meanValenceChange_whenFollowed: round(mean(reaction.filter((a) => a.agree).map((a) => a.delta))),
+    meanValenceChange_otherwise: round(mean(reaction.filter((a) => !a.agree).map((a) => a.delta))),
+    difference: round(rdiff(reaction)),
+    differenceCI95: bootstrapCI(rg, rdiff, 400).map((x) => round(x)),
+    stratifiedDifference: round(sdiff(reaction)),
+    stratifiedCI95: bootstrapCI(rg, sdiff, 400).map((x) => round(x)),
+  };
+  log('8. advice vs next-turn reaction', report.reaction);
 }
 
 if (outFile) {

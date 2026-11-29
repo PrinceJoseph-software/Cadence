@@ -1,4 +1,4 @@
-import type { ActionStrategyId, ArchetypeId, PolicyGoal, StateSnapshot, StateVector5D } from './types';
+import type { ActionStrategyId, ArchetypeId, EmotionMix, PolicyGoal, StateSnapshot, StateVector5D } from './types';
 
 /**
  * Shared thresholds for every human-readable signal (plain-language trend, mood-shift wording and
@@ -61,4 +61,33 @@ export function contextAdjustment(
     rho -= 0.2;
   }
   return rho;
+}
+
+/**
+ * Emotion-contingent response preferences A[e][a] from the helping-skills literature:
+ * distress (sadness, fear) → validation / reflection of feelings first (Hill, 2014; Linehan, 1997);
+ * anger → de-escalation, no humour or debate; good news (joy) → active-constructive responding,
+ * i.e. match their energy (Gable et al., 2004); neutral/surprise → clarify.
+ */
+export const EMOTION_RESPONSE_AFFINITY: Record<keyof EmotionMix, Partial<Record<ActionStrategyId, number>>> = {
+  sadness: { validate_empathize: 1, direct_clarify: -0.5, playful_reframe: -1 },
+  fear: { validate_empathize: 1, deescalate_anchor: 0.5, direct_clarify: -0.3, playful_reframe: -0.5 },
+  anger: { deescalate_anchor: 1, validate_empathize: 0.5, direct_clarify: -0.5, playful_reframe: -1 },
+  disgust: { validate_empathize: 0.5, deescalate_anchor: 0.5, playful_reframe: -0.5 },
+  joy: { mirror_pace: 1, playful_reframe: 0.5, deescalate_anchor: -0.3 },
+  surprise: { direct_clarify: 0.5, mirror_pace: 0.3 },
+  neutral: { direct_clarify: 0.3, mirror_pace: 0.2 },
+};
+
+/** Weight ζ of the emotion-contingent term, fixed a priori (same scale as ρ above; not fitted). */
+export const EMOTION_POLICY_WEIGHT = 0.2;
+
+/** ζ · Σ_e q_e A[e][a] with q the base-rate-corrected emotion weights of the latest message. */
+export function emotionAdjustment(action: ActionStrategyId, balanced: EmotionMix): number {
+  const zeta = EMOTION_POLICY_WEIGHT;
+  let s = 0;
+  for (const label of Object.keys(balanced) as Array<keyof EmotionMix>) {
+    s += balanced[label] * (EMOTION_RESPONSE_AFFINITY[label][action] ?? 0);
+  }
+  return zeta * s;
 }

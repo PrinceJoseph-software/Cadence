@@ -55,7 +55,10 @@ describe('valence', () => {
   });
 
   it('applies the terse-reply rule (MATH-07)', () => {
-    for (const t of ['k', 'fine', 'ok', 'whatever', 'sure.']) expect(semantic(t).valenceRaw).toBeCloseTo(-0.35, 10);
+    for (const t of ['k', 'fine', 'ok', 'whatever', 'sure.']) {
+      expect(semantic(t).lexiconValence).toBeCloseTo(-0.35, 10);
+      expect(semantic(t).valenceRaw).toBeLessThan(0);
+    }
   });
 
   it('flips polarity under negation', () => {
@@ -110,7 +113,20 @@ describe('temporal features (MATH-09)', () => {
 describe('lexicon lookups', () => {
   it('ignores Object.prototype keys such as "constructor" (previously NaN)', () => {
     const s = semantic('The constructor of this class calls toString and valueOf');
-    expect(s.valenceRaw).toBe(0.05);
+    expect(s.lexiconValence).toBe(0.05);
+    expect(Number.isFinite(s.valenceRaw)).toBe(true);
     expect(Number.isFinite(s.trustRaw)).toBe(true);
+  });
+});
+
+describe('learned emotion evidence', () => {
+  it('reads basic emotions and fuses them into valence', () => {
+    expect(semantic('I am so angry and furious at you').salientEmotion).toBe('anger');
+    expect(semantic('thank you so much, this made me really happy').salientEmotion).toBe('joy');
+    expect(semantic('I miss her so much, I feel so lonely and sad').salientEmotion).toBe('sadness');
+    expect(semantic('ok see you at 5').salientEmotion).toBe('neutral');
+    expect(semantic('I feel so lonely and hopeless').valenceRaw).toBeLessThan(-0.2);
+    const mix = semantic('thank you so much').emotionMix;
+    expect(Object.values(mix).reduce((a, b) => a + b, 0)).toBeCloseTo(1, 10);
   });
 });

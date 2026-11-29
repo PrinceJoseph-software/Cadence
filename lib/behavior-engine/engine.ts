@@ -10,8 +10,9 @@ import {
   parseTimestampMs,
   tokenize,
 } from './extractors';
+import { EMOTION_LABELS, EMOTION_PRIOR } from './emotion-model';
 import { RULE_VARIANTS } from './i18n-rule-variants';
-import { classifyTrend, contextAdjustment, hasLatencySpike, hasMoodAnomaly } from './signals';
+import { classifyTrend, contextAdjustment, emotionAdjustment, hasLatencySpike, hasMoodAnomaly } from './signals';
 import { normalizeEngineConfig } from './validation';
 import { UI_TRANSLATIONS, isValidLanguageCode } from './i18n';
 import {
@@ -27,6 +28,7 @@ import type {
   ArchetypeId,
   BehavioralRules,
   ContextType,
+  EmotionMix,
   EngineConfig,
   EngineResult,
   FormulaWeights,
@@ -253,14 +255,57 @@ function squaredDistance(a: StateVector5D, b: StateVector5D): number {
  * Nearest-centroid classification with Gaussian membership probabilities
  * p_k ∝ exp(-‖S - μ_k‖² / (2σ²)). `similarities` holds these membership probabilities (sum = 1).
  */
-export function classifyArchetype(state: StateVector5D): {
+/**
+ * Theory-driven soft mapping from basic emotions to archetypes (each row sums to 1): sadness and
+ * fear point to withdrawal/guardedness, anger and disgust to volatility, joy to receptiveness.
+ */
+export const EMOTION_TO_ARCHETYPE: Record<keyof EmotionMix, Record<ArchetypeId, number>> = {
+  joy: { receptive_warm: 0.7, analytical_neutral: 0.3, guarded_defensive: 0, withdrawn_low_bandwidth: 0, volatile_high_arousal: 0 },
+  neutral: { receptive_warm: 0.1, analytical_neutral: 0.7, guarded_defensive: 0.1, withdrawn_low_bandwidth: 0.1, volatile_high_arousal: 0 },
+  surprise: { receptive_warm: 0.3, analytical_neutral: 0.4, guarded_defensive: 0, withdrawn_low_bandwidth: 0, volatile_high_arousal: 0.3 },
+  fear: { receptive_warm: 0, analytical_neutral: 0, guarded_defensive: 0.6, withdrawn_low_bandwidth: 0.2, volatile_high_arousal: 0.2 },
+  sadness: { receptive_warm: 0, analytical_neutral: 0, guarded_defensive: 0.4, withdrawn_low_bandwidth: 0.6, volatile_high_arousal: 0 },
+  anger: { receptive_warm: 0, analytical_neutral: 0, guarded_defensive: 0.3, withdrawn_low_bandwidth: 0, volatile_high_arousal: 0.7 },
+  disgust: { receptive_warm: 0, analytical_neutral: 0, guarded_defensive: 0.5, withdrawn_low_bandwidth: 0, volatile_high_arousal: 0.5 },
+};
+
+/** Weight η of the emotion evidence in archetype classification (chosen on MELD dev). */
+export const EMOTION_ARCHETYPE_WEIGHT = 0; // evaluated: no gain on MELD dev, so off (docs/VALIDATION.md)
+
+/** Base-rate-corrected emotion weights q_e ∝ p_e / π_e (so "neutral" does not win by prior). */
+export function balancedEmotion(mix: EmotionMix): EmotionMix {
+  const out = {} as EmotionMix;
+  let s = 0;
+  EMOTION_LABELS.forEach((label, k) => {
+    out[label] = mix[label] / Math.exp(EMOTION_PRIOR[k]);
+    s += out[label];
+  });
+  EMOTION_LABELS.forEach((label) => (out[label] /= s));
+  return out;
+}
+
+/**
+ * Archetype membership. Gaussian distance in the 5D state space, optionally multiplied by the
+ * emotion evidence:  p_k ∝ exp(−‖S − μ_k‖² / 2σ²) · (Σ_e q_e M_ek + ε)^η.
+ */
+export function classifyArchetype(
+  state: StateVector5D,
+  emotion?: EmotionMix
+): {
   archetype: ArchetypeId;
   confidence: number;
   similarities: Record<ArchetypeId, number>;
 } {
-  const logits = ARCHETYPE_IDS.map(
-    (id) => -squaredDistance(state, ARCHETYPE_META[id].centroid) / (2 * ARCHETYPE_SIGMA ** 2)
-  );
+  const logits = ARCHETYPE_IDS.map((id) => {
+    let l = -squaredDistance(state, ARCHETYPE_META[id].centroid) / (2 * ARCHETYPE_SIGMA ** 2);
+    const eta = EMOTION_ARCHETYPE_WEIGHT;
+    if (emotion && eta > 0) {
+      let support = 0;
+      for (const label of EMOTION_LABELS) support += emotion[label] * EMOTION_TO_ARCHETYPE[label][id];
+      l += eta * Math.log(support + 0.05);
+    }
+    return l;
+  });
   const maxLogit = Math.max(...logits);
   const exps = logits.map((l) => Math.exp(l - maxLogit));
   const sumExp = exps.reduce((a, b) => a + b, 0);
@@ -1015,6 +1060,7 @@ export function runBehaviorEngine(
   const featureState = createFeatureState();
 
   let prevShort: StateVector5D | null = null;
+  let prevEmotion: EmotionMix | null = null;
   let prevBase: StateVector5D | null = null;
 
   // Empirical transition counts N(s, a, s')
@@ -1112,7 +1158,16 @@ export function runBehaviorEngine(
 
     shortHistory.push(shortTerm);
     const driftVelocity = computeDriftVelocity(shortHistory, config.driftWindow);
-    const { archetype, confidence, similarities } = classifyArchetype(shortTerm);
+    // Emotion evidence, smoothed with the same short-term rate as the state.
+    const qNow = balancedEmotion(semantic.emotionMix);
+    const emotionShort: EmotionMix =
+      prevEmotion === null
+        ? qNow
+        : (Object.fromEntries(
+            EMOTION_LABELS.map((l) => [l, config.alphaShort * qNow[l] + (1 - config.alphaShort) * prevEmotion![l]])
+          ) as unknown as EmotionMix);
+    prevEmotion = emotionShort;
+    const { archetype, confidence, similarities } = classifyArchetype(shortTerm, emotionShort);
 
     const snapshot: StateSnapshot = {
       stepIndex: snapshots.length + 1,
@@ -1225,6 +1280,7 @@ export function runBehaviorEngine(
 
       // Documented context adjustments ρ(s, a) (shared with the Formula Sandbox).
       q += contextAdjustment(action, s, latestSnapshot, config.goal);
+      q += emotionAdjustment(action, balancedEmotion(latestSnapshot.semantic.emotionMix));
 
       const finalUtility = customPolicyActive
         ? evaluatePolicyEquation(customTerms, action, q, latestSnapshot).totalScore

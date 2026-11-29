@@ -103,6 +103,8 @@ def run_pipeline(
                 archetype=arch,
                 archetype_confidence=conf,
                 archetype_probabilities={a.value: p for a, p in probs.items()},
+                emotion_mix=sm.emotion_mix or {},
+                salient_emotion=sm.salient_emotion,
                 preceding_self_action=pending,
                 lsm_score=lm.lsm_score,
                 lsm_categories=lm.lsm_by_category,

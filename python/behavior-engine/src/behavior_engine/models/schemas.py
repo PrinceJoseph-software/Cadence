@@ -85,6 +85,8 @@ class StateSnapshot(BaseModel):
     archetype: Archetype
     archetype_confidence: float
     archetype_probabilities: Dict[str, float] = Field(default_factory=dict)
+    emotion_mix: Dict[str, float] = Field(default_factory=dict)
+    salient_emotion: str = "neutral"
     preceding_self_action: Optional["ActionStrategy"] = None
     lsm_score: float = Field(ge=0.0, le=1.0)
     lsm_categories: Dict[str, float]

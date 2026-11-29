@@ -2,17 +2,17 @@
   "split": "test",
   "generatedAt": "2026-11-29",
   "valence": {
-    "spearmanVsSentiment": 0.206,
+    "spearmanVsSentiment": 0.301,
     "spearmanCI95": [
-      0.173,
-      0.241
+      0.271,
+      0.334
     ],
-    "aucPositiveVsNegative": 0.665,
+    "aucPositiveVsNegative": 0.74,
     "aucCI95": [
-      0.642,
-      0.692
+      0.718,
+      0.763
     ],
-    "coverage": 0.541
+    "coverage": 0.97
   },
   "arousal": {
     "aucHighVsLow": 0.782,
@@ -24,24 +24,24 @@
   },
   "archetypeProxy": {
     "n": 3048,
-    "macroF1_observation": 0.276,
+    "macroF1_observation": 0.28,
     "perClassF1_observation": {
-      "receptive_warm": 0.324,
-      "analytical_neutral": 0.635,
-      "guarded_defensive": 0.034,
-      "withdrawn_low_bandwidth": 0.038,
-      "volatile_high_arousal": 0.348
+      "receptive_warm": 0.366,
+      "analytical_neutral": 0.641,
+      "guarded_defensive": 0.054,
+      "withdrawn_low_bandwidth": 0.039,
+      "volatile_high_arousal": 0.299
     },
-    "macroF1_smoothedState": 0.237,
+    "macroF1_smoothedState": 0.239,
     "macroF1_majorityBaseline": 0.139,
-    "accuracy_observation": 0.461
+    "accuracy_observation": 0.476
   },
   "emotionShift": {
     "n": 2246,
     "shiftRate": 0.525,
-    "auc_anomalyNorm": 0.515,
-    "auc_driftNorm": 0.542,
-    "auc_observationJump": 0.579
+    "auc_anomalyNorm": 0.518,
+    "auc_driftNorm": 0.543,
+    "auc_observationJump": 0.586
   },
   "esconvPart": "holdout",
   "strategyInference": {
@@ -65,24 +65,40 @@
   },
   "trajectory": {
     "n": 351,
-    "spearman_valenceChange_vs_intensityDrop": 0.093,
+    "spearman_valenceChange_vs_intensityDrop": 0.106,
     "ci95": [
-      -0.014,
-      0.202
+      0.003,
+      0.222
     ],
-    "spearman_finalValence_vs_finalIntensity": -0.165,
+    "spearman_finalValence_vs_finalIntensity": -0.161,
     "spearman_firstArousal_vs_initialIntensity": 0.008
   },
   "advice": {
     "n": 1827,
-    "agreementRate": 0.268,
-    "meanFeedback_whenSupporterFollowedCadence": 4.348,
-    "meanFeedback_otherwise": 4.3,
-    "difference": 0.047,
+    "agreementRate": 0.245,
+    "meanFeedback_whenSupporterFollowedCadence": 4.324,
+    "meanFeedback_otherwise": 4.31,
+    "difference": 0.014,
     "differenceCI95": [
-      -0.025,
-      0.129
+      -0.072,
+      0.093
     ],
-    "spearman_rankOfActualAction_vs_feedback": -0.002
+    "spearman_rankOfActualAction_vs_feedback": -0.003
+  },
+  "reaction": {
+    "n": 3292,
+    "agreementRate": 0.239,
+    "meanValenceChange_whenFollowed": 0.134,
+    "meanValenceChange_otherwise": 0.032,
+    "difference": 0.102,
+    "differenceCI95": [
+      0.069,
+      0.133
+    ],
+    "stratifiedDifference": 0.056,
+    "stratifiedCI95": [
+      0.03,
+      0.083
+    ]
   }
 }

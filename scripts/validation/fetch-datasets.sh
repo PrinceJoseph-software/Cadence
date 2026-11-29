@@ -9,5 +9,9 @@ MELD="https://raw.githubusercontent.com/declare-lab/MELD/master/data/MELD_Dyadic
 for split in train dev test; do
   curl -fsSL -o "$DIR/meld_dyadic_${split}.csv" "$MELD/${split}_sent_emo_dya.csv"
 done
+GOEMO="https://raw.githubusercontent.com/google-research/google-research/master/goemotions/data"
+for f in train.tsv dev.tsv test.tsv emotions.txt ekman_mapping.json sentiment_mapping.json; do
+  curl -fsSL -o "$DIR/goemotions_$f" "$GOEMO/$f"
+done
 curl -fsSL -o "$DIR/ESConv.json" "https://huggingface.co/datasets/thu-coai/esconv/resolve/main/ESConv.json"
 ls -la "$DIR"

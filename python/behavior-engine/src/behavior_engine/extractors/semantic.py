@@ -10,6 +10,7 @@ from typing import Dict, List, Mapping, Optional, Protocol
 
 from behavior_engine import _constants as C
 from behavior_engine.extractors.core import LinguisticMetrics, TemporalMetrics, clamp, tokenize
+from behavior_engine.extractors.emotion import read_emotion
 from behavior_engine.models.schemas import MessageEvent
 
 _POS_EMOJI_RE = re.compile(C.POSITIVE_EMOJI_PATTERN)
@@ -34,6 +35,8 @@ class SemanticMetrics:
     imperative_score: float = 0.0
     exclamation_density: float = 0.0
     caps_score: float = 0.0
+    emotion_mix: Optional[Dict[str, float]] = None
+    salient_emotion: str = "neutral"
 
 
 def _lexicon_score(tok: str) -> float:
@@ -139,6 +142,13 @@ class SemanticExtractor:
         else:
             valence = 0.05
 
+        # Learned emotion evidence and evidence-weighted valence fusion.
+        emo = read_emotion(tokens, C.NEGATION_TOKENS)
+        w_lex = max(1, hits) if is_terse else hits
+        w_emo = C.EMOTION_FUSION_WEIGHT * emo.evidence
+        lexicon_valence = valence
+        valence = lexicon_valence if w_lex + w_emo == 0 else (w_lex * lexicon_valence + w_emo * emo.valence) / (w_lex + w_emo)
+
         exclamations = len(_EXCLAIM_RE.findall(text))
         excl = exclamation_score(text)
         caps = shouting_score(text)
@@ -202,4 +212,6 @@ class SemanticExtractor:
             imperative_score=imperative,
             exclamation_density=excl,
             caps_score=caps,
+            emotion_mix=emo.probabilities,
+            salient_emotion=emo.salient,
         )

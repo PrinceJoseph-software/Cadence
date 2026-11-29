@@ -89,3 +89,18 @@ kept for API compatibility but is not a probability of being right.
 
 A custom Sandbox equation, when supplied, replaces Q with a user-defined sum/product of terms; its
 `markov_utility` term is the Q above (including ρ).
+
+## 5. Learned emotion evidence (round 2)
+
+Per word w and emotion e ∈ {anger, disgust, fear, joy, sadness, surprise, neutral}, trained on
+GoEmotions with Ekman grouping:
+λ̃(w,e) = log[(c_we+α)/(m_e+2α)] − log[(n_w−c_we+α)/(N−m_e+2α)] multiplied by n_w/(n_w+κ),
+α = 0.5, κ = 20. Message logits z_e = log π_e + n^−0.25 Σ_w λ̃(w,e) (negated words ×0.25);
+p = softmax(z). Emotion valence/arousal = Σ_e p_e·(v_e, a_e) with circumplex coordinates in
+`lib/behavior-engine/emotion.ts`.
+
+Valence fed into the state vector: v = (h·v_lex + 0.5·n_e·v_emo)/(h + 0.5·n_e), h = lexicon hits,
+n_e = words with emotion evidence.
+
+Policy: Q(s,a) gains ζ·Σ_e q_e·A[e][a] with q_e ∝ p_e/π_e (base-rate corrected), ζ = 0.2 and the
+affinity table A in `lib/behavior-engine/signals.ts`.
