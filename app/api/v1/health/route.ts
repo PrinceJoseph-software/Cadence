@@ -1,3 +1,4 @@
+import '@/lib/behavior-engine/engine-locales-all';
 import { NextRequest, NextResponse } from 'next/server';
 import { DEFAULT_FORMULA_WEIGHTS } from '@/lib/behavior-engine/extractors';
 import {

@@ -8,7 +8,6 @@ import { InfoTooltip } from '@/components/behavior-engine/InfoTooltip';
 import { useLanguage } from '@/components/behavior-engine/LanguageContext';
 import { ARCHETYPE_IDS, REWARD_VECTORS } from '@/lib/behavior-engine/engine';
 import { DEFAULT_FORMULA_WEIGHTS } from '@/lib/behavior-engine/extractors';
-import { SANDBOX_I18N } from '@/lib/behavior-engine/i18n-sandbox';
 import type {
   ArchetypeId,
   EngineConfig,
@@ -76,8 +75,8 @@ function WeightSlider({
 
 export function FormulaLabView({ config, result, onChangeConfig }: FormulaLabViewProps) {
   const { isSimple } = useComplexityMode();
-  const { language, t, full } = useLanguage();
-  const fl = SANDBOX_I18N[language].extras.formulaLab;
+  const { language, t, full, bundle } = useLanguage();
+  const fl = bundle.sandbox.extras.formulaLab;
 
   const [subTab, setSubTab] = useState<'sandbox' | 'weights'>('sandbox');
   const [copiedJson, setCopiedJson] = useState(false);

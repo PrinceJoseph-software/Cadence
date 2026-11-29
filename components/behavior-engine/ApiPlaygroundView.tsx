@@ -5,7 +5,6 @@ import { Check, Copy, Download, Play } from 'lucide-react';
 import { useComplexityMode } from '@/components/behavior-engine/ComplexityModeContext';
 import { InfoTooltip } from '@/components/behavior-engine/InfoTooltip';
 import { useLanguage } from '@/components/behavior-engine/LanguageContext';
-import { SANDBOX_I18N } from '@/lib/behavior-engine/i18n-sandbox';
 import type { EngineConfig, EngineResult, MessageEvent } from '@/lib/behavior-engine/types';
 
 interface ApiPlaygroundViewProps {
@@ -32,8 +31,8 @@ export function ApiPlaygroundView({
   result,
 }: ApiPlaygroundViewProps) {
   const { isSimple } = useComplexityMode();
-  const { language, full } = useLanguage();
-  const apiExtra = SANDBOX_I18N[language].extras.api;
+  const { language, full, bundle } = useLanguage();
+  const apiExtra = bundle.sandbox.extras.api;
 
   const origin = useSyncExternalStore(
     subscribeEmpty,

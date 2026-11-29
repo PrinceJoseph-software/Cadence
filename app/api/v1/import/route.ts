@@ -1,3 +1,4 @@
+import '@/lib/behavior-engine/engine-locales-all';
 import { NextRequest, NextResponse } from 'next/server';
 import { parseExportPayload } from '@/lib/api/import';
 import { ApiError, checkApiKey, checkRateLimit, corsHeaders, errorResponse, readJsonBody } from '@/lib/api/request';

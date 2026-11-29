@@ -5,6 +5,7 @@ import { AppProviders } from '@/components/providers/AppProviders';
 import { ServiceWorkerRegistration } from '@/components/pwa/ServiceWorkerRegistration';
 import { SITE_I18N } from '@/lib/behavior-engine/i18n-site';
 import { HREFLANG, LOCALES, OG_LOCALE, isLocale, languageAlternates, localePath, siteUrl } from '@/lib/site';
+import { loadLocaleBundle } from '@/lib/i18n/load';
 import '../globals.css';
 
 const plusJakarta = Plus_Jakarta_Sans({
@@ -12,6 +13,7 @@ const plusJakarta = Plus_Jakarta_Sans({
   weight: ['500', '600', '700'],
   variable: '--font-display',
   display: 'swap',
+  // Headlines: preloaded so the large hero text does not shift when the font arrives.
 });
 
 const dmSans = DM_Sans({
@@ -19,6 +21,7 @@ const dmSans = DM_Sans({
   weight: ['400', '500', '600', '700'],
   variable: '--font-sans',
   display: 'swap',
+  // Body text: preloaded so paragraphs do not re-wrap (layout shift) when the font arrives.
 });
 
 const jetbrainsMono = JetBrains_Mono({
@@ -26,6 +29,8 @@ const jetbrainsMono = JetBrains_Mono({
   weight: ['400', '500', '600'],
   variable: '--font-mono',
   display: 'swap',
+  // Code and numbers only: loaded on use, so it does not compete with the first paint.
+  preload: false,
 });
 
 export const dynamicParams = false;
@@ -87,6 +92,8 @@ export default async function RootLayout({
 }) {
   const { lang } = await params;
   if (!isLocale(lang)) notFound();
+  // Only this language's text is sent to the browser (see lib/i18n/bundle.ts).
+  const bundle = await loadLocaleBundle(lang);
   return (
     <html
       suppressHydrationWarning
@@ -98,7 +105,7 @@ export default async function RootLayout({
         suppressHydrationWarning
         className="bg-[#F6F7F9] text-slate-950 font-sans antialiased selection:bg-blue-100 selection:text-blue-950"
       >
-        <AppProviders language={lang}>{children}</AppProviders>
+        <AppProviders language={lang} bundle={bundle}>{children}</AppProviders>
         <ServiceWorkerRegistration />
       </body>
     </html>

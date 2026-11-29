@@ -1,5 +1,5 @@
 import { DEFAULT_FORMULA_WEIGHTS } from './extractors';
-import { isValidLanguageCode } from './i18n';
+import { isValidLanguageCode } from './i18n-core';
 import type { ArchetypeId, EngineConfig, FormulaWeights, PolicyGoal } from './types';
 
 export const ARCHETYPE_ID_LIST: ArchetypeId[] = [

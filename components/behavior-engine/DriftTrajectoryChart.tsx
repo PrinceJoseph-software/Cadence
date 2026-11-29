@@ -2,7 +2,6 @@
 
 import React, { useMemo, useState } from 'react';
 import { useLanguage } from '@/components/behavior-engine/LanguageContext';
-import { SANDBOX_I18N } from '@/lib/behavior-engine/i18n-sandbox';
 import type { StateSnapshot, StateVector5D } from '@/lib/behavior-engine/types';
 
 interface DriftTrajectoryChartProps {
@@ -10,8 +9,8 @@ interface DriftTrajectoryChartProps {
 }
 
 export function DriftTrajectoryChart({ snapshots }: DriftTrajectoryChartProps) {
-  const { language, t, full } = useLanguage();
-  const cText = SANDBOX_I18N[language].extras.charts;
+  const { language, t, full, bundle } = useLanguage();
+  const cText = bundle.sandbox.extras.charts;
 
   const CHANNELS = useMemo<
     Array<{ key: keyof StateVector5D; label: string; color: string }>

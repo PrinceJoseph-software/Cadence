@@ -2,10 +2,9 @@
 
 import React, { useMemo, useState } from 'react';
 import { ArrowRight, Check } from 'lucide-react';
-import { motion } from 'motion/react';
 import { useComplexityMode } from '@/components/behavior-engine/ComplexityModeContext';
 import { useLanguage } from '@/components/behavior-engine/LanguageContext';
-import { LANDING_I18N, type PreviewScenarioId } from '@/lib/behavior-engine/i18n-landing';
+import type { PreviewScenarioId } from '@/lib/behavior-engine/i18n-landing';
 import { runBehaviorEngine } from '@/lib/behavior-engine/engine';
 import { DEFAULT_HYPERPARAMETERS } from '@/lib/behavior-engine/validation';
 
@@ -17,11 +16,11 @@ const PREVIEW_REPLY_MINUTES: Record<PreviewScenarioId, number> = {
 };
 
 export function LiveSignalPreview() {
-  const { language, full } = useLanguage();
+  const { language, full, bundle } = useLanguage();
   const { isSimple, setMode } = useComplexityMode();
   const [scenarioId, setScenarioId] = useState<PreviewScenarioId>('escalation');
 
-  const pText = LANDING_I18N[language].preview;
+  const pText = bundle.landing.preview;
   const active =
     pText.scenarios.find((s) => s.id === scenarioId) ?? pText.scenarios[0];
 
@@ -139,13 +138,7 @@ export function LiveSignalPreview() {
       </div>
 
       {/* Mode-Adaptive Output */}
-      <motion.div
-        key={`${active.id}-${isSimple ? 'simple' : 'advanced'}-${language}`}
-        initial={{ opacity: 0, y: 4 }}
-        animate={{ opacity: 1, y: 0 }}
-        transition={{ duration: 0.18 }}
-        className="p-5 space-y-4"
-      >
+      <div key={`${active.id}-${isSimple ? 'simple' : 'advanced'}-${language}`} className="view-enter p-5 space-y-4">
         {isSimple ? (
           <>
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 pb-4 border-b border-[#F1F3F6]">
@@ -270,7 +263,7 @@ export function LiveSignalPreview() {
             </div>
           </>
         )}
-      </motion.div>
+      </div>
     </div>
   );
 }

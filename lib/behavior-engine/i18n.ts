@@ -8,24 +8,7 @@ import type {
   PolicyGoal,
 } from './types';
 
-export const LANGUAGE_STORAGE_KEY = 'cadence.language';
-
-export const LANGUAGE_OPTIONS: Array<{
-  code: LanguageCode;
-  nativeName: string;
-  englishName: string;
-}> = [
-  { code: 'en', nativeName: 'English', englishName: 'English' },
-  { code: 'es', nativeName: 'Español', englishName: 'Spanish' },
-  { code: 'fr', nativeName: 'Français', englishName: 'French' },
-  { code: 'de', nativeName: 'Deutsch', englishName: 'German' },
-  { code: 'pt', nativeName: 'Português', englishName: 'Portuguese' },
-  { code: 'it', nativeName: 'Italiano', englishName: 'Italian' },
-  { code: 'ja', nativeName: '日本語', englishName: 'Japanese' },
-  { code: 'zh', nativeName: '中文', englishName: 'Chinese' },
-  { code: 'ko', nativeName: '한국어', englishName: 'Korean' },
-  { code: 'ar', nativeName: 'العربية', englishName: 'Arabic' },
-];
+export { LANGUAGE_OPTIONS, LANGUAGE_STORAGE_KEY, isValidLanguageCode } from './i18n-core';
 
 export interface UIStrings {
   nav: {
@@ -921,23 +904,6 @@ export const UI_TRANSLATIONS: Record<LanguageCode, UIStrings> = {
   },
   ...EXTRA_UI_TRANSLATIONS,
 };
-
-const VALID_LANGUAGE_CODES = new Set<LanguageCode>([
-  'en',
-  'es',
-  'fr',
-  'de',
-  'pt',
-  'it',
-  'ja',
-  'zh',
-  'ko',
-  'ar',
-]);
-
-export function isValidLanguageCode(val: unknown): val is LanguageCode {
-  return typeof val === 'string' && VALID_LANGUAGE_CODES.has(val as LanguageCode);
-}
 
 // Fill strings that would otherwise fall back to English (see i18n-completions.ts).
 Object.assign(UI_TRANSLATIONS, applyCompletions('UI', UI_TRANSLATIONS));

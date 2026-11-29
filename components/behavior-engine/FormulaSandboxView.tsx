@@ -20,7 +20,6 @@ import { useComplexityMode } from '@/components/behavior-engine/ComplexityModeCo
 import { InfoTooltip } from '@/components/behavior-engine/InfoTooltip';
 import { useLanguage } from '@/components/behavior-engine/LanguageContext';
 import { MarkovTransitionGraph } from '@/components/behavior-engine/MarkovTransitionGraph';
-import { SANDBOX_I18N } from '@/lib/behavior-engine/i18n-sandbox';
 import {
   ACTION_STRATEGIES,
   ARCHETYPE_IDS,
@@ -73,8 +72,8 @@ export function FormulaSandboxView({
   onChangeConfig,
 }: FormulaSandboxViewProps) {
   const { isSimple, mode } = useComplexityMode();
-  const { language, t, full } = useLanguage();
-  const sb = SANDBOX_I18N[language];
+  const { language, t, full, bundle } = useLanguage();
+  const sb = bundle.sandbox;
   const sbUi = sb.ui;
 
   const [draftTerms, setDraftTerms] = useState<PolicyEquationTerm[]>(() =>

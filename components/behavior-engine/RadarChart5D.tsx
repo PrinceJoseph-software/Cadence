@@ -2,7 +2,6 @@
 
 import React, { useMemo, useState } from 'react';
 import { useLanguage } from '@/components/behavior-engine/LanguageContext';
-import { SANDBOX_I18N } from '@/lib/behavior-engine/i18n-sandbox';
 import type { StateVector5D } from '@/lib/behavior-engine/types';
 
 interface RadarChart5DProps {
@@ -18,8 +17,8 @@ export function RadarChart5D({
   observation,
   driftVelocity,
 }: RadarChart5DProps) {
-  const { language, full } = useLanguage();
-  const cText = SANDBOX_I18N[language].extras.charts;
+  const { language, full, bundle } = useLanguage();
+  const cText = bundle.sandbox.extras.charts;
   const [hoveredAxis, setHoveredAxis] = useState<keyof StateVector5D | null>(null);
   const [showObs, setShowObs] = useState(true);
 

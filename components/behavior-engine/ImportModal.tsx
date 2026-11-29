@@ -4,9 +4,6 @@ import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { Upload, X } from 'lucide-react';
 import { useComplexityMode } from '@/components/behavior-engine/ComplexityModeContext';
 import { useLanguage } from '@/components/behavior-engine/LanguageContext';
-import { GROUP_I18N } from '@/lib/behavior-engine/i18n-group';
-import { IMPORT_EXTRA_I18N } from '@/lib/behavior-engine/i18n-import-extra';
-import { SANDBOX_I18N } from '@/lib/behavior-engine/i18n-sandbox';
 import { ALL_IMPORTERS, detectFormat, importConversation, toEvents } from '@/lib/behavior-engine/importers';
 import type { RawConversation } from '@/lib/behavior-engine/importers';
 import type { ContextType, MessageEvent } from '@/lib/behavior-engine/types';
@@ -42,10 +39,10 @@ const FIELD =
 
 export function ImportModal({ isOpen, onClose, onImport }: ImportModalProps) {
   const { isSimple } = useComplexityMode();
-  const { language, t, full, isRtl } = useLanguage();
-  const imp = SANDBOX_I18N[language].extras.importExtra;
-  const ix = IMPORT_EXTRA_I18N[language];
-  const g = GROUP_I18N[language];
+  const { language, t, full, isRtl, bundle } = useLanguage();
+  const imp = bundle.sandbox.extras.importExtra;
+  const ix = bundle.importExtra;
+  const g = bundle.group;
 
   const [rawText, setRawText] = useState(SAMPLE_WHATSAPP_SNIPPET);
   const [fileName, setFileName] = useState<string | undefined>(undefined);

@@ -9,13 +9,12 @@ import {
   type CadenceMarkVariant,
 } from '@/components/brand/CadenceLogo';
 import { useLanguage } from '@/components/behavior-engine/LanguageContext';
-import { LANDING_I18N } from '@/lib/behavior-engine/i18n-landing';
 
 type StageMode = 'light' | 'dark' | 'badge';
 
 export function BrandIdentityShowcase() {
-  const { language } = useLanguage();
-  const bText = LANDING_I18N[language].brand;
+  const { language, bundle } = useLanguage();
+  const bText = bundle.landing.brand;
 
   const [stageMode, setStageMode] = useState<StageMode>('light');
   const [showGrid, setShowGrid] = useState<boolean>(true);

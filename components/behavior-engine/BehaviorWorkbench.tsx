@@ -2,40 +2,62 @@
 
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import Link from 'next/link';
-import { motion } from 'motion/react';
-import { Download, Globe, RotateCcw, Send, SlidersHorizontal, Upload } from 'lucide-react';
+import { Compass, Download, Globe, RotateCcw, Send, SlidersHorizontal, Upload } from 'lucide-react';
 import { CadenceLogo } from '@/components/brand/CadenceLogo';
-import { ApiPlaygroundView } from '@/components/behavior-engine/ApiPlaygroundView';
 import { useComplexityMode } from '@/components/behavior-engine/ComplexityModeContext';
 import { DriftTrajectoryChart } from '@/components/behavior-engine/DriftTrajectoryChart';
-import { FormulaLabView } from '@/components/behavior-engine/FormulaLabView';
-import { GroupView } from '@/components/behavior-engine/GroupView';
-import { ImportModal } from '@/components/behavior-engine/ImportModal';
 import type { ImportResult } from '@/components/behavior-engine/ImportModal';
 import { InfoTooltip } from '@/components/behavior-engine/InfoTooltip';
 import { useLanguage } from '@/components/behavior-engine/LanguageContext';
 import { LsmMatrix } from '@/components/behavior-engine/LsmMatrix';
-import { MathSpecView } from '@/components/behavior-engine/MathSpecView';
 import { PlainModeView } from '@/components/behavior-engine/PlainModeView';
 import { PolicyPanel } from '@/components/behavior-engine/PolicyPanel';
 import { RadarChart5D } from '@/components/behavior-engine/RadarChart5D';
 import dynamic from 'next/dynamic';
-import { TRUST_I18N } from '@/lib/behavior-engine/i18n-trust';
-import { GROUP_I18N } from '@/lib/behavior-engine/i18n-group';
 import { importConversation, toCadenceFormat, toEvents } from '@/lib/behavior-engine/importers';
 import { SAMPLE_GROUP_CHAT } from '@/lib/behavior-engine/sample-group';
 import { localePath } from '@/lib/site';
+import { TOUR_STORAGE_KEY } from '@/lib/onboarding';
+
+// Views other than the first one are loaded when opened, keeping their charts off the first load.
+const OnboardingTour = dynamic(
+  () => import('@/components/onboarding/OnboardingTour').then((m) => m.OnboardingTour),
+  { ssr: false }
+);
+const ApiPlaygroundView = dynamic(
+  () => import('@/components/behavior-engine/ApiPlaygroundView').then((m) => m.ApiPlaygroundView),
+  { ssr: false, loading: () => <div className="p-6 text-xs text-slate-600">…</div> }
+);
+const FormulaLabView = dynamic(
+  () => import('@/components/behavior-engine/FormulaLabView').then((m) => m.FormulaLabView),
+  { ssr: false, loading: () => <div className="p-6 text-xs text-slate-600">…</div> }
+);
+const GroupView = dynamic(
+  () => import('@/components/behavior-engine/GroupView').then((m) => m.GroupView),
+  { ssr: false, loading: () => <div className="p-6 text-xs text-slate-600">…</div> }
+);
+const ImportModal = dynamic(
+  () => import('@/components/behavior-engine/ImportModal').then((m) => m.ImportModal),
+  { ssr: false }
+);
+const MathSpecView = dynamic(
+  () => import('@/components/behavior-engine/MathSpecView').then((m) => m.MathSpecView),
+  { ssr: false, loading: () => <div className="p-6 text-xs text-slate-600">…</div> }
+);
+const TransitionHeatmap = dynamic(
+  () => import('@/components/behavior-engine/TransitionHeatmap').then((m) => m.TransitionHeatmap),
+  { ssr: false, loading: () => <div className="p-6 text-xs text-slate-600">…</div> }
+);
 
 // The Python reference files (~100 kB) are only loaded when the repository tab is opened.
 const RepoExplorerView = dynamic(
   () => import('@/components/behavior-engine/RepoExplorerView').then((m) => m.RepoExplorerView),
   { ssr: false, loading: () => <div className="p-6 text-xs text-slate-600">Loading…</div> }
 );
-import { TransitionHeatmap } from '@/components/behavior-engine/TransitionHeatmap';
 import { ADAPTIVE_NAV_ITEMS } from '@/lib/behavior-engine/complexity';
-import { PRESET_SCENARIOS, getLocalizedPresets } from '@/lib/behavior-engine/datasets';
+import { PRESET_SCENARIOS, localizePresets } from '@/lib/behavior-engine/datasets';
 import { runBehaviorEngine } from '@/lib/behavior-engine/engine';
-import { LANGUAGE_OPTIONS } from '@/lib/behavior-engine/i18n';
+import { LANGUAGE_OPTIONS } from '@/lib/behavior-engine/i18n-core';
 import type {
   ArchetypeId,
   ContextType,
@@ -81,9 +103,9 @@ export function BehaviorWorkbench() {
 
 function BehaviorWorkbenchInner() {
   const { isSimple, isAdvanced, setMode } = useComplexityMode();
-  const { language, setLanguage, t, full, isRtl } = useLanguage();
+  const { language, setLanguage, t, full, isRtl, bundle } = useLanguage();
 
-  const localizedPresets = useMemo(() => getLocalizedPresets(language), [language]);
+  const localizedPresets = useMemo(() => localizePresets(bundle.presets), [bundle.presets]);
   const initialScenario = localizedPresets[0] ?? PRESET_SCENARIOS[0];
 
   const [activeView, setActiveViewRaw] = useState<ActiveView>('workbench');
@@ -115,10 +137,11 @@ function BehaviorWorkbenchInner() {
   const [showTuning, setShowTuning] = useState(false);
   const [showMobileSettings, setShowMobileSettings] = useState(false);
   const [showImport, setShowImport] = useState(false);
+  const [showTour, setShowTour] = useState(false);
   // A group import keeps every participant here; `messages` holds the one-to-one focus.
   const [groupMessages, setGroupMessages] = useState<MessageEvent[] | null>(null);
   const [groupOthers, setGroupOthers] = useState<string[]>([]);
-  const g = GROUP_I18N[language];
+  const g = bundle.group;
 
   // Live simulator composer state
   const [simSender, setSimSender] = useState<'other' | 'self'>('other');
@@ -240,6 +263,30 @@ function BehaviorWorkbenchInner() {
     handleImportChat({ events, context: 'work', focus: null, others });
   };
 
+  const startTour = () => {
+    setMode('simple');
+    if (activeView !== 'workbench') setActiveView('workbench');
+    setShowTour(true);
+  };
+
+  // First visit: start the guided tour once the page has painted (not when arriving to see the
+  // sample group chat, and never again once finished or skipped).
+  useEffect(() => {
+    let seen = true;
+    try {
+      seen = window.localStorage.getItem(TOUR_STORAGE_KEY) === 'done';
+    } catch {
+      // storage blocked: do not auto-start, it could not be dismissed for good
+    }
+    if (seen || new URLSearchParams(window.location.search).has('sample')) return;
+    const id = window.setTimeout(() => {
+      setMode('simple');
+      setShowTour(true);
+    }, 900);
+    return () => window.clearTimeout(id);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+
   // `/workbench?sample=group` (linked from the landing page) opens the sample group chat directly.
   useEffect(() => {
     if (new URLSearchParams(window.location.search).get('sample') !== 'group') return;
@@ -308,6 +355,7 @@ function BehaviorWorkbenchInner() {
           })}
           <button
             type="button"
+            data-tour="group"
             onClick={() => setActiveView('group')}
             className={`h-full inline-flex items-center border-b-2 transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
               activeView === 'group'
@@ -323,6 +371,7 @@ function BehaviorWorkbenchInner() {
         <div className="flex items-center shrink-0">
           <button
             type="button"
+            data-tour="import"
             onClick={() => setShowImport(true)}
             className="inline-flex items-center gap-2 px-4 py-2 text-xs font-medium text-white bg-slate-950 hover:bg-slate-800 rounded-lg transition-colors whitespace-nowrap shrink-0 cursor-pointer"
           >
@@ -348,7 +397,8 @@ function BehaviorWorkbenchInner() {
         ))}
         <button
           type="button"
-          onClick={() => setActiveView('group')}
+          data-tour="group"
+            onClick={() => setActiveView('group')}
           className={`py-1 whitespace-nowrap shrink-0 ${
             activeView === 'group' ? 'text-slate-950 font-semibold' : 'text-slate-600'
           }`}
@@ -409,6 +459,15 @@ function BehaviorWorkbenchInner() {
 
           <button
             type="button"
+            onClick={startTour}
+            className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium rounded-lg border border-[#E4E7EC] text-slate-700 bg-white hover:bg-slate-50 cursor-pointer"
+          >
+            <Compass className="w-3.5 h-3.5" aria-hidden="true" />
+            {bundle.tour.start}
+          </button>
+
+          <button
+            type="button"
             onClick={handleExportCcf}
             className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium rounded-lg border border-[#E4E7EC] text-slate-700 bg-white hover:bg-slate-50 cursor-pointer"
           >
@@ -417,7 +476,7 @@ function BehaviorWorkbenchInner() {
           </button>
 
           {/* Strict Context Tag Switcher */}
-          <div className="flex items-center gap-0.5 p-1 bg-[#F1F3F6] rounded-lg">
+          <div data-tour="context" className="flex items-center gap-0.5 p-1 bg-[#F1F3F6] rounded-lg">
             {CONTEXT_IDS.map((ctxId) => (
               <button
                 key={ctxId}
@@ -464,7 +523,7 @@ function BehaviorWorkbenchInner() {
           className="md:hidden inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium rounded-lg border border-[#E4E7EC] text-slate-700 bg-white cursor-pointer"
         >
           <SlidersHorizontal className="w-3.5 h-3.5" />
-          {TRUST_I18N[language].displaySettings}
+          {bundle.trust.displaySettings}
         </button>
         <div
           id="workbench-display-settings"
@@ -490,6 +549,7 @@ function BehaviorWorkbenchInner() {
           {/* Persistent Complexity Mode Switcher (Simple vs. Advanced) */}
           <div className="flex items-center gap-1.5">
             <div
+              data-tour="mode"
               className="flex items-center gap-0.5 p-1 bg-[#F1F3F6] rounded-lg"
               role="group"
               aria-label="Complexity Mode"
@@ -630,15 +690,12 @@ function BehaviorWorkbenchInner() {
       <main className="flex-1 px-6 lg:px-8 py-6 max-w-[1520px] w-full mx-auto">
         <h1 className="sr-only">{g.workbenchHeading}</h1>
         {activeView === 'workbench' && (
-          <motion.div
+          <div
             key="workbench"
-            initial={hasSwitchedView ? { opacity: 0, y: 4 } : false}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.16 }}
-            className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start"
+            className={`${hasSwitchedView ? 'view-enter ' : ''}grid grid-cols-1 lg:grid-cols-12 gap-6 items-start`}
           >
             {/* Left Column: Conversational Telemetry Stream & Live Simulator */}
-            <aside className="lg:col-span-4 bg-white border border-[#E4E7EC] rounded-xl flex flex-col overflow-hidden">
+            <aside data-tour="stream" className="lg:col-span-4 bg-white border border-[#E4E7EC] rounded-xl flex flex-col overflow-hidden">
               <div className="px-5 py-4 border-b border-[#E4E7EC] flex items-center justify-between">
                 <div>
                   <h1 className="font-display text-sm font-semibold tracking-[-0.01em] text-slate-950">
@@ -740,6 +797,7 @@ function BehaviorWorkbenchInner() {
 
               {/* Live Message Ingestion Simulator */}
               <form
+                data-tour="composer"
                 onSubmit={handleComposerSubmit}
                 className="p-5 border-t border-[#E4E7EC] bg-[#F8F9FB] space-y-3.5"
               >
@@ -953,33 +1011,23 @@ function BehaviorWorkbenchInner() {
                 </>
               )}
             </section>
-          </motion.div>
+          </div>
         )}
 
         {activeView === 'formulas' && (
-          <motion.div
-            key="formulas"
-            initial={{ opacity: 0, y: 4 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.16 }}
-          >
+          <div key="formulas" className="view-enter">
             <FormulaLabView
               config={effectiveConfig}
               result={result}
               onChangeConfig={setConfig}
             />
-          </motion.div>
+          </div>
         )}
 
         {activeView === 'transitions' && (
-          <motion.div
-            key="transitions"
-            initial={{ opacity: 0, y: 4 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.16 }}
-          >
+          <div key="transitions" className="view-enter">
             <TransitionHeatmap result={result} />
-          </motion.div>
+          </div>
         )}
 
         {activeView === 'group' && (
@@ -992,28 +1040,17 @@ function BehaviorWorkbenchInner() {
         )}
 
         {activeView === 'api' && (
-          <motion.div
-            key="api"
-            initial={{ opacity: 0, y: 4 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.16 }}
-          >
+          <div key="api" className="view-enter">
             <ApiPlaygroundView
               messages={contextMessages}
               config={effectiveConfig}
               result={result}
             />
-          </motion.div>
+          </div>
         )}
 
         {activeView === 'repo_spec' && (
-          <motion.div
-            key="repo_spec"
-            initial={{ opacity: 0, y: 4 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.16 }}
-            className="space-y-4"
-          >
+          <div key="repo_spec" className="view-enter space-y-4">
             <div className="flex items-center gap-0.5 p-1 bg-[#E8ECF1] rounded-lg w-fit">
               <button
                 type="button"
@@ -1035,15 +1072,15 @@ function BehaviorWorkbenchInner() {
               </button>
             </div>
             {repoSubTab === 'repo' ? <RepoExplorerView /> : <MathSpecView result={result} />}
-          </motion.div>
+          </div>
         )}
       </main>
 
-      <ImportModal
-        isOpen={showImport}
-        onClose={() => setShowImport(false)}
-        onImport={handleImportChat}
-      />
+      {showTour && <OnboardingTour open onClose={() => setShowTour(false)} />}
+
+      {showImport && (
+        <ImportModal isOpen onClose={() => setShowImport(false)} onImport={handleImportChat} />
+      )}
     </div>
   );
 }

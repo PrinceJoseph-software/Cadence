@@ -1,5 +1,5 @@
 import { NextRequest, NextResponse } from 'next/server';
-import { isValidLanguageCode } from '@/lib/behavior-engine/i18n';
+import { isValidLanguageCode } from '@/lib/behavior-engine/i18n-core';
 import { importConversation, toEvents } from '@/lib/behavior-engine/importers';
 import { parseWhatsAppExport } from '@/lib/behavior-engine/parsers';
 import { sanitizePolicyTerms } from '@/lib/behavior-engine/policy-sandbox';

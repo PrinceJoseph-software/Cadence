@@ -3,7 +3,6 @@
 import React, { useEffect, useState } from 'react';
 import { Download } from 'lucide-react';
 import { useLanguage } from '@/components/behavior-engine/LanguageContext';
-import { SITE_I18N } from '@/lib/behavior-engine/i18n-site';
 
 interface BeforeInstallPromptEvent extends Event {
   prompt: () => Promise<void>;
@@ -15,8 +14,8 @@ interface BeforeInstallPromptEvent extends Event {
  * the Add-to-Home-Screen steps on iPhone and iPad. Hidden when already installed.
  */
 export function InstallButton({ className = '' }: { className?: string }) {
-  const { language } = useLanguage();
-  const s = SITE_I18N[language].install;
+  const { language, bundle } = useLanguage();
+  const s = bundle.site.install;
   const [deferred, setDeferred] = useState<BeforeInstallPromptEvent | null>(null);
   const [ios, setIos] = useState(false);
   const [showHint, setShowHint] = useState(false);

@@ -3,7 +3,6 @@
 import React, { useMemo } from 'react';
 import { useLanguage } from '@/components/behavior-engine/LanguageContext';
 import { analyzeGroup } from '@/lib/behavior-engine/group';
-import { EMOTION_NAME_I18N, GROUP_I18N } from '@/lib/behavior-engine/i18n-group';
 import type { ContextType, EngineConfig, MessageEvent } from '@/lib/behavior-engine/types';
 
 interface GroupViewProps {
@@ -49,9 +48,9 @@ function Meter({ label, value, tone = '#0F172A' }: { label: string; value: numbe
 }
 
 export function GroupView({ messages, context, config, onLoadSample }: GroupViewProps) {
-  const { language, t, isRtl } = useLanguage();
-  const g = GROUP_I18N[language];
-  const emo = EMOTION_NAME_I18N[language];
+  const { language, t, isRtl, bundle } = useLanguage();
+  const g = bundle.group;
+  const emo = bundle.emotion;
   const analysis = useMemo(() => analyzeGroup(messages, context, config), [messages, context, config]);
   const colour = useMemo(
     () => new Map(analysis.participants.map((p, i) => [p.name, PALETTE[i % PALETTE.length]])),

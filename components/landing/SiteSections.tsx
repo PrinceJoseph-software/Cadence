@@ -4,7 +4,6 @@ import React from 'react';
 import Link from 'next/link';
 import { ArrowRight, Check, Lock, Quote } from 'lucide-react';
 import { useLanguage } from '@/components/behavior-engine/LanguageContext';
-import { SITE_I18N } from '@/lib/behavior-engine/i18n-site';
 import { REPO_URL, localePath } from '@/lib/site';
 
 const APPS = [
@@ -27,8 +26,8 @@ const H2 = 'mt-3 font-display text-2xl sm:text-3xl font-bold tracking-[-0.025em]
 
 /** Import from any app, group chats, and the open conversation format. */
 export function FormatsSection() {
-  const { language } = useLanguage();
-  const s = SITE_I18N[language].formats;
+  const { language, bundle } = useLanguage();
+  const s = bundle.site.formats;
   return (
     <section id="any-app" className="max-w-7xl mx-auto px-6 lg:px-10 py-16 lg:py-24">
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-12 items-start">
@@ -109,8 +108,8 @@ function GroupGlyph() {
 
 /** Held-out accuracy in plain language, linked to the full report. */
 export function AccuracySection() {
-  const { language } = useLanguage();
-  const s = SITE_I18N[language].accuracy;
+  const { language, bundle } = useLanguage();
+  const s = bundle.site.accuracy;
   const stats = [
     { value: '0.74', label: s.separation },
     { value: '97%', label: s.coverage },
@@ -151,9 +150,9 @@ export function AccuracySection() {
 
 /** Privacy promises and the maker's note. */
 export function PrivacyAndNoteSection() {
-  const { language } = useLanguage();
-  const p = SITE_I18N[language].privacy;
-  const n = SITE_I18N[language].note;
+  const { language, bundle } = useLanguage();
+  const p = bundle.site.privacy;
+  const n = bundle.site.note;
   return (
     <section className="max-w-7xl mx-auto px-6 lg:px-10 py-16 lg:py-24 grid grid-cols-1 lg:grid-cols-12 gap-6">
       <div id="privacy" className="lg:col-span-5 bg-white border border-[#E4E7EC] rounded-2xl p-7 sm:p-9">

@@ -9,7 +9,6 @@ import {
   ACTION_STRATEGIES,
   ARCHETYPE_IDS,
 } from '@/lib/behavior-engine/engine';
-import { SANDBOX_I18N } from '@/lib/behavior-engine/i18n-sandbox';
 import type {
   ActionStrategyId,
   ArchetypeId,
@@ -22,8 +21,8 @@ interface TransitionHeatmapProps {
 
 export function TransitionHeatmap({ result }: TransitionHeatmapProps) {
   const { isSimple } = useComplexityMode();
-  const { language, t, full } = useLanguage();
-  const trExtra = SANDBOX_I18N[language].extras.transitions;
+  const { language, t, full, bundle } = useLanguage();
+  const trExtra = bundle.sandbox.extras.transitions;
 
   const [selectedAction, setSelectedAction] = useState<ActionStrategyId | 'aggregate'>(
     result.recommendation?.topAction ?? 'validate_empathize'

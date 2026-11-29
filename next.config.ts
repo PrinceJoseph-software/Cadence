@@ -34,7 +34,6 @@ const nextConfig: NextConfig = {
     ignoreBuildErrors: false,
   },
   output: 'standalone',
-  transpilePackages: ['motion'],
   experimental: {
     globalNotFound: true,
   },

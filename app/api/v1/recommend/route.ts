@@ -1,3 +1,4 @@
+import '@/lib/behavior-engine/engine-locales-all';
 import { NextRequest, NextResponse } from 'next/server';
 import { runBehaviorEngine } from '@/lib/behavior-engine/engine';
 import {

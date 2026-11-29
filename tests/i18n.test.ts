@@ -7,6 +7,7 @@ import { TRUST_I18N } from '@/lib/behavior-engine/i18n-trust';
 import { IMPORT_EXTRA_I18N } from '@/lib/behavior-engine/i18n-import-extra';
 import { EMOTION_NAME_I18N, GROUP_I18N } from '@/lib/behavior-engine/i18n-group';
 import { SITE_I18N } from '@/lib/behavior-engine/i18n-site';
+import { TOUR_I18N } from '@/lib/behavior-engine/i18n-tour';
 
 function leaves(o: unknown, p = ''): Array<[string, string]> {
   if (typeof o === 'string') return [[p, o]];
@@ -28,6 +29,7 @@ const PACKS: Record<string, Record<string, unknown>> = {
   GROUP: GROUP_I18N,
   EMOTION: EMOTION_NAME_I18N,
   SITE: SITE_I18N,
+  TOUR: TOUR_I18N,
 };
 
 describe('i18n completeness', () => {

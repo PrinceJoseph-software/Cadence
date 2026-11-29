@@ -3,7 +3,7 @@
 import React, { useState } from 'react';
 import { Check, Copy, AlertTriangle, ArrowUpRight } from 'lucide-react';
 import { useLanguage } from '@/components/behavior-engine/LanguageContext';
-import { TRUST_I18N, formatEvidence } from '@/lib/behavior-engine/i18n-trust';
+import { formatEvidence } from '@/lib/behavior-engine/trust-format';
 import type { PolicyRecommendation } from '@/lib/behavior-engine/types';
 
 interface PolicyPanelProps {
@@ -17,8 +17,8 @@ export function PolicyPanel({
   customPolicyActive = false,
   onInsertReply,
 }: PolicyPanelProps) {
-  const { t, full, language } = useLanguage();
-  const trust = TRUST_I18N[language];
+  const { t, full, language, bundle } = useLanguage();
+  const trust = bundle.trust;
   const [copied, setCopied] = useState(false);
 
   const handleCopy = async () => {

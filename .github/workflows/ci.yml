@@ -23,6 +23,8 @@ jobs:
       - run: npm test
       - name: Python artefacts are up to date
         run: npm run python:check
+      - name: Per-language bundles are up to date
+        run: npm run locales:check
       - run: npm run build
       - name: Dependency audit (production)
         run: npm audit --omit=dev --audit-level=critical

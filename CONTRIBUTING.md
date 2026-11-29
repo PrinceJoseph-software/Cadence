@@ -19,7 +19,9 @@ bug report, a translation, a new chat-export importer or a better formula.
    commercial use (for example GoEmotions, Apache-2.0). Non-commercial datasets such as ESConv may be
    used for evaluation only, and no dataset is committed to the repository.
 5. **Every language, every time.** UI text lives in `lib/behavior-engine/i18n*.ts`. A test fails if a
-   string is missing or left in English in any of the 10 languages.
+   string is missing or left in English in any of the 10 languages. After changing any text, run
+   `npm run locales:build` to regenerate the per-language bundles the browser loads (CI checks them).
+   Components read text from `useLanguage().bundle`, never by importing a translation file.
 6. **Be kind.** This project follows the [Code of Conduct](CODE_OF_CONDUCT.md).
 
 ## Getting set up
@@ -38,6 +40,7 @@ Before opening a pull request, run the same checks as CI:
 ```bash
 npm run typecheck && npm run lint && npm test
 npm run python:check        # Python constants and parity fixtures are up to date
+npm run locales:check       # per-language bundles are up to date
 npm run build
 cd python/behavior-engine && pip install -e ".[dev]" && pytest
 ```

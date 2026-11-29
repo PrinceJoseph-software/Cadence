@@ -6,9 +6,7 @@ import { ArrowRight, Check, Copy, Globe } from 'lucide-react';
 import { BrandIdentityShowcase } from '@/components/brand/BrandIdentityShowcase';
 import { CadenceLogo } from '@/components/brand/CadenceLogo';
 import { useLanguage } from '@/components/behavior-engine/LanguageContext';
-import { LANGUAGE_OPTIONS } from '@/lib/behavior-engine/i18n';
-import { LANDING_I18N } from '@/lib/behavior-engine/i18n-landing';
-import { SITE_I18N } from '@/lib/behavior-engine/i18n-site';
+import { LANGUAGE_OPTIONS } from '@/lib/behavior-engine/i18n-core';
 import { InstallButton } from '@/components/pwa/InstallButton';
 import { AccuracySection, FormatsSection, PrivacyAndNoteSection } from '@/components/landing/SiteSections';
 import { REPO_URL, localePath } from '@/lib/site';
@@ -28,11 +26,11 @@ const LiveSignalPreview = dynamic(
 );
 
 export function LandingPage() {
-  const { language, setLanguage, isRtl } = useLanguage();
+  const { language, setLanguage, isRtl, bundle } = useLanguage();
   const [copiedCurl, setCopiedCurl] = useState(false);
 
-  const l = LANDING_I18N[language];
-  const site = SITE_I18N[language];
+  const l = bundle.landing;
+  const site = bundle.site;
 
   const apiSnippet = useMemo(
     () => `curl -X POST https://your-host/api/v1/recommend \\

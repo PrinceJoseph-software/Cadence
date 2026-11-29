@@ -1,5 +1,5 @@
-import { LOCALIZED_PRESET_CONTENT } from './datasets-localized';
-import type { ContextType, LanguageCode, MessageEvent, PolicyGoal } from './types';
+import type { LocalizedScenarioContent } from './datasets-localized';
+import type { ContextType, MessageEvent, PolicyGoal } from './types';
 
 export interface PresetScenario {
   id: string;
@@ -228,11 +228,16 @@ export const PRESET_SCENARIOS: PresetScenario[] = [
   },
 ];
 
-export function getLocalizedPresets(language: LanguageCode): PresetScenario[] {
-  if (language === 'en') return PRESET_SCENARIOS;
-  const pack = LOCALIZED_PRESET_CONTENT[language];
+/**
+ * Applies a language's translated sample conversations (from its locale bundle, or
+ * LOCALIZED_PRESET_CONTENT on the server) to the English originals. `null` means English.
+ */
+export function localizePresets(
+  pack: Record<string, LocalizedScenarioContent> | null | undefined
+): PresetScenario[] {
+  if (!pack) return PRESET_SCENARIOS;
   return PRESET_SCENARIOS.map((sc) => {
-    const loc = pack[sc.id as keyof typeof pack];
+    const loc = pack[sc.id];
     if (!loc) return sc;
     const shortParticipant = loc.participantName.split('(')[0].trim();
     return {

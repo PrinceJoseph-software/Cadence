@@ -1,24 +1,22 @@
 'use client';
 
-import React, { createContext, useCallback, useContext, useEffect, useMemo, useState } from 'react';
+import React, { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState } from 'react';
 import { HREFLANG, localePath, splitLocale } from '@/lib/site';
-import {
-  LANGUAGE_STORAGE_KEY,
-  UI_TRANSLATIONS,
-  isValidLanguageCode,
-  type UIStrings,
-} from '@/lib/behavior-engine/i18n';
-import {
-  FULL_LOCALE_PACK,
-  type FullLocalePack,
-} from '@/lib/behavior-engine/i18n-ui-full';
+import { registerEngineLocale } from '@/lib/behavior-engine/engine-locale';
+import type { UIStrings } from '@/lib/behavior-engine/i18n';
+import { LANGUAGE_STORAGE_KEY, isValidLanguageCode } from '@/lib/behavior-engine/i18n-core';
+import type { FullLocalePack } from '@/lib/behavior-engine/i18n-ui-full';
 import type { LanguageCode } from '@/lib/behavior-engine/types';
+import type { LocaleBundle } from '@/lib/i18n/bundle';
+import { loadLocaleBundle } from '@/lib/i18n/load';
 
 interface LanguageContextValue {
   language: LanguageCode;
   setLanguage: (next: LanguageCode) => void;
   t: UIStrings;
   full: FullLocalePack;
+  /** every string for the current language (landing, sandbox, group, site…) */
+  bundle: LocaleBundle;
   isRtl: boolean;
 }
 
@@ -34,29 +32,50 @@ function readStoredLanguage(): LanguageCode | null {
 }
 
 /**
- * The page's language comes from its URL (`/`, `/es`, `/ja/workbench`…), so search engines and shared
- * links get the right language from the server. Switching language swaps the URL in place without a
- * reload (the conversation on screen is kept) and remembers the choice for the next visit.
+ * The page's language comes from its URL (`/`, `/es`, `/ja/workbench`…), and the server sends only
+ * that language's text with the page. Switching language downloads just the new language, then
+ * swaps the URL in place without a reload (the conversation on screen is kept) and remembers the
+ * choice for the next visit.
  */
 export function LanguageProvider({
   children,
   routeLanguage = 'en',
+  initialBundle,
 }: {
   children: React.ReactNode;
   routeLanguage?: LanguageCode;
+  initialBundle: LocaleBundle;
 }) {
-  const [language, setLanguageState] = useState<LanguageCode>(routeLanguage);
+  const [state, setState] = useState<{ language: LanguageCode; bundle: LocaleBundle }>({
+    language: routeLanguage,
+    bundle: initialBundle,
+  });
+  const { language, bundle } = state;
 
+  // The engine words its advice in the language on screen; it only knows the languages registered.
+  registerEngineLocale(language, bundle.engine);
+
+  const latestRequest = useRef<LanguageCode>(routeLanguage);
   const setLanguage = useCallback((next: LanguageCode) => {
     try {
       window.localStorage.setItem(LANGUAGE_STORAGE_KEY, next);
     } catch {
       // ignore storage write failures
     }
-    setLanguageState(next);
-    const { rest } = splitLocale(window.location.pathname);
-    const target = localePath(next, rest) + window.location.search + window.location.hash;
-    window.history.replaceState(window.history.state, '', target);
+    latestRequest.current = next;
+    loadLocaleBundle(next).then(
+      (nextBundle) => {
+        if (latestRequest.current !== next) return; // a newer choice won
+        registerEngineLocale(next, nextBundle.engine);
+        setState({ language: next, bundle: nextBundle });
+        const { rest } = splitLocale(window.location.pathname);
+        const target = localePath(next, rest) + window.location.search + window.location.hash;
+        window.history.replaceState(window.history.state, '', target);
+      },
+      () => {
+        // Offline and not cached: stay in the current language.
+      }
+    );
   }, []);
 
   // A visitor who chose a language before lands on `/`: honour that choice. (Visitors without a
@@ -64,9 +83,7 @@ export function LanguageProvider({
   useEffect(() => {
     if (routeLanguage !== 'en') return;
     const stored = readStoredLanguage();
-    if (!stored || stored === 'en') return;
-    const id = window.setTimeout(() => setLanguage(stored), 0);
-    return () => window.clearTimeout(id);
+    if (stored && stored !== 'en') setLanguage(stored);
   }, [routeLanguage, setLanguage]);
 
   // Keep <html lang> and <html dir> in sync so screen readers use the right voice and
@@ -80,18 +97,15 @@ export function LanguageProvider({
     () => ({
       language,
       setLanguage,
-      t: UI_TRANSLATIONS[language],
-      full: FULL_LOCALE_PACK[language],
+      t: bundle.ui,
+      full: bundle.full,
+      bundle,
       isRtl: language === 'ar',
     }),
-    [language, setLanguage]
+    [language, bundle, setLanguage]
   );
 
-  return (
-    <LanguageContext.Provider value={value}>
-      {children}
-    </LanguageContext.Provider>
-  );
+  return <LanguageContext.Provider value={value}>{children}</LanguageContext.Provider>;
 }
 
 export function useLanguage(): LanguageContextValue {

@@ -1,4 +1,4 @@
-import { isValidLanguageCode } from './i18n';
+import { isValidLanguageCode } from './i18n-core';
 import { contextAdjustment } from './signals';
 import { sanitizeFormulaWeights, sanitizeRewardOverrides } from './validation';
 import type {

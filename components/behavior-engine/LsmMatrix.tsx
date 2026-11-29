@@ -2,7 +2,6 @@
 
 import React from 'react';
 import { useLanguage } from '@/components/behavior-engine/LanguageContext';
-import { SANDBOX_I18N } from '@/lib/behavior-engine/i18n-sandbox';
 import { LSM_CATEGORIES, LSM_CATEGORY_LABELS } from '@/lib/behavior-engine/lexicons';
 import type { StateSnapshot } from '@/lib/behavior-engine/types';
 
@@ -11,8 +10,8 @@ interface LsmMatrixProps {
 }
 
 export function LsmMatrix({ snapshot }: LsmMatrixProps) {
-  const { language } = useLanguage();
-  const cText = SANDBOX_I18N[language].extras.charts;
+  const { language, bundle } = useLanguage();
+  const cText = bundle.sandbox.extras.charts;
   const { linguistic, effort, temporal } = snapshot;
 
   return (

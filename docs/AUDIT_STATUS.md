@@ -57,6 +57,7 @@ Status of every finding from the independent audit (29 Nov 2026), plus issues fo
 | Group chats were reduced to one other person | Group view (per-person cards, linguistic coordination, Gini/turn entropy, tension timeline with turning points) and `/api/v1/group`. |
 | Hero text and the first workbench view rendered at opacity 0 until hydration (late LCP) | CSS entrance animation; no entrance fade on the first view; landing preview lazy-loaded. |
 | Workbench had no `<h1>`, toolbar outside landmarks, empty table header | Fixed; axe reports 0 violations. |
+| Every page shipped all 10 languages (~200 kB gzipped of translations) and an animation library | Per-language bundles, engine wording registry, lazy views, CSS animations; first-load JS ~500 → ~150/260 kB. |
 
 ## Known limitations
 
@@ -64,5 +65,5 @@ Status of every finding from the independent audit (29 Nov 2026), plus issues fo
 - CSP allows `'unsafe-inline'` scripts/styles (required by Next.js without nonces).
 - The rate limiter is per instance; use an edge limiter for multi-instance deployments.
 - Non-English sentiment lexicons are much smaller than English, and the learned emotion model is English only.
-- Mobile Lighthouse performance is ~80: every UI language's strings ship in one bundle. Splitting
-  translations per language (loading only the active one) is the next performance step.
+- Mobile Lighthouse performance is 92–93 (desktop 99–100). Translations are split per language; what
+  remains is mostly the React/Next.js runtime and the two preloaded web fonts.

@@ -9,7 +9,6 @@ import { RotateCcw } from 'lucide-react';
 import { useComplexityMode } from '@/components/behavior-engine/ComplexityModeContext';
 import { useLanguage } from '@/components/behavior-engine/LanguageContext';
 import { ARCHETYPE_IDS, ARCHETYPE_META } from '@/lib/behavior-engine/engine';
-import { SANDBOX_I18N } from '@/lib/behavior-engine/i18n-sandbox';
 import type { SandboxMarkovModel } from '@/lib/behavior-engine/policy-sandbox';
 import type { ArchetypeId, EngineResult } from '@/lib/behavior-engine/types';
 
@@ -627,8 +626,8 @@ export function MarkovTransitionGraph({
   sandboxWinner,
 }: MarkovTransitionGraphProps) {
   const { isSimple } = useComplexityMode();
-  const { language, t } = useLanguage();
-  const gText = SANDBOX_I18N[language].graph;
+  const { language, t, bundle } = useLanguage();
+  const gText = bundle.sandbox.graph;
 
   const [graphMode, setGraphMode] = useState<GraphMode>('sandbox_policy');
   const [minProb, setMinProb] = useState<number>(0.08);

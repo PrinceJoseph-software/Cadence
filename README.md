@@ -12,7 +12,7 @@
 <p align="center">
   <a href="LICENSE"><img alt="License: Apache-2.0" src="https://img.shields.io/badge/license-Apache--2.0-blue.svg"></a>
   <a href="https://github.com/PrinceJoseph-software/Cadence/actions/workflows/ci.yml"><img alt="CI" src="https://github.com/PrinceJoseph-software/Cadence/actions/workflows/ci.yml/badge.svg"></a>
-  <img alt="Tests: 111 passing" src="https://img.shields.io/badge/tests-111%20passing-brightgreen.svg">
+  <img alt="Tests: 115 passing" src="https://img.shields.io/badge/tests-115%20passing-brightgreen.svg">
   <img alt="Lighthouse accessibility 100" src="https://img.shields.io/badge/lighthouse%20a11y-100-brightgreen.svg">
   <img alt="Languages: 10" src="https://img.shields.io/badge/UI%20languages-10-8A2BE2.svg">
   <img alt="Chat formats: 15" src="https://img.shields.io/badge/chat%20formats-15-orange.svg">
@@ -89,6 +89,12 @@ Edge, Android) or **Share → Add to Home Screen** (iPhone, iPad). Once installe
 home screen or dock like any other app, and the workbench, imports and group analysis **work
 offline**, because the engine runs on your device.
 
+## For AI assistants
+
+[`/llms.txt`](https://llmstxt.org) gives AI assistants and answer engines an accurate summary of
+Cadence (what it does, its accuracy and limits, the API and links to the docs), and `/llms-full.txt`
+contains the full documentation in one file. Both are generated from the docs at build time.
+
 ## In your language
 
 Every page has its own address in each of the 10 languages: `/` (English), `/es`, `/fr`, `/de`,
@@ -108,10 +114,11 @@ npm run dev          # http://localhost:3000
 ```
 
 Open **Workbench**, pick a sample conversation or click **Import Chat**, and drop in an export from
-your chat app.
+your chat app. On your first visit a one-minute guided tour points at each part of the screen and
+explains what it does (replay it any time with **Tour**).
 
 ```bash
-npm test             # 111 unit, API, importer, group, routing and golden-scenario tests
+npm test             # 115 unit, API, importer, group, routing, locale and golden-scenario tests
 npm run typecheck && npm run lint && npm run build
 ```
 
@@ -209,8 +216,14 @@ Lighthouse 12, median of five runs against the production build:
 
 | Page | Performance (desktop / mobile) | Accessibility | Best practices | SEO |
 |---|---|---|---|---|
-| Landing (English and Japanese) | 100 / 90 | 100 | 100 | 100 |
-| Workbench | 99 / 80 | 100 | 100 | 100 |
+| Landing (English and Japanese) | 100 / 92 | 100 | 100 | 100 |
+| Workbench | 99 / 93 | 100 | 100 | 100 |
+
+Each page ships only its own language: the server sends the current language's text with the page
+(one generated bundle per language, `npm run locales:build`), the engine reads its wording from a
+per-language registry, and switching language downloads just that language. Views other than the
+first are loaded when opened. First-load JavaScript fell from about 500 kB to about 150 kB on the
+landing page and 260 kB in the workbench (gzipped).
 
 Chrome reports the app as installable with no manifest errors, and the workbench runs with the
 network switched off. axe-core reports no violations on the landing page, workbench, Group view and
@@ -286,7 +299,8 @@ cd python/behavior-engine && pip install -e ".[dev]" && pytest
 | `lib/api/` | Request validation, limits, CORS, auth, rate limiting |
 | `app/[lang]/` | Pages in every language (landing, workbench, privacy policy), metadata and structured data |
 | `app/`, `proxy.ts` | API routes, sitemap, robots, web app manifest; language routing |
-| `components/` | Landing page, opening animation, workbench, Group view, charts, install button |
+| `components/` | Landing page, opening animation, workbench, Group view, guided tour, charts, install button |
+| `lib/i18n/` | Per-language bundles (generated), loader and bundle type |
 | `public/` | Service worker (`sw.js`), app icons, install screenshots, share image |
 | `python/behavior-engine/` | Python reference implementation |
 | `scripts/` | Model builders (`build-emotion-model.ts`, `build-vader-lexicon.ts`), Python generator, validation harness |

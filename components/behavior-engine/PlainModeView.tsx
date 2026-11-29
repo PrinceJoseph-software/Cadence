@@ -5,7 +5,7 @@ import { ArrowUpRight, Check, Copy } from 'lucide-react';
 import { InfoTooltip } from '@/components/behavior-engine/InfoTooltip';
 import { useLanguage } from '@/components/behavior-engine/LanguageContext';
 import type { FullLocalePack } from '@/lib/behavior-engine/i18n-ui-full';
-import { TRUST_I18N, formatEvidence, preferenceStrength } from '@/lib/behavior-engine/i18n-trust';
+import { formatEvidence, preferenceStrength } from '@/lib/behavior-engine/trust-format';
 import type { EngineResult } from '@/lib/behavior-engine/types';
 
 interface PlainModeViewProps {
@@ -55,8 +55,8 @@ export function PlainModeView({
   onInsertReply,
   onSwitchToTechnical,
 }: PlainModeViewProps) {
-  const { t, full, language } = useLanguage();
-  const trust = TRUST_I18N[language];
+  const { t, full, language, bundle } = useLanguage();
+  const trust = bundle.trust;
   const [copied, setCopied] = useState(false);
 
   const latest = result.latestSnapshot;
@@ -167,7 +167,7 @@ export function PlainModeView({
         <p className="mt-3 text-xs text-slate-600 max-w-3xl">{trust.heuristicNotice}</p>
 
         {/* 3-Column Status Strip with Hairline Vertical Dividers */}
-        <div className="grid grid-cols-1 sm:grid-cols-3 divide-y sm:divide-y-0 sm:divide-x divide-[#E4E7EC] mt-6 pt-5 border-t border-[#E4E7EC]">
+        <div data-tour="read" className="grid grid-cols-1 sm:grid-cols-3 divide-y sm:divide-y-0 sm:divide-x divide-[#E4E7EC] mt-6 pt-5 border-t border-[#E4E7EC]">
           <div className="pb-4 sm:pb-0 sm:pe-6">
             <div className="text-xs text-slate-600 inline-flex items-center gap-1.5">
               <span>{t.plain.currentVibe}</span>
@@ -200,7 +200,7 @@ export function PlainModeView({
 
       {/* Split Workspace: Reply Guidance + Signal Breakdown */}
       <div className="grid grid-cols-1 xl:grid-cols-12 gap-5 items-stretch">
-        <div className="xl:col-span-7 bg-white border border-[#E4E7EC] rounded-xl p-6 sm:p-7 flex flex-col justify-between space-y-6">
+        <div data-tour="move" className="xl:col-span-7 bg-white border border-[#E4E7EC] rounded-xl p-6 sm:p-7 flex flex-col justify-between space-y-6">
           <div className="space-y-5">
             <div className="flex items-start justify-between gap-4 pb-4 border-b border-[#E4E7EC]">
               <div>
@@ -301,7 +301,7 @@ export function PlainModeView({
         </div>
 
         {/* Right 5 Columns: Signal Meters */}
-        <div className="xl:col-span-5 bg-white border border-[#E4E7EC] rounded-xl p-6 sm:p-7 flex flex-col justify-between space-y-6">
+        <div data-tour="signals" className="xl:col-span-5 bg-white border border-[#E4E7EC] rounded-xl p-6 sm:p-7 flex flex-col justify-between space-y-6">
           <div>
             <div className="pb-4 border-b border-[#E4E7EC]">
               <h2 className="font-display text-base font-semibold tracking-[-0.01em] text-slate-950">

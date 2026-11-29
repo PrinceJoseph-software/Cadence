@@ -172,3 +172,23 @@
     display: none;
   }
 }
+
+/* View switch fade in the workbench (replaces a JS animation library). */
+@keyframes cadence-view-enter {
+  from {
+    opacity: 0;
+    transform: translateY(4px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+.view-enter {
+  animation: cadence-view-enter 0.16s ease-out both;
+}
+@media (prefers-reduced-motion: reduce) {
+  .view-enter {
+    animation: none;
+  }
+}

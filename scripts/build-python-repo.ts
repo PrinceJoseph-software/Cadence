@@ -15,7 +15,9 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { getCalibrationConversations } from '../lib/behavior-engine/calibration-corpus';
-import { getLocalizedPresets } from '../lib/behavior-engine/datasets';
+import { localizePresets } from '../lib/behavior-engine/datasets';
+import { LOCALIZED_PRESET_CONTENT } from '../lib/behavior-engine/datasets-localized';
+import '../lib/behavior-engine/engine-locales-all';
 import {
   ACTION_STRATEGIES,
   ARCHETYPE_IDS,
@@ -165,7 +167,7 @@ const vec = (v: { valence: number; arousal: number; engagement: number; directne
   v.valence, v.arousal, v.engagement, v.directness, v.trust,
 ];
 const multilingual = (['zh', 'ja', 'ko', 'ar', 'de'] as const).flatMap((lang) =>
-  getLocalizedPresets(lang).map((p) => ({ id: `${p.id}_${lang}`, context: p.context, messages: p.messages }))
+  localizePresets(LOCALIZED_PRESET_CONTENT[lang]).map((p) => ({ id: `${p.id}_${lang}`, context: p.context, messages: p.messages }))
 );
 const cases = [...getCalibrationConversations(), ...multilingual].map((conv, i) => {
   const goal = goals[i % goals.length];
