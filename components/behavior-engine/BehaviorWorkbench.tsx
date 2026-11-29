@@ -3,13 +3,15 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import Link from 'next/link';
 import { motion } from 'motion/react';
-import { Globe, RotateCcw, Send, SlidersHorizontal, Upload } from 'lucide-react';
+import { Download, Globe, RotateCcw, Send, SlidersHorizontal, Upload } from 'lucide-react';
 import { CadenceLogo } from '@/components/brand/CadenceLogo';
 import { ApiPlaygroundView } from '@/components/behavior-engine/ApiPlaygroundView';
 import { useComplexityMode } from '@/components/behavior-engine/ComplexityModeContext';
 import { DriftTrajectoryChart } from '@/components/behavior-engine/DriftTrajectoryChart';
 import { FormulaLabView } from '@/components/behavior-engine/FormulaLabView';
+import { GroupView } from '@/components/behavior-engine/GroupView';
 import { ImportModal } from '@/components/behavior-engine/ImportModal';
+import type { ImportResult } from '@/components/behavior-engine/ImportModal';
 import { InfoTooltip } from '@/components/behavior-engine/InfoTooltip';
 import { useLanguage } from '@/components/behavior-engine/LanguageContext';
 import { LsmMatrix } from '@/components/behavior-engine/LsmMatrix';
@@ -19,6 +21,9 @@ import { PolicyPanel } from '@/components/behavior-engine/PolicyPanel';
 import { RadarChart5D } from '@/components/behavior-engine/RadarChart5D';
 import dynamic from 'next/dynamic';
 import { TRUST_I18N } from '@/lib/behavior-engine/i18n-trust';
+import { GROUP_I18N } from '@/lib/behavior-engine/i18n-group';
+import { importConversation, toCadenceFormat, toEvents } from '@/lib/behavior-engine/importers';
+import { SAMPLE_GROUP_CHAT } from '@/lib/behavior-engine/sample-group';
 
 // The Python reference files (~100 kB) are only loaded when the repository tab is opened.
 const RepoExplorerView = dynamic(
@@ -39,7 +44,12 @@ import type {
   PolicyGoal,
 } from '@/lib/behavior-engine/types';
 
-type ActiveView = 'workbench' | 'formulas' | 'transitions' | 'api' | 'repo_spec';
+type ActiveView = 'workbench' | 'group' | 'formulas' | 'transitions' | 'api' | 'repo_spec';
+
+/** Keeps you plus one other participant: the one-to-one view of a group chat. */
+function focusOn(events: MessageEvent[], person: string): MessageEvent[] {
+  return events.filter((m) => m.sender === 'self' || m.senderName === person);
+}
 
 const CONTEXT_IDS: ContextType[] = ['work', 'casual', 'conflict', 'deep'];
 const GOAL_IDS: PolicyGoal[] = [
@@ -98,6 +108,10 @@ function BehaviorWorkbenchInner() {
   const [showTuning, setShowTuning] = useState(false);
   const [showMobileSettings, setShowMobileSettings] = useState(false);
   const [showImport, setShowImport] = useState(false);
+  // A group import keeps every participant here; `messages` holds the one-to-one focus.
+  const [groupMessages, setGroupMessages] = useState<MessageEvent[] | null>(null);
+  const [groupOthers, setGroupOthers] = useState<string[]>([]);
+  const g = GROUP_I18N[language];
 
   // Live simulator composer state
   const [simSender, setSimSender] = useState<'other' | 'self'>('other');
@@ -134,6 +148,7 @@ function BehaviorWorkbenchInner() {
     const found = localizedPresets.find((s) => s.id === id);
     if (!found) return;
     setHasCustomEdits(false);
+    setGroupMessages(null);
     setScenarioId(found.id);
     setParticipantLabel(found.participantName);
     setMessages(found.messages);
@@ -198,16 +213,41 @@ function BehaviorWorkbenchInner() {
     setSimSender('other');
   };
 
-  const handleImportChat = (
-    imported: MessageEvent[],
-    importedCtx: ContextType,
-    label: string
-  ) => {
+  const handleImportChat = ({ events, context: importedCtx, focus, others }: ImportResult) => {
+    const isGroup = others.length > 1;
+    const person = focus ?? others[0] ?? full.workbench.importedPrefix;
     setHasCustomEdits(true);
     setScenarioId('imported');
-    setParticipantLabel(label);
+    setParticipantLabel(person);
     setContext(importedCtx);
-    setMessages(imported);
+    setGroupMessages(isGroup ? events : null);
+    setGroupOthers(others);
+    setMessages(isGroup ? focusOn(events, person) : events);
+    if (isGroup && focus === null) setActiveView('group');
+  };
+
+  const handleLoadSampleGroup = () => {
+    const conv = importConversation(SAMPLE_GROUP_CHAT);
+    const { events } = toEvents(conv, { selfName: 'Maya', context: 'work' });
+    const others = conv.participants.filter((p) => p !== 'Maya');
+    handleImportChat({ events, context: 'work', focus: null, others });
+  };
+
+  const handleFocusChange = (person: string) => {
+    if (!groupMessages) return;
+    setParticipantLabel(person);
+    setMessages(focusOn(groupMessages, person));
+  };
+
+  const handleExportCcf = () => {
+    const source = (groupMessages ?? messages).filter((m) => m.context === context);
+    const blob = new Blob([toCadenceFormat(source, participantLabel)], { type: 'application/json' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = 'conversation.cadence.json';
+    a.click();
+    setTimeout(() => URL.revokeObjectURL(url), 0);
   };
 
   const contextMessages = useMemo(
@@ -251,6 +291,17 @@ function BehaviorWorkbenchInner() {
               </button>
             );
           })}
+          <button
+            type="button"
+            onClick={() => setActiveView('group')}
+            className={`h-full inline-flex items-center border-b-2 transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
+              activeView === 'group'
+                ? 'border-slate-950 text-slate-950 font-semibold'
+                : 'border-transparent text-slate-600 hover:text-slate-950'
+            }`}
+          >
+            {g.navGroup}
+          </button>
         </nav>
 
         {/* Zone 3: 1 primary action */}
@@ -267,7 +318,7 @@ function BehaviorWorkbenchInner() {
       </header>
 
       {/* Mobile Navigation Bar (visible < md) */}
-      <div className="md:hidden bg-white border-b border-[#E4E7EC] px-4 py-2 flex items-center gap-5 overflow-x-auto text-xs font-medium">
+      <nav aria-label={g.navGroup} className="md:hidden bg-white border-b border-[#E4E7EC] px-4 py-2 flex items-center gap-5 overflow-x-auto text-xs font-medium">
         {ADAPTIVE_NAV_ITEMS.map((item) => (
           <button
             key={item.id}
@@ -280,10 +331,22 @@ function BehaviorWorkbenchInner() {
             {isSimple ? t.nav[item.id].simplified : t.nav[item.id].technical}
           </button>
         ))}
-      </div>
+        <button
+          type="button"
+          onClick={() => setActiveView('group')}
+          className={`py-1 whitespace-nowrap shrink-0 ${
+            activeView === 'group' ? 'text-slate-950 font-semibold' : 'text-slate-600'
+          }`}
+        >
+          {g.navGroup}
+        </button>
+      </nav>
 
       {/* Workspace Control Toolbar */}
-      <div className="bg-white/80 backdrop-blur-xs border-b border-[#E4E7EC] px-6 lg:px-8 py-2.5 flex flex-wrap items-center justify-between gap-4">
+      <section
+        aria-label={t.toolbar.threadTechnical}
+        className="bg-white/80 backdrop-blur-xs border-b border-[#E4E7EC] px-6 lg:px-8 py-2.5 flex flex-wrap items-center justify-between gap-4"
+      >
         <div className="flex flex-wrap items-center gap-4">
           {/* Scenario Selector */}
           <div className="flex items-center gap-2">
@@ -308,6 +371,35 @@ function BehaviorWorkbenchInner() {
               )}
             </select>
           </div>
+
+          {groupMessages && groupOthers.length > 1 && (
+            <div className="flex items-center gap-2">
+              <label htmlFor="focus-select" className="text-xs font-medium text-slate-600">
+                {g.focusLabel}
+              </label>
+              <select
+                id="focus-select"
+                value={participantLabel}
+                onChange={(e) => handleFocusChange(e.target.value)}
+                className="max-w-[40vw] truncate text-xs font-medium bg-[#F6F7F9] border border-[#E4E7EC] rounded-lg px-3 py-1.5 text-slate-900 focus:outline-none focus:border-blue-600 cursor-pointer"
+              >
+                {groupOthers.map((n) => (
+                  <option key={n} value={n}>
+                    {n}
+                  </option>
+                ))}
+              </select>
+            </div>
+          )}
+
+          <button
+            type="button"
+            onClick={handleExportCcf}
+            className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium rounded-lg border border-[#E4E7EC] text-slate-700 bg-white hover:bg-slate-50 cursor-pointer"
+          >
+            <Download className="w-3.5 h-3.5" aria-hidden="true" />
+            {g.exportCcf}
+          </button>
 
           {/* Strict Context Tag Switcher */}
           <div className="flex items-center gap-0.5 p-1 bg-[#F1F3F6] rounded-lg">
@@ -441,7 +533,7 @@ function BehaviorWorkbenchInner() {
             {t.toolbar.reset}
           </button>
         </div>
-      </div>
+      </section>
 
       {/* Collapsible Markov & EMA Calibration Strip (hidden in Simple mode) */}
       {isAdvanced && showTuning && (
@@ -521,6 +613,7 @@ function BehaviorWorkbenchInner() {
 
       {/* Main Content Stage */}
       <main className="flex-1 px-6 lg:px-8 py-6 max-w-[1520px] w-full mx-auto">
+        <h1 className="sr-only">{g.workbenchHeading}</h1>
         {activeView === 'workbench' && (
           <motion.div
             key="workbench"
@@ -872,6 +965,15 @@ function BehaviorWorkbenchInner() {
           >
             <TransitionHeatmap result={result} />
           </motion.div>
+        )}
+
+        {activeView === 'group' && (
+          <GroupView
+            messages={groupMessages ?? messages}
+            context={context}
+            config={effectiveConfig}
+            onLoadSample={handleLoadSampleGroup}
+          />
         )}
 
         {activeView === 'api' && (
