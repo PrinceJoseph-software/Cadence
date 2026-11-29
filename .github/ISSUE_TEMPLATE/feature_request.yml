@@ -1,0 +1,20 @@
+name: Idea or improvement
+description: A new feature, chat app, language, signal or better formula
+labels: [enhancement]
+body:
+  - type: textarea
+    id: problem
+    attributes:
+      label: What would this help with?
+    validations:
+      required: true
+  - type: textarea
+    id: idea
+    attributes:
+      label: Your idea
+      description: For a new signal or formula, how could we measure whether it is better?
+  - type: dropdown
+    id: area
+    attributes:
+      label: Area
+      options: [New chat app import, Accuracy / maths, Group analysis, Translation, API, Design / accessibility, Other]

@@ -24,6 +24,7 @@ import { TRUST_I18N } from '@/lib/behavior-engine/i18n-trust';
 import { GROUP_I18N } from '@/lib/behavior-engine/i18n-group';
 import { importConversation, toCadenceFormat, toEvents } from '@/lib/behavior-engine/importers';
 import { SAMPLE_GROUP_CHAT } from '@/lib/behavior-engine/sample-group';
+import { localePath } from '@/lib/site';
 
 // The Python reference files (~100 kB) are only loaded when the repository tab is opened.
 const RepoExplorerView = dynamic(
@@ -239,6 +240,14 @@ function BehaviorWorkbenchInner() {
     handleImportChat({ events, context: 'work', focus: null, others });
   };
 
+  // `/workbench?sample=group` (linked from the landing page) opens the sample group chat directly.
+  useEffect(() => {
+    if (new URLSearchParams(window.location.search).get('sample') !== 'group') return;
+    const id = window.setTimeout(handleLoadSampleGroup, 0);
+    return () => window.clearTimeout(id);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+
   const handleFocusChange = (person: string) => {
     if (!groupMessages) return;
     setParticipantLabel(person);
@@ -271,7 +280,7 @@ function BehaviorWorkbenchInner() {
       {/* Top Bar Contract: 3 zones separated by gap-8 */}
       <header className="bg-white border-b border-[#E4E7EC] px-6 lg:px-8 h-14 flex items-center justify-between gap-8 sticky top-0 z-30">
         {/* Zone 1: Single-element Brand Lockup */}
-        <Link href="/" className="whitespace-nowrap shrink-0">
+        <Link href={localePath(language, '/')} className="whitespace-nowrap shrink-0">
           <CadenceLogo size="md" />
         </Link>
 

@@ -8,6 +8,10 @@ import { CadenceLogo } from '@/components/brand/CadenceLogo';
 import { useLanguage } from '@/components/behavior-engine/LanguageContext';
 import { LANGUAGE_OPTIONS } from '@/lib/behavior-engine/i18n';
 import { LANDING_I18N } from '@/lib/behavior-engine/i18n-landing';
+import { SITE_I18N } from '@/lib/behavior-engine/i18n-site';
+import { InstallButton } from '@/components/pwa/InstallButton';
+import { AccuracySection, FormatsSection, PrivacyAndNoteSection } from '@/components/landing/SiteSections';
+import { REPO_URL, localePath } from '@/lib/site';
 import type { LanguageCode } from '@/lib/behavior-engine/types';
 import dynamic from 'next/dynamic';
 
@@ -28,6 +32,7 @@ export function LandingPage() {
   const [copiedCurl, setCopiedCurl] = useState(false);
 
   const l = LANDING_I18N[language];
+  const site = SITE_I18N[language];
 
   const apiSnippet = useMemo(
     () => `curl -X POST https://your-host/api/v1/recommend \\
@@ -77,7 +82,7 @@ export function LandingPage() {
       {/* Top Bar Contract: 3 zones separated by gap-8 */}
       <header className="bg-white/95 backdrop-blur-xs border-b border-[#E4E7EC] px-6 lg:px-10 h-14 flex items-center justify-between gap-8 sticky top-0 z-30">
         {/* Zone 1: Single-element Brand Lockup */}
-        <Link href="/" className="whitespace-nowrap shrink-0" dir="ltr">
+        <Link href={localePath(language, '/')} className="whitespace-nowrap shrink-0" dir="ltr">
           <CadenceLogo size="md" />
         </Link>
 
@@ -109,14 +114,15 @@ export function LandingPage() {
           </a>
         </nav>
 
-        {/* Zone 3: 1 primary action */}
-        <div className="flex items-center shrink-0">
+        {/* Zone 3: install + primary action */}
+        <div className="flex items-center gap-3 shrink-0">
+          <InstallButton className="hidden sm:inline-flex" />
           <Link
-            href="/workbench"
+            href={localePath(language, '/workbench')}
             className="inline-flex items-center gap-2 px-4 py-2 text-xs font-medium text-white bg-slate-950 hover:bg-slate-800 rounded-lg transition-colors whitespace-nowrap shrink-0"
           >
             <span>{l.nav.openWorkbench}</span>
-            <ArrowRight className="w-3.5 h-3.5" />
+            <ArrowRight className="w-3.5 h-3.5 rtl:rotate-180" aria-hidden="true" />
           </Link>
         </div>
       </header>
@@ -141,7 +147,7 @@ export function LandingPage() {
         {/* Hero Section: Proposition + Interactive Dual-Mode Signal Preview */}
         <section className="max-w-7xl mx-auto px-6 lg:px-10 pt-10 pb-16 lg:pt-16 lg:pb-24">
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-12 items-start">
-            <div className="fade-up lg:col-span-6 lg:pt-2">
+            <div className="lg:col-span-6 lg:pt-2">
               <div className="flex flex-wrap items-center justify-between gap-3">
                 <p className="text-[11px] font-medium uppercase tracking-[0.14em] text-blue-700">
                   {l.hero.eyebrow}
@@ -175,11 +181,11 @@ export function LandingPage() {
 
               <div className="mt-8 flex flex-wrap items-center gap-5">
                 <Link
-                  href="/workbench"
+                  href={localePath(language, '/workbench')}
                   className="inline-flex items-center gap-2 px-5 py-3 text-sm font-medium text-white bg-slate-950 hover:bg-slate-800 rounded-lg transition-colors whitespace-nowrap"
                 >
                   <span>{l.hero.ctaPrimary}</span>
-                  <ArrowRight className="w-4 h-4" />
+                  <ArrowRight className="w-4 h-4 rtl:rotate-180" aria-hidden="true" />
                 </Link>
                 <a
                   href="#why-cadence"
@@ -206,6 +212,8 @@ export function LandingPage() {
             </div>
           </div>
         </section>
+
+        <FormatsSection />
 
         {/* Section 01: Why Cadence Was Built */}
         <section
@@ -465,6 +473,8 @@ export function LandingPage() {
           </div>
         </section>
 
+        <AccuracySection />
+
         {/* Section 04: Developer API & Equation Sandbox */}
         <section id="developer-api" className="max-w-7xl mx-auto px-6 lg:px-10 py-16 lg:py-24">
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
@@ -506,11 +516,11 @@ export function LandingPage() {
 
               <div className="mt-7">
                 <Link
-                  href="/workbench"
+                  href={localePath(language, '/workbench')}
                   className="inline-flex items-center gap-2 px-5 py-2.5 text-sm font-medium text-white bg-slate-950 hover:bg-slate-800 rounded-lg transition-colors"
                 >
                   <span>{l.devApi.cta}</span>
-                  <ArrowRight className="w-4 h-4" />
+                  <ArrowRight className="w-4 h-4 rtl:rotate-180" aria-hidden="true" />
                 </Link>
               </div>
             </div>
@@ -562,6 +572,8 @@ export function LandingPage() {
           <BrandIdentityShowcase />
         </section>
 
+        <PrivacyAndNoteSection />
+
         {/* Closing Conversion Band */}
         <section className="max-w-7xl mx-auto px-6 lg:px-10 pb-20">
           <div className="bg-white border border-[#E4E7EC] rounded-2xl px-7 py-10 sm:px-10 sm:py-12 flex flex-col md:flex-row md:items-center justify-between gap-6">
@@ -574,11 +586,11 @@ export function LandingPage() {
               </p>
             </div>
             <Link
-              href="/workbench"
+              href={localePath(language, '/workbench')}
               className="inline-flex items-center justify-center gap-2 px-5 py-3 text-sm font-medium text-white bg-slate-950 hover:bg-slate-800 rounded-lg transition-colors whitespace-nowrap shrink-0"
             >
               <span>{l.closing.cta}</span>
-              <ArrowRight className="w-4 h-4" />
+              <ArrowRight className="w-4 h-4 rtl:rotate-180" aria-hidden="true" />
             </Link>
           </div>
         </section>
@@ -609,9 +621,29 @@ export function LandingPage() {
             <a href="#developer-api" className="hover:text-slate-950 transition-colors">
               {l.nav.apiSandbox}
             </a>
-            <Link href="/workbench" className="text-slate-950 hover:text-blue-700 transition-colors">
+            <Link href={localePath(language, '/workbench')} className="text-slate-950 hover:text-blue-700 transition-colors">
               {l.nav.openWorkbench}
             </Link>
+          </div>
+        </div>
+        <div className="max-w-7xl mx-auto px-6 lg:px-10 mt-8 pt-6 border-t border-[#E4E7EC] flex flex-wrap items-center justify-between gap-4 text-xs text-slate-600">
+          <nav aria-label={site.footer.source} className="flex flex-wrap items-center gap-5">
+            <Link href="/privacy" className="hover:text-slate-950">
+              {site.footer.privacy}
+            </Link>
+            <a href={REPO_URL} className="hover:text-slate-950">
+              {site.footer.source}
+            </a>
+            <a href={`${REPO_URL}/blob/main/CONTRIBUTING.md`} className="hover:text-slate-950">
+              {site.footer.contribute}
+            </a>
+            <a href={`${REPO_URL}/blob/main/LICENSE`} className="hover:text-slate-950">
+              {site.footer.license}
+            </a>
+          </nav>
+          <div className="flex items-center gap-4">
+            <InstallButton />
+            <span dir="ltr">© 2026 Cadence</span>
           </div>
         </div>
       </footer>

@@ -1,13 +1,7 @@
 'use client';
 
-import React, {
-  createContext,
-  useCallback,
-  useContext,
-  useEffect,
-  useMemo,
-  useSyncExternalStore,
-} from 'react';
+import React, { createContext, useCallback, useContext, useEffect, useMemo, useState } from 'react';
+import { HREFLANG, localePath, splitLocale } from '@/lib/site';
 import {
   LANGUAGE_STORAGE_KEY,
   UI_TRANSLATIONS,
@@ -30,42 +24,28 @@ interface LanguageContextValue {
 
 const LanguageContext = createContext<LanguageContextValue | null>(null);
 
-const CHANGE_EVENT = 'cadence:language-change';
-
-function subscribe(callback: () => void): () => void {
-  const onStorage = (e: StorageEvent) => {
-    if (e.key === null || e.key === LANGUAGE_STORAGE_KEY) {
-      callback();
-    }
-  };
-  const onCustom = () => callback();
-
-  window.addEventListener('storage', onStorage);
-  window.addEventListener(CHANGE_EVENT, onCustom);
-  return () => {
-    window.removeEventListener('storage', onStorage);
-    window.removeEventListener(CHANGE_EVENT, onCustom);
-  };
-}
-
-function getSnapshot(): LanguageCode {
+function readStoredLanguage(): LanguageCode | null {
   try {
     const raw = window.localStorage.getItem(LANGUAGE_STORAGE_KEY);
-    if (isValidLanguageCode(raw)) {
-      return raw;
-    }
+    return isValidLanguageCode(raw) ? raw : null;
   } catch {
-    // ignore storage access issues
+    return null;
   }
-  return 'en';
 }
 
-function getServerSnapshot(): LanguageCode {
-  return 'en';
-}
-
-export function LanguageProvider({ children }: { children: React.ReactNode }) {
-  const language = useSyncExternalStore(subscribe, getSnapshot, getServerSnapshot);
+/**
+ * The page's language comes from its URL (`/`, `/es`, `/ja/workbench`…), so search engines and shared
+ * links get the right language from the server. Switching language swaps the URL in place without a
+ * reload (the conversation on screen is kept) and remembers the choice for the next visit.
+ */
+export function LanguageProvider({
+  children,
+  routeLanguage = 'en',
+}: {
+  children: React.ReactNode;
+  routeLanguage?: LanguageCode;
+}) {
+  const [language, setLanguageState] = useState<LanguageCode>(routeLanguage);
 
   const setLanguage = useCallback((next: LanguageCode) => {
     try {
@@ -73,13 +53,26 @@ export function LanguageProvider({ children }: { children: React.ReactNode }) {
     } catch {
       // ignore storage write failures
     }
-    window.dispatchEvent(new Event(CHANGE_EVENT));
+    setLanguageState(next);
+    const { rest } = splitLocale(window.location.pathname);
+    const target = localePath(next, rest) + window.location.search + window.location.hash;
+    window.history.replaceState(window.history.state, '', target);
   }, []);
+
+  // A visitor who chose a language before lands on `/`: honour that choice. (Visitors without a
+  // stored choice, including search crawlers, get the language of the URL.)
+  useEffect(() => {
+    if (routeLanguage !== 'en') return;
+    const stored = readStoredLanguage();
+    if (!stored || stored === 'en') return;
+    const id = window.setTimeout(() => setLanguage(stored), 0);
+    return () => window.clearTimeout(id);
+  }, [routeLanguage, setLanguage]);
 
   // Keep <html lang> and <html dir> in sync so screen readers use the right voice and
   // the whole document (including portals and modals) flows right-to-left for Arabic.
   useEffect(() => {
-    document.documentElement.lang = language;
+    document.documentElement.lang = HREFLANG[language];
     document.documentElement.dir = language === 'ar' ? 'rtl' : 'ltr';
   }, [language]);
 
