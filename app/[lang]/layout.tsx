@@ -1,37 +1,12 @@
 import type { Metadata, Viewport } from 'next';
 import { notFound } from 'next/navigation';
-import { Plus_Jakarta_Sans, DM_Sans, JetBrains_Mono } from 'next/font/google';
 import { AppProviders } from '@/components/providers/AppProviders';
+import { fontVariables } from '@/lib/fonts';
 import { ServiceWorkerRegistration } from '@/components/pwa/ServiceWorkerRegistration';
 import { SITE_I18N } from '@/lib/behavior-engine/i18n-site';
 import { HREFLANG, LOCALES, OG_LOCALE, isLocale, languageAlternates, localePath, siteUrl } from '@/lib/site';
 import { loadLocaleBundle } from '@/lib/i18n/load';
 import '../globals.css';
-
-const plusJakarta = Plus_Jakarta_Sans({
-  subsets: ['latin'],
-  weight: ['500', '600', '700'],
-  variable: '--font-display',
-  display: 'swap',
-  // Headlines: preloaded so the large hero text does not shift when the font arrives.
-});
-
-const dmSans = DM_Sans({
-  subsets: ['latin'],
-  weight: ['400', '500', '600', '700'],
-  variable: '--font-sans',
-  display: 'swap',
-  // Body text: preloaded so paragraphs do not re-wrap (layout shift) when the font arrives.
-});
-
-const jetbrainsMono = JetBrains_Mono({
-  subsets: ['latin'],
-  weight: ['400', '500', '600'],
-  variable: '--font-mono',
-  display: 'swap',
-  // Code and numbers only: loaded on use, so it does not compete with the first paint.
-  preload: false,
-});
 
 export const dynamicParams = false;
 
@@ -99,7 +74,7 @@ export default async function RootLayout({
       suppressHydrationWarning
       lang={HREFLANG[lang]}
       dir={lang === 'ar' ? 'rtl' : 'ltr'}
-      className={`${plusJakarta.variable} ${dmSans.variable} ${jetbrainsMono.variable}`}
+      className={fontVariables}
     >
       <body
         suppressHydrationWarning

@@ -1,5 +1,11 @@
-blank_issues_enabled: true
+blank_issues_enabled: false
 contact_links:
+  - name: Ask a question
+    url: https://github.com/PrinceJoseph-software/Cadence/discussions/new?category=q-a
+    about: How to export from an app, how a number is calculated, how to deploy... ask in Discussions.
+  - name: Share an idea or what you built
+    url: https://github.com/PrinceJoseph-software/Cadence/discussions
+    about: Ideas, feedback and show-and-tell live in Discussions.
   - name: Report a security problem privately
     url: https://github.com/PrinceJoseph-software/Cadence/security/advisories/new
     about: Please do not report security issues in public.

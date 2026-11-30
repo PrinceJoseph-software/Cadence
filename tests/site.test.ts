@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { NextRequest } from 'next/server';
 import { proxy } from '@/proxy';
 import { LOCALES, languageAlternates, localePath, splitLocale } from '@/lib/site';
-import sitemap from '@/app/sitemap';
+import { sitemapEntries, sitemapXml } from '@/lib/sitemap';
 import manifest from '@/app/manifest';
 
 describe('language paths', () => {
@@ -53,9 +53,13 @@ describe('proxy', () => {
 
 describe('search and install metadata', () => {
   it('sitemap has every language of every page with hreflang alternates', () => {
-    const entries = sitemap();
-    expect(entries.filter((e) => e.alternates?.languages)).toHaveLength(LOCALES.length * 2);
+    const entries = sitemapEntries();
+    expect(entries.filter((e) => e.alternates)).toHaveLength(LOCALES.length * 2);
     expect(entries.some((e) => e.url.endsWith('/privacy'))).toBe(true);
+    const xml = sitemapXml();
+    expect(xml.startsWith('<?xml version="1.0" encoding="UTF-8"?>\n<urlset')).toBe(true);
+    expect(xml.match(/<url>/g)).toHaveLength(entries.length);
+    expect(xml).toContain('hreflang="zh-Hans"');
   });
 
   it('manifest is installable: name, start URL, standalone display, 192 and 512 icons, maskable icon', () => {

@@ -73,9 +73,10 @@ cd python/behavior-engine && pip install -e ".[dev]" && pytest
 - By contributing, you agree that your contribution is licensed under the
   [Apache-2.0 licence](LICENSE).
 
-## Reporting bugs and ideas
+## Questions, ideas and bugs
 
-Use the issue templates. For security problems, please do **not** open a public issue; follow
+Questions and ideas go in [Discussions](https://github.com/PrinceJoseph-software/Cadence/discussions);
+bugs go in Issues, using the templates. For security problems, please do **not** open a public issue; follow
 [SECURITY.md](SECURITY.md) instead.
 
 Thank you for helping push it further.
