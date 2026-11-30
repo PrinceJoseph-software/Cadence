@@ -29,3 +29,27 @@ def test_json_chat_parsing() -> None:
     assert events[0].sender_role == "self"
     assert events[1].sender_role == "other"
     assert events[1].timestamp == events[0].timestamp
+
+
+def test_whatsapp_android_unnamed_sender_and_system_lines() -> None:
+    # Fictional Android export: the exporter's own messages have an empty name, system notices have
+    # no "Name:" part, and markers such as "<This message was edited>" appear inside messages.
+    raw = "\n".join(
+        [
+            "12/09/2026, 00:15 - Messages and calls are end-to-end encrypted. Only people in this chat can read them.",
+            "12/09/2026, 00:15 - The message timer was updated. Change timer",
+            "12/09/2026, 00:15 - Sam Doe: hi good evening",
+            "12/09/2026, 00:16 - Sam Doe: <Media omitted>",
+            "12/09/2026, 06:13 - : Good evening",
+            "second line of my message",
+            "12/09/2026, 06:20 - Sam Doe pinned a message.",
+            "12/09/2026, 06:21 - Sam Doe: Sorry, tomorrow <This message was edited>",
+            "12/09/2026, 06:22 - Sam Doe: <Video note omitted>",
+        ]
+    )
+    events = WhatsAppParser().parse(raw, participant_id="p1", self_name="", context=ContextType.WORK)
+    assert [(e.sender_name, e.sender_role, e.text) for e in events] == [
+        ("Sam Doe", "other", "hi good evening"),
+        ("You", "self", "Good evening\nsecond line of my message"),
+        ("Sam Doe", "other", "Sorry, tomorrow"),
+    ]

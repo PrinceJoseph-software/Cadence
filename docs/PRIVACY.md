@@ -5,8 +5,8 @@ describes what the software does with that data so deployers can document it for
 
 | Surface | Where messages are processed | Stored? |
 |---|---|---|
-| Web workbench (paste / import / presets) | In the user's browser (`runBehaviorEngine` runs client-side) | No. Only the UI language and complexity mode are kept in `localStorage`. |
-| `POST /api/v1/analyze`, `/api/v1/recommend` | On the server, in memory, for the duration of the request | No. Bodies are not logged; errors are logged without message content. |
+| Web workbench (paste / import / presets) | In the user's browser (`runBehaviorEngine` runs client-side) | No. `localStorage` keeps only the interface language, the Simple/Advanced choice and whether the tour was seen. The installed app's service worker caches the app's own files, never conversations. |
+| `POST /api/v1/analyze`, `/recommend`, `/group`, `/import` | On the server, in memory, for the duration of the request | No. Bodies are not logged; errors are logged without message content. |
 | Python reference service (`python/behavior-engine`) | On the deployer's server | **Yes**, in the configured database (plain text). `DELETE /participants/{id}` erases a person's data. |
 
 Recommendations for deployers:

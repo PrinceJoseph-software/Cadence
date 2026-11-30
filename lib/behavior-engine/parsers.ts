@@ -4,7 +4,24 @@ import type { ContextType, MessageEvent } from './types';
 // and Android: 11/14/26, 09:42 - Name: Message
 // (optionally preceded by the U+200E mark some exports add, and with U+202F before AM/PM)
 const WHATSAPP_LINE_REGEX =
-  /^‎?(?:\[?(\d{1,4}[/.-]\d{1,2}[/.-]\d{2,4}),?\s+(\d{1,2}[:.]\d{2}(?:[:.]\d{2})?(?:\s?[APap]\.?\s?[Mm]\.?)?)\]?(?:\s*-\s*|\s+))([^:]+?):\s(.*)$/;
+  /^‎?(?:\[?(\d{1,4}[/.-]\d{1,2}[/.-]\d{2,4}),?\s+(\d{1,2}[:.]\d{2}(?:[:.]\d{2})?(?:\s?[APap]\.?\s?[Mm]\.?)?)\]?(?:\s*-\s*|\s+))([^:]*?):\s?(.*)$/;
+
+// Any line that starts a new entry (date, time, separator), including system lines with no sender,
+// such as "12/09/2026, 00:15 - The message timer was updated." or "Ella pinned a message.".
+const WHATSAPP_ENTRY_START =
+  /^‎?\[?\d{1,4}[/.-]\d{1,2}[/.-]\d{2,4},?\s+\d{1,2}[:.]\d{2}(?:[:.]\d{2})?(?:\s?[APap]\.?\s?[Mm]\.?)?\]?(?:\s*-\s|\s)/;
+
+/**
+ * WhatsApp writes your own messages with an empty name when your profile has none
+ * ("06:13 - : Good evening"); those are yours.
+ */
+export const WHATSAPP_UNNAMED_SENDER = 'You';
+
+/** Markers WhatsApp adds inside message text. */
+const INLINE_MARKERS = /\s*<(?:This message was edited|Este mensaje fue editado|Ce message a été modifié|Diese Nachricht wurde bearbeitet)>\s*/gi;
+
+/** A whole message that is only a placeholder, e.g. "<Media omitted>", "<Video note omitted>". */
+const PLACEHOLDER_ONLY = /^<[^<>]{1,40}omitted>$|^(null|This message was deleted|You deleted this message)$/i;
 
 const SYSTEM_PHRASES = [
   'messages and calls are end-to-end encrypted',
@@ -107,9 +124,9 @@ export function detectParticipantsFromWhatsApp(rawText: string): string[] {
   for (const line of lines) {
     const match = line.match(WHATSAPP_LINE_REGEX);
     if (match) {
-      const sender = match[3].trim();
+      const sender = match[3].trim() || WHATSAPP_UNNAMED_SENDER;
       const body = match[4].trim().toLowerCase();
-      if (!SYSTEM_PHRASES.some((s) => body.includes(s))) {
+      if (body && !PLACEHOLDER_ONLY.test(body) && !SYSTEM_PHRASES.some((s) => body.includes(s))) {
         names.set(sender, (names.get(sender) ?? 0) + 1);
       }
     }
@@ -141,13 +158,17 @@ export function parseWhatsAppExport(
     const match = line.match(WHATSAPP_LINE_REGEX);
     if (match) {
       const [, datePart, timePart, rawSender, body] = match;
-      const cleanBody = body.trim();
-      if (SYSTEM_PHRASES.some((s) => cleanBody.toLowerCase().includes(s))) {
+      const cleanBody = body.replace(INLINE_MARKERS, ' ').trim();
+      if (
+        !cleanBody ||
+        PLACEHOLDER_ONLY.test(cleanBody) ||
+        SYSTEM_PHRASES.some((s) => cleanBody.toLowerCase().includes(s))
+      ) {
         lastWasSystem = true;
         continue;
       }
       lastWasSystem = false;
-      const senderName = rawSender.trim();
+      const senderName = rawSender.trim() || WHATSAPP_UNNAMED_SENDER;
       const isSelf = senderName.toLowerCase() === normalizedSelf;
       if (normalizedOther && !isSelf && senderName.toLowerCase() !== normalizedOther) {
         lastWasSystem = true; // also swallow this message's continuation lines
@@ -165,9 +186,13 @@ export function parseWhatsAppExport(
         text: cleanBody,
         context,
       });
+    } else if (WHATSAPP_ENTRY_START.test(line)) {
+      // A timestamped line without "Name: " is a system notice; it must not join the previous message.
+      lastWasSystem = true;
     } else if (events.length > 0 && !lastWasSystem && line.trim().length > 0) {
       // Multi-line message continuation
-      events[events.length - 1].text += `\n${line.trim()}`;
+      const extra = line.replace(INLINE_MARKERS, ' ').trim();
+      if (extra) events[events.length - 1].text += `\n${extra}`;
     }
   }
 

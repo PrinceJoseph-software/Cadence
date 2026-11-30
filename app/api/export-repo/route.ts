@@ -4,7 +4,7 @@ import { buildZipArchive } from '@/lib/zip';
 
 export async function GET() {
   const entries = PYTHON_REPO_FILES.map((file) => ({
-    path: `behavior-engine/${file.path}`,
+    path: `cadence-python/${file.path}`,
     content: file.content,
   }));
 
@@ -15,7 +15,7 @@ export async function GET() {
     status: 200,
     headers: {
       'Content-Type': 'application/zip',
-      'Content-Disposition': 'attachment; filename="behavior-engine.zip"',
+      'Content-Disposition': 'attachment; filename="cadence-python.zip"',
       'Cache-Control': 'no-store',
     },
   });

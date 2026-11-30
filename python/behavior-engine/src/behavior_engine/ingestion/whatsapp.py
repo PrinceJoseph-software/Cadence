@@ -16,7 +16,25 @@ DateOrder = Literal["DMY", "MDY", "YMD"]
 _WA_LINE_RE = re.compile(
     r"^‎?(?:\[?(\d{1,4}[/.\-]\d{1,2}[/.\-]\d{2,4}),?\s+"
     r"(\d{1,2}[:.]\d{2}(?:[:.]\d{2})?(?:\s?[APap]\.?\s?[Mm]\.?)?)\]?(?:\s*-\s*|\s+))"
-    r"([^:]+?):\s(.*)$"
+    r"([^:]*?):\s?(.*)$"
+)
+
+# Any line that starts a new entry, including system notices with no sender
+# ("12/09/2026, 00:15 - The message timer was updated.", "Sam pinned a message.").
+_WA_ENTRY_START_RE = re.compile(
+    r"^‎?\[?\d{1,4}[/.\-]\d{1,2}[/.\-]\d{2,4},?\s+\d{1,2}[:.]\d{2}(?:[:.]\d{2})?"
+    r"(?:\s?[APap]\.?\s?[Mm]\.?)?\]?(?:\s*-\s|\s)"
+)
+
+# WhatsApp writes the exporter's own messages with an empty name when their profile has none.
+UNNAMED_SENDER = "You"
+
+_INLINE_MARKERS_RE = re.compile(
+    r"\s*<(?:This message was edited|Este mensaje fue editado|Ce message a été modifié|Diese Nachricht wurde bearbeitet)>\s*",
+    re.IGNORECASE,
+)
+_PLACEHOLDER_ONLY_RE = re.compile(
+    r"^<[^<>]{1,40}omitted>$|^(null|This message was deleted|You deleted this message)$", re.IGNORECASE
 )
 _TIME_RE = re.compile(r"^(\d{1,2})[:.](\d{2})(?:[:.](\d{2}))?\s*([APap])?\.?\s?[Mm]?\.?$")
 
@@ -114,26 +132,36 @@ class WhatsAppParser(BaseChatParser):
             match = _WA_LINE_RE.match(line)
             if match:
                 date_part, time_part, sender_raw, body = match.groups()
-                body_clean = body.strip()
-                if any(s in body_clean.lower() for s in _SYSTEM_SNIPPETS):
+                body_clean = _INLINE_MARKERS_RE.sub(" ", body).strip()
+                if (
+                    not body_clean
+                    or _PLACEHOLDER_ONLY_RE.match(body_clean)
+                    or any(s in body_clean.lower() for s in _SYSTEM_SNIPPETS)
+                ):
                     last_was_system = True
                     continue
                 last_was_system = False
-                sender_name = sender_raw.strip()
+                unnamed = not sender_raw.strip()
+                sender_name = sender_raw.strip() or UNNAMED_SENDER
                 ts = parse_datetime(date_part, time_part, order) or last_ts or datetime(1970, 1, 1, tzinfo=timezone.utc)
                 last_ts = ts
                 events.append(
                     MessageEvent(
                         id=f"wa_{len(events) + 1}",
                         participant_id=participant_id,
-                        sender_role="self" if sender_name.lower() == self_norm else "other",
+                        sender_role="self" if unnamed or sender_name.lower() == self_norm else "other",
                         sender_name=sender_name,
                         timestamp=ts,
-                        text=body_clean or "(empty)",
+                        text=body_clean,
                         context=context,
                     )
                 )
+            elif _WA_ENTRY_START_RE.match(line):
+                # A timestamped line without "Name: " is a system notice, not part of the previous message.
+                last_was_system = True
             elif events and not last_was_system and line.strip():
-                prev = events[-1]
-                events[-1] = prev.model_copy(update={"text": f"{prev.text}\n{line.strip()}"})
+                extra = _INLINE_MARKERS_RE.sub(" ", line).strip()
+                if extra:
+                    prev = events[-1]
+                    events[-1] = prev.model_copy(update={"text": f"{prev.text}\n{extra}"})
         return events

@@ -59,7 +59,7 @@ export interface FullLocalePack {
     emptyTelemetryTitle: string;
     emptyTelemetryBody: string;
     currentArchetype: string;
-    cosineConf: string;
+    archetypeConf: string;
     behavioralDrift: string;
     moodAnomaly: string;
     elevatedBaseline: string;
@@ -194,7 +194,7 @@ export const FULL_LOCALE_PACK: Record<LanguageCode, FullLocalePack> = {
       emptyTelemetryTitle: 'No Telemetry in Active Context',
       emptyTelemetryBody: 'Ingest a participant message or import a chat log to initialize the 5D state vector and Markov policy.',
       currentArchetype: 'Current Archetype',
-      cosineConf: 'Cosine conf',
+      archetypeConf: 'Confidence',
       behavioralDrift: 'Behavioral Drift ‖dS/dt‖',
       moodAnomaly: 'Mood Anomaly ‖Δ‖',
       elevatedBaseline: 'Elevated vs. baseline',
@@ -327,7 +327,7 @@ export const FULL_LOCALE_PACK: Record<LanguageCode, FullLocalePack> = {
       emptyTelemetryTitle: 'Sin Telemetría en el Contexto Activo',
       emptyTelemetryBody: 'Ingresa un mensaje del participante o importa un chat para inicializar el vector 5D y Markov.',
       currentArchetype: 'Arquetipo Actual',
-      cosineConf: 'Conf. coseno',
+      archetypeConf: 'Confianza',
       behavioralDrift: 'Deriva Conductual ‖dS/dt‖',
       moodAnomaly: 'Anomalía de Tono ‖Δ‖',
       elevatedBaseline: 'Elevada vs. línea base',
@@ -460,7 +460,7 @@ export const FULL_LOCALE_PACK: Record<LanguageCode, FullLocalePack> = {
       emptyTelemetryTitle: 'Aucune Télémétrie dans ce Contexte',
       emptyTelemetryBody: 'Ajoutez un message ou importez un journal pour initialiser le vecteur 5D et Markov.',
       currentArchetype: 'Archétype Actuel',
-      cosineConf: 'Conf. cosinus',
+      archetypeConf: 'Confiance',
       behavioralDrift: 'Dérive ‖dS/dt‖',
       moodAnomaly: 'Anomalie ‖Δ‖',
       elevatedBaseline: 'Élevée vs référence',
@@ -593,7 +593,7 @@ export const FULL_LOCALE_PACK: Record<LanguageCode, FullLocalePack> = {
       emptyTelemetryTitle: 'Keine Telemetrie im aktiven Kontext',
       emptyTelemetryBody: 'Nachricht eingeben oder Chat importieren, um 5D-Vektor und Markov-Modell zu starten.',
       currentArchetype: 'Aktueller Archetyp',
-      cosineConf: 'Kosinus-Konf.',
+      archetypeConf: 'Konfidenz',
       behavioralDrift: 'Verhaltensdrift ‖dS/dt‖',
       moodAnomaly: 'Stimmungsanomalie ‖Δ‖',
       elevatedBaseline: 'Erhöht vs. Basislinie',
@@ -726,7 +726,7 @@ export const FULL_LOCALE_PACK: Record<LanguageCode, FullLocalePack> = {
       emptyTelemetryTitle: 'Sem Telemetria no Contexto Ativo',
       emptyTelemetryBody: 'Insira uma mensagem ou importe um histórico para iniciar o vetor 5D e Markov.',
       currentArchetype: 'Arquétipo Atual',
-      cosineConf: 'Conf. cosseno',
+      archetypeConf: 'Confiança',
       behavioralDrift: 'Deriva Comportamental ‖dS/dt‖',
       moodAnomaly: 'Anomalia de Humor ‖Δ‖',
       elevatedBaseline: 'Elevada vs. linha de base',
@@ -859,7 +859,7 @@ export const FULL_LOCALE_PACK: Record<LanguageCode, FullLocalePack> = {
       emptyTelemetryTitle: 'Nessuna Telemetria nel Contesto Attivo',
       emptyTelemetryBody: 'Inserisci un messaggio o importa una chat per avviare il vettore 5D e Markov.',
       currentArchetype: 'Archetipo Attuale',
-      cosineConf: 'Conf. coseno',
+      archetypeConf: 'Confidenza',
       behavioralDrift: 'Deriva Comportamentale ‖dS/dt‖',
       moodAnomaly: 'Anomalia Umore ‖Δ‖',
       elevatedBaseline: 'Elevata vs. baseline',
@@ -992,7 +992,7 @@ export const FULL_LOCALE_PACK: Record<LanguageCode, FullLocalePack> = {
       emptyTelemetryTitle: '選択中のコンテキストにデータがありません',
       emptyTelemetryBody: '相手のメッセージを追加するかログを取り込んで、5次元状態とマルコフ方針を初期化してください。',
       currentArchetype: '現在の状態タイプ',
-      cosineConf: 'コサイン信頼度',
+      archetypeConf: '信頼度',
       behavioralDrift: '変化速度 ‖dS/dt‖',
       moodAnomaly: '普段との乖離 ‖Δ‖',
       elevatedBaseline: '通常帯域から上昇',
@@ -1125,7 +1125,7 @@ export const FULL_LOCALE_PACK: Record<LanguageCode, FullLocalePack> = {
       emptyTelemetryTitle: '当前上下文暂无遥测数据',
       emptyTelemetryBody: '输入对方消息或导入聊天记录，以初始化五维状态向量和马尔可夫策略。',
       currentArchetype: '当前状态原型',
-      cosineConf: '余弦置信度',
+      archetypeConf: '置信度',
       behavioralDrift: '行为漂移 ‖dS/dt‖',
       moodAnomaly: '情绪偏离度 ‖Δ‖',
       elevatedBaseline: '高于平时基线',
@@ -1258,7 +1258,7 @@ export const FULL_LOCALE_PACK: Record<LanguageCode, FullLocalePack> = {
       emptyTelemetryTitle: '활성 컨텍스트에 텔레메트리 없음',
       emptyTelemetryBody: '상대 메시지를 입력하거나 대화 로그를 가져와 5차원 상태와 마르코프 정책을 초기화하세요.',
       currentArchetype: '현재 상태 유형',
-      cosineConf: '코사인 신뢰도',
+      archetypeConf: '신뢰도',
       behavioralDrift: '행동 변화율 ‖dS/dt‖',
       moodAnomaly: '기분 이상치 ‖Δ‖',
       elevatedBaseline: '기준선 대비 상승',
@@ -1391,7 +1391,7 @@ export const FULL_LOCALE_PACK: Record<LanguageCode, FullLocalePack> = {
       emptyTelemetryTitle: 'لا توجد بيانات في السياق النشط',
       emptyTelemetryBody: 'أدخل رسالة من المشارك أو استورد سجلاً لتهيئة متجه الحالة الخماسي ونموذج ماركوف.',
       currentArchetype: 'النمط الحالي',
-      cosineConf: 'ثقة التطابق',
+      archetypeConf: 'الثقة',
       behavioralDrift: 'الانحراف السلوكي ‖dS/dt‖',
       moodAnomaly: 'شذوذ النبرة ‖Δ‖',
       elevatedBaseline: 'مرتفع عن المعتاد',

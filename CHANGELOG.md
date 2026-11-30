@@ -2,6 +2,27 @@
 
 All notable changes to Cadence. Dates are in UTC.
 
+## 0.3.1 — 2026-11-30
+
+### Fixed
+- WhatsApp exports from Android were not recognised when your own messages had no name, or when one
+  long message spanned many lines. Unnamed messages are now read as yours, and system notices
+  ("The message timer was updated", "… pinned a message") no longer merge into the previous message.
+  Markers such as "<This message was edited>" and "<Video note omitted>" are removed. Same fix in
+  the Python version.
+- Advanced view: the recommendation header no longer squeezes the title or overflows its card, and
+  the radar table keeps its numbers apart.
+- The state confidence label no longer says "cosine" (the classifier uses distance).
+
+### Changed
+- The logo design sheet is no longer on the landing page.
+- The Python download is now `cadence-python.zip` and includes the licence.
+- README rewritten from the creator's point of view, with a link to the live site.
+- Third-party notices: full VADER licence, fonts and bundled libraries.
+
+### Added
+- Google Search Console verification file.
+
 ## 0.3.0 — 2026-11-29
 
 ### Added

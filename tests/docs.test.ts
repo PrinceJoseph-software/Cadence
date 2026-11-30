@@ -9,4 +9,9 @@ describe('documentation', () => {
   it('the Python package ships the same maths specification as the main docs', () => {
     expect(read('python/behavior-engine/docs/MATH_SPEC.md')).toBe(read('docs/MATH_SPEC.md'));
   });
+
+  it('the Python package carries the same licence and notice as the repository', () => {
+    expect(read('python/behavior-engine/LICENSE')).toBe(read('LICENSE'));
+    expect(read('python/behavior-engine/NOTICE')).toBe(read('NOTICE'));
+  });
 });

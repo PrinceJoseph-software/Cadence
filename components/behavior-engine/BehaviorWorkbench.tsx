@@ -921,7 +921,7 @@ function BehaviorWorkbenchInner() {
                         {t.archetypes[latest.archetype].label}
                       </div>
                       <div className="text-xs font-mono tabular-nums text-slate-600 mt-1">
-                        {full.workbench.cosineConf}: {(latest.archetypeConfidence * 100).toFixed(0)}%
+                        {full.workbench.archetypeConf}: {(latest.archetypeConfidence * 100).toFixed(0)}%
                       </div>
                     </div>
 

@@ -165,3 +165,42 @@ describe('universal import', () => {
     expect(() => importConversation('just some prose without structure')).toThrow(/Cadence Conversation Format/);
   });
 });
+
+describe('WhatsApp Android export with an unnamed sender and system lines', () => {
+  // Fictional, modelled on a real Android export: your own side has an empty name, system notices have
+  // no "Name:" part, and one long message spans many lines.
+  const lines = [
+    '12/09/2026, 00:15 - Messages and calls are end-to-end encrypted. Only people in this chat can read, listen to, or share them. *Learn more*',
+    '12/09/2026, 00:15 - The message timer was updated. New messages will disappear from this chat 90 days after they\'re sent, except when kept. Change timer',
+    '12/09/2026, 00:15 - Sam Doe: hi good evening',
+    '12/09/2026, 00:16 - Sam Doe: <Media omitted>',
+    '12/09/2026, 06:13 - : Good evening',
+    '12/09/2026, 06:14 - : Here is the plan:',
+    ...Array.from({ length: 120 }, (_, i) => `step ${i + 1} of the plan`),
+    '12/09/2026, 06:20 - Sam Doe pinned a message.',
+    '12/09/2026, 06:21 - Sam Doe: Sorry, I will do it tomorrow <This message was edited>',
+    '12/09/2026, 06:22 - Sam Doe: <Video note omitted>',
+    '12/09/2026, 06:23 - : Okay, thanks.',
+  ];
+  const text = lines.join('\n');
+
+  it('is detected as WhatsApp even though one message is very long', () => {
+    expect(detectFormat(text)?.importer.id).toBe('whatsapp');
+  });
+
+  it('treats unnamed messages as yours and drops system lines and placeholders', () => {
+    const conv = importConversation(text);
+    expect(conv.participants).toEqual(expect.arrayContaining(['You', 'Sam Doe']));
+    expect(conv.selfHint).toBe('You');
+    expect(conv.messages.map((m) => [m.sender, m.text.split('\n')[0]])).toEqual([
+      ['Sam Doe', 'hi good evening'],
+      ['You', 'Good evening'],
+      ['You', 'Here is the plan:'],
+      ['Sam Doe', 'Sorry, I will do it tomorrow'],
+      ['You', 'Okay, thanks.'],
+    ]);
+    expect(conv.messages[2].text.split('\n')).toHaveLength(121);
+    const { events } = toEvents(conv, { context: 'work' });
+    expect(events.filter((e) => e.sender === 'self')).toHaveLength(3);
+  });
+});

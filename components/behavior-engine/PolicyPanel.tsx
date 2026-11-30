@@ -40,29 +40,27 @@ export function PolicyPanel({
 
   return (
     <div className="flex flex-col h-full">
-      <div className="flex items-start justify-between gap-4 pb-4 border-b border-[#E4E7EC]">
-        <div>
-          <div className="text-xs text-slate-600">
-            {full.policy.optimalActionHeader} · {t.toolbar.goalTechnical}: {t.goals[recommendation.goal].technical}
-            {customPolicyActive && (
-              <span className="text-blue-700 font-medium"> · {t.plain.customEquationActive}</span>
-            )}
-          </div>
-          <h2 className="font-display text-lg font-bold tracking-[-0.015em] text-slate-950 mt-0.5">
+      <div className="pb-4 border-b border-[#E4E7EC]">
+        <div className="text-xs text-slate-600">
+          {full.policy.optimalActionHeader} · {t.toolbar.goalTechnical}: {t.goals[recommendation.goal].technical}
+          {customPolicyActive && <span className="text-blue-700 font-medium"> · {t.plain.customEquationActive}</span>}
+        </div>
+        <div className="mt-1 flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1">
+          <h2 className="min-w-0 font-display text-lg font-bold tracking-[-0.015em] text-slate-950">
             {recommendation.topActionLabel}
           </h2>
-        </div>
-        <div dir="ltr" className="text-right font-mono tabular-nums shrink-0">
-          <div className="text-sm font-semibold text-blue-700">
+          <div dir="ltr" className="font-mono tabular-nums text-sm font-semibold text-blue-700">
             Q = {recommendation.expectedUtility >= 0 ? '+' : ''}
             {recommendation.expectedUtility.toFixed(3)}
           </div>
-          <div className="text-xs text-slate-600">
+        </div>
+        <div className="mt-1 flex flex-wrap gap-x-3 gap-y-0.5 text-xs text-slate-600">
+          <span dir="ltr" className="font-mono tabular-nums">
             Δ = +{recommendation.preferenceMargin.toFixed(3)} · softmax {(recommendation.confidence * 100).toFixed(0)}%
-          </div>
-          <div className="text-xs text-slate-600">
+          </span>
+          <span>
             {trust.evidenceLabel}: {formatEvidence(trust, recommendation.empiricalShare)}
-          </div>
+          </span>
         </div>
       </div>
 

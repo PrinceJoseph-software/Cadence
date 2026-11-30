@@ -3,7 +3,6 @@
 import React, { useMemo, useState } from 'react';
 import Link from 'next/link';
 import { ArrowRight, Check, Copy, Globe } from 'lucide-react';
-import { BrandIdentityShowcase } from '@/components/brand/BrandIdentityShowcase';
 import { CadenceLogo } from '@/components/brand/CadenceLogo';
 import { useLanguage } from '@/components/behavior-engine/LanguageContext';
 import { LANGUAGE_OPTIONS } from '@/lib/behavior-engine/i18n-core';
@@ -556,11 +555,6 @@ export function LandingPage() {
               </div>
             </div>
           </div>
-        </section>
-
-        {/* Logo */}
-        <section className="max-w-7xl mx-auto px-6 lg:px-10 pb-16">
-          <BrandIdentityShowcase />
         </section>
 
         <PrivacyAndNoteSection />

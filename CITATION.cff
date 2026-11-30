@@ -5,8 +5,9 @@ type: software
 authors:
   - name: "PrinceJoseph-software"
 repository-code: "https://github.com/PrinceJoseph-software/Cadence"
+url: "https://cadence-sand-five.vercel.app"
 license: Apache-2.0
-version: "0.3.0"
+version: "0.3.1"
 date-released: "2026-11-29"
 keywords:
   - conversation analysis

@@ -63,11 +63,11 @@ export function RepoExplorerView() {
 
         <a
           href="/api/export-repo"
-          download="behavior-engine.zip"
+          download="cadence-python.zip"
           className="inline-flex items-center gap-2 px-4 py-2 text-xs font-medium text-white bg-slate-950 hover:bg-slate-800 rounded-lg transition-colors whitespace-nowrap shrink-0"
         >
           <Download className="w-4 h-4" />
-          Download behavior-engine.zip
+          Download cadence-python.zip
         </a>
       </div>
 

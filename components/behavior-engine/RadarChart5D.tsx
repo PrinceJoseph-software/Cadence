@@ -80,11 +80,11 @@ export function RadarChart5D({
         </button>
       </div>
 
-      <div className="grid grid-cols-1 xl:grid-cols-12 gap-4 pt-4 items-center flex-1">
-        <div className="xl:col-span-7 flex justify-center">
+      <div className="grid grid-cols-1 min-[1800px]:grid-cols-12 gap-4 pt-4 items-center flex-1">
+        <div className="min-[1800px]:col-span-7 flex justify-center">
           <svg
-            viewBox="0 0 320 304"
-            className="w-full max-w-[320px] h-auto select-none"
+            viewBox="-140 0 600 304"
+            className="w-full max-w-[480px] h-auto select-none"
             role="img"
             aria-label="5-dimensional behavioral state vector radar chart"
           >
@@ -126,7 +126,8 @@ export function RadarChart5D({
                   <text
                     x={labelPos.x}
                     y={labelPos.y}
-                    textAnchor="middle"
+                    // Side labels grow away from the chart so long names are never clipped.
+                    textAnchor={labelPos.x > cx + 5 ? 'start' : labelPos.x < cx - 5 ? 'end' : 'middle'}
                     dominantBaseline="middle"
                     className={`text-[11px] font-mono ${
                       isActive ? 'fill-blue-700 font-semibold' : 'fill-slate-600'
@@ -214,7 +215,7 @@ export function RadarChart5D({
         </div>
 
         {/* Tabular coordinate comparison table */}
-        <div className="xl:col-span-5">
+        <div className="min-[1800px]:col-span-5">
           <div className="flex items-center gap-4 text-[11px] text-slate-600 pb-2.5 border-b border-slate-200">
             <span className="inline-flex items-center gap-1.5">
               <span className="w-3 h-0.5 bg-blue-600 inline-block" />
@@ -236,9 +237,9 @@ export function RadarChart5D({
             <thead>
               <tr className="text-slate-500 font-mono text-[11px] border-b border-slate-100">
                 <th className="py-1.5 text-left font-medium">Axis</th>
-                <th className="py-1.5 text-right font-medium">Short</th>
-                <th className="py-1.5 text-right font-medium">Base</th>
-                <th className="py-1.5 text-right font-medium">dS/dt</th>
+                <th className="py-1.5 ps-3 text-right font-medium">Short</th>
+                <th className="py-1.5 ps-3 text-right font-medium">Base</th>
+                <th className="py-1.5 ps-3 text-right font-medium">dS/dt</th>
               </tr>
             </thead>
             <tbody className="divide-y divide-slate-100 font-mono tabular-nums">
@@ -261,7 +262,7 @@ export function RadarChart5D({
                       {ax.label}
                     </td>
                     <td
-                      className={`py-2 text-right font-medium ${
+                      className={`py-2 ps-3 text-right font-medium whitespace-nowrap ${
                         s >= 0.15
                           ? 'text-emerald-700'
                           : s <= -0.15
@@ -272,12 +273,12 @@ export function RadarChart5D({
                       {s >= 0 ? '+' : ''}
                       {s.toFixed(2)}
                     </td>
-                    <td className="py-2 text-right text-slate-600">
+                    <td className="py-2 ps-3 text-right text-slate-600 whitespace-nowrap">
                       {b >= 0 ? '+' : ''}
                       {b.toFixed(2)}
                     </td>
                     <td
-                      className={`py-2 text-right ${
+                      className={`py-2 ps-3 text-right whitespace-nowrap ${
                         d > 0.05
                           ? 'text-emerald-600'
                           : d < -0.05

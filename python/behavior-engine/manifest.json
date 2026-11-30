@@ -1,8 +1,18 @@
 [
   {
+    "path": "NOTICE",
+    "language": "text",
+    "summary": "Copyright notice."
+  },
+  {
+    "path": "LICENSE",
+    "language": "text",
+    "summary": "Apache License 2.0."
+  },
+  {
     "path": ".env.example",
     "language": "text",
-    "summary": "Environment configuration for database, decay hyperparameters, and optional LLM classifier hook."
+    "summary": "Example settings: database URL, smoothing parameters and optional API keys."
   },
   {
     "path": ".gitignore",
@@ -77,17 +87,17 @@
   {
     "path": "src/behavior_engine/ingestion/base.py",
     "language": "python",
-    "summary": "Abstract parser interface for multi-platform conversational telemetry."
+    "summary": "Abstract parser interface shared by the chat importers."
   },
   {
     "path": "src/behavior_engine/ingestion/whatsapp.py",
     "language": "python",
-    "summary": "WhatsApp .txt export parser handling iOS/Android timestamps, multi-line continuations, and system lines."
+    "summary": "WhatsApp .txt export parser: iOS and Android timestamps, unnamed senders, multi-line messages and system lines."
   },
   {
     "path": "src/behavior_engine/ingestion/json_chat.py",
     "language": "python",
-    "summary": "Generic JSON / Telegram / Discord chat export parser."
+    "summary": "Generic JSON chat export parser (an array of {sender, text, timestamp})."
   },
   {
     "path": "src/behavior_engine/ingestion/live_stream.py",
@@ -127,7 +137,7 @@
   {
     "path": "src/behavior_engine/extractors/semantic.py",
     "language": "python",
-    "summary": "Deterministic lexicon + negation-scope + optional LLM plugin hook for valence, arousal, directness, and trust."
+    "summary": "Lexicon scoring with negation and intensifiers, fused with the learned emotion evidence; optional override hook for valence and arousal."
   },
   {
     "path": "src/behavior_engine/engine/__init__.py",
@@ -207,6 +217,6 @@
   {
     "path": "tests/test_ingestion.py",
     "language": "python",
-    "summary": "Unit tests verifying WhatsApp multi-line parsing and JSON chat ingestion."
+    "summary": "WhatsApp parsing (multi-line messages, date orders, Android unnamed senders, system lines) and JSON chat ingestion."
   }
 ]

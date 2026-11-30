@@ -8,7 +8,7 @@
  * Signal & other timestamped text logs, generic CSV/TSV, plain "Name: message" text, and the open
  * Cadence Conversation Format (.cadence.json).
  */
-import { detectParticipantsFromWhatsApp, parseWhatsAppExport } from '../parsers';
+import { WHATSAPP_UNNAMED_SENDER, detectParticipantsFromWhatsApp, parseWhatsAppExport } from '../parsers';
 import type { Importer, RawConversation, RawMessage } from './types';
 
 // ------------------------------------------------------------------------------------------------
@@ -127,17 +127,25 @@ export const whatsapp: Importer = {
   label: 'WhatsApp (.txt export)',
   extensions: ['.txt'],
   detect(text) {
-    const lines = nonEmptyLines(text).slice(0, 200);
+    const lines = nonEmptyLines(text).slice(0, 2000);
     if (!lines.length) return 0;
-    const hits = lines.filter((l) => WHATSAPP_LINE.test(l) && /(\s-\s|\]\s)[^:]{1,80}:\s/.test(l)).length;
-    return hits / lines.length > 0.3 ? 0.9 : 0;
+    // Compare against lines that start an entry (date, comma, time), not all lines: one long
+    // multi-line message would otherwise hide a genuine export.
+    const entries = lines.filter((l) => WHATSAPP_LINE.test(l));
+    const hits = entries.filter((l) => /(\s-\s|\]\s)[^:]{0,80}:(\s|$)/.test(l)).length;
+    return hits >= 1 && hits / entries.length >= 0.5 && entries.length / lines.length >= 0.02 ? 0.9 : 0;
   },
   parse(text, options) {
     const events = parseWhatsAppExport(text, '\u0000', 'casual', { dateOrder: options?.dateOrder ?? 'auto' });
+    const participants = detectParticipantsFromWhatsApp(text);
     return finish(
       'whatsapp',
       events.map((e) => ({ sender: e.senderName, timestamp: e.timestamp, text: e.text })),
-      { participants: detectParticipantsFromWhatsApp(text) }
+      {
+        participants,
+        // Unnamed messages are the exporter's own.
+        ...(participants.includes(WHATSAPP_UNNAMED_SENDER) ? { selfHint: WHATSAPP_UNNAMED_SENDER } : {}),
+      }
     );
   },
 };

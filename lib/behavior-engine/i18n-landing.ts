@@ -141,24 +141,6 @@ export interface LandingLocalePack {
     activeUtilityTerm: string;
     scenarios: LocalizedPreviewScenario[];
   };
-  brand: {
-    lightTab: string;
-    darkTab: string;
-    badgeTab: string;
-    showGrid: string;
-    hideGrid: string;
-    specLine: string;
-    copySvg: string;
-    copiedSvg: string;
-    downloadSvg: string;
-    eyebrow: string;
-    title: string;
-    body: string;
-    row1: string;
-    row2: string;
-    row3: string;
-    row3Val: string;
-  };
 }
 
 const EN_LANDING: LandingLocalePack = {
@@ -384,24 +366,7 @@ const EN_LANDING: LandingLocalePack = {
       },
     ],
   },
-  brand: {
-    lightTab: 'Light Lockup',
-    darkTab: 'Dark Lockup',
-    badgeTab: 'App Icon',
-    showGrid: 'Show Grid',
-    hideGrid: 'Hide Grid',
-    specLine: '36×36 Grid · 1.55px Channel · Plus Jakarta Sans -0.035em',
-    copySvg: 'Copy SVG',
-    copiedSvg: 'SVG Copied',
-    downloadSvg: 'Download SVG',
-    eyebrow: 'Brand Identity',
-    title: 'Harmonic Phase Monogram',
-    body: 'The Cadence mark distills conversational turn-taking into an open geometric "C" built from two counter-sweeping phase arcs and an aligned equilibrium beat—staying legible from a 16px browser tab to large format.',
-    row1: 'Outer Call Arc',
-    row2: 'Inner Response Arc',
-    row3: 'Equilibrium Node',
-    row3Val: 'x 29.08 aligned · 1.55px clearance',
-  },
+
 };
 
 function mergeLanding(
@@ -416,7 +381,6 @@ function mergeLanding(
     closing?: Partial<LandingLocalePack['closing']>;
     footer?: Partial<LandingLocalePack['footer']>;
     preview?: Partial<LandingLocalePack['preview']>;
-    brand?: Partial<LandingLocalePack['brand']>;
   }
 ): LandingLocalePack {
   return {
@@ -429,7 +393,6 @@ function mergeLanding(
     closing: { ...base.closing, ...(patch.closing ?? {}) },
     footer: { ...base.footer, ...(patch.footer ?? {}) },
     preview: { ...base.preview, ...(patch.preview ?? {}) },
-    brand: { ...base.brand, ...(patch.brand ?? {}) },
   };
 }
 
@@ -524,7 +487,6 @@ export const LANDING_I18N: Record<LanguageCode, LandingLocalePack> = {
         },
       ],
     },
-    brand: { lightTab: 'Claro', darkTab: 'Oscuro', badgeTab: 'Icono App', showGrid: 'Mostrar Cuadrícula', hideGrid: 'Ocultar Cuadrícula', copySvg: 'Copiar SVG', copiedSvg: 'SVG Copiado', downloadSvg: 'Descargar SVG', eyebrow: 'Identidad de Marca', title: 'Monograma de Fase Armónica', body: 'El símbolo de Cadence condensa los turnos conversacionales en una "C" geométrica formada por dos arcos opuestos y un nodo de equilibrio alineado.' },
   }),
   fr: mergeLanding(EN_LANDING, {
     nav: { whyCadence: 'Pourquoi Cadence', useCases: 'Cas d’Usage', howItWorks: 'Fonctionnement', apiSandbox: 'API & Sandbox', openWorkbench: 'Ouvrir Workbench' },
@@ -571,7 +533,6 @@ export const LANDING_I18N: Record<LanguageCode, LandingLocalePack> = {
         },
       ],
     },
-    brand: { lightTab: 'Clair', darkTab: 'Sombre', badgeTab: 'Icône App', showGrid: 'Afficher Grille', hideGrid: 'Masquer Grille', copySvg: 'Copier SVG', copiedSvg: 'SVG Copié', downloadSvg: 'Télécharger SVG', eyebrow: 'Identité Visuelle', title: 'Monogramme de Phase Harmonique' },
   }),
   de: mergeLanding(EN_LANDING, {
     nav: { whyCadence: 'Warum Cadence', useCases: 'Anwendungsfälle', howItWorks: 'Funktionsweise', apiSandbox: 'API & Sandbox', openWorkbench: 'Workbench Öffnen' },
@@ -613,7 +574,6 @@ export const LANDING_I18N: Record<LanguageCode, LandingLocalePack> = {
         },
       ],
     },
-    brand: { lightTab: 'Hell', darkTab: 'Dunkel', badgeTab: 'App-Icon', showGrid: 'Raster zeigen', hideGrid: 'Raster ausblenden', copySvg: 'SVG kopieren', copiedSvg: 'Kopiert', downloadSvg: 'SVG laden' },
   }),
   pt: mergeLanding(EN_LANDING, {
     nav: { whyCadence: 'Por que Cadence', useCases: 'Casos de Uso', howItWorks: 'Como Funciona', apiSandbox: 'API & Sandbox', openWorkbench: 'Abrir Workbench' },
@@ -687,7 +647,6 @@ export const LANDING_I18N: Record<LanguageCode, LandingLocalePack> = {
         },
       ],
     },
-    brand: { lightTab: 'ライト', darkTab: 'ダーク', badgeTab: 'アイコン', showGrid: 'グリッド表示', hideGrid: 'グリッド非表示', copySvg: 'SVGコピー', copiedSvg: 'コピー済み', downloadSvg: 'SVG保存', eyebrow: 'ブランドアイデンティティ', title: 'ハーモニック位相モノグラム' },
   }),
   zh: mergeLanding(EN_LANDING, {
     nav: { whyCadence: '设计初衷', useCases: '应用场景', howItWorks: '工作原理', apiSandbox: 'API 与沙盒', openWorkbench: '打开工作台' },
@@ -737,7 +696,6 @@ export const LANDING_I18N: Record<LanguageCode, LandingLocalePack> = {
         },
       ],
     },
-    brand: { lightTab: '浅色版', darkTab: '深色版', badgeTab: '应用图标', showGrid: '显示网格', hideGrid: '隐藏网格', copySvg: '复制 SVG', copiedSvg: '已复制 SVG', downloadSvg: '下载 SVG', eyebrow: '品牌标识', title: '谐波相位徽标' },
   }),
   ko: mergeLanding(EN_LANDING, {
     nav: { whyCadence: '개발 배경', useCases: '활용 사례', howItWorks: '작동 원리', apiSandbox: 'API 및 샌드박스', openWorkbench: '워크벤치 열기' },
@@ -779,7 +737,6 @@ export const LANDING_I18N: Record<LanguageCode, LandingLocalePack> = {
         },
       ],
     },
-    brand: { lightTab: '라이트', darkTab: '다크', badgeTab: '앱 아이콘', showGrid: '그리드 표시', hideGrid: '그리드 숨김', copySvg: 'SVG 복사', copiedSvg: '복사됨', downloadSvg: 'SVG 다운로드' },
   }),
   ar: mergeLanding(EN_LANDING, {
     nav: { whyCadence: 'لماذا Cadence', useCases: 'حالات الاستخدام', howItWorks: 'كيف يعمل', apiSandbox: 'واجهة API والمختبر', openWorkbench: 'افتح مساحة العمل' },
@@ -859,7 +816,6 @@ export const LANDING_I18N: Record<LanguageCode, LandingLocalePack> = {
         },
       ],
     },
-    brand: { lightTab: 'نسخة فاتحة', darkTab: 'نسخة داكنة', badgeTab: 'أيقونة التطبيق', showGrid: 'إظهار الشبكة', hideGrid: 'إخفاء الشبكة', copySvg: 'نسخ SVG', copiedSvg: 'تم نسخ SVG', downloadSvg: 'تنزيل SVG', eyebrow: 'الهوية البصرية', title: 'شعار الطور التوافقي', body: 'يلخص شعار Cadence تبادل الأدوار في الحوار عبر حرف C هندسي مفتوح من قوسين متعاكسين ونقطة توازن محاذية.' },
   }),
 };
 

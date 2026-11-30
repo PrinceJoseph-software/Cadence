@@ -176,7 +176,7 @@ export function ApiPlaygroundView({
 
         <a
           href="/api/export-repo"
-          download="behavior-engine.zip"
+          download="cadence-python.zip"
           className="inline-flex items-center gap-2 px-4 py-2 text-xs font-medium text-white bg-slate-950 hover:bg-slate-800 rounded-lg transition-colors whitespace-nowrap shrink-0"
         >
           <Download className="w-3.5 h-3.5" />
@@ -301,7 +301,7 @@ export function ApiPlaygroundView({
           <div className="pt-3 border-t border-[#E4E7EC] text-xs text-slate-600 space-y-2">
             <div className="font-semibold text-slate-950">{apiExtra.runLocally}</div>
             <pre tabIndex={0} dir="ltr" className="p-3.5 text-[11px] font-mono bg-[#F6F7F9] rounded-lg overflow-x-auto text-slate-800">
-{`unzip behavior-engine.zip && cd behavior-engine
+{`unzip cadence-python.zip && cd cadence-python
 python -m venv .venv && source .venv/bin/activate
 pip install -e ".[dev]"
 pytest
