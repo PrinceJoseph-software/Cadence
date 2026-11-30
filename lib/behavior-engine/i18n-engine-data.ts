@@ -322,7 +322,7 @@ export const PLAIN_I18N: Record<
       slow: 'They are taking much longer than usual to reply',
       baseline: 'Their tone is close to their usual baseline',
     },
-    connector: 'and sound',
+    connector: 'and seem to be',
   },
   es: {
     moodMap: {
